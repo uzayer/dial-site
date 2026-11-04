@@ -11,7 +11,7 @@ This is DIAL's public website. It consumes LabKit through the `labkit/` git subm
 - **Don't edit `labkit/` in place.** Change LabKit in its own repo, merge there, then bump the pointer (README, "Bump LabKit"). If a bump brings migrations, migrate production before pushing.
 - **Something DIAL needs that core doesn't export** is a missing export. Add it to core's `exports` map in LabKit rather than deep-importing core's files.
 - **Pushing to main deploys production** (`dial-research.vercel.app`) once Vercel builds from this repo.
-- `lint` and `format` cover `src/` and `scripts/` only; `labkit/` is linted in its own repo.
+- `lint` and `format` cover `src/`, `scripts/` and `next.config.ts` only; `labkit/` is linted in its own repo.
 
 ## Commits
 

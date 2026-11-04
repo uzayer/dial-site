@@ -46,7 +46,9 @@ LabKit's CLI (ingestion Front Doors and its verify scripts) runs against DIAL's 
 
 ```bash
 git -C labkit pull origin main
-git add labkit
+bun install                # core's dependencies may have changed
+bun run generate:importmap && bun run generate:types && bun run tsc && bun run build
+git add labkit bun.lock
 git commit -m "chore: bump labkit"
 ```
 
@@ -54,7 +56,13 @@ DIAL never creates migrations; core does. If the bump brings new files in `labki
 
 1. Take a Turso branch of `dial-prod` for rollback: `turso db branch dial-prod dial-prod-pre-<change>-<date>`.
 2. Rehearse on a copy: `turso db export dial-prod --output-file backup/dial.db`, then `TURSO_DATABASE_URL=file:backup/dial.db PAYLOAD_DB_PUSH=false bun run payload migrate`. Check the site against it.
-3. Apply to production: `bun run payload migrate` with the production `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` (`.env.production.local`). Check `bun run payload migrate:status`.
+3. Apply to production. Payload's CLI doesn't read `.env.production.local` on its own (it loads `.env.development.local`, `.env.local` and `.env`), so export the production values into the shell first, then confirm with `migrate:status` before and after:
+   ```bash
+   set -a; . ./.env.production.local; set +a   # TURSO_DATABASE_URL=libsql://…, TURSO_AUTH_TOKEN
+   bun run payload migrate:status
+   bun run payload migrate
+   bun run payload migrate:status
+   ```
 4. Push the bump straight away.
 
 A Vercel rollback can't undo a migration. Rolling back means pointing the deployment at the Turso branch.
@@ -62,12 +70,14 @@ A Vercel rollback can't undo a migration. Rolling back means pointing the deploy
 ## Production
 
 - `dial-prod` on Turso (`aws-ap-south-1`) serves `dial-research.vercel.app`. Vercel functions are pinned to `bom1` in `vercel.json`, because every request loads the whole corpus and the default `iad1` region would add an ocean round trip per query. The Blob store is in `bom1` too.
-- Preview deploys fail the Turso guard in `labkitDb()` on purpose: they have no production database.
+- The Turso variables are scoped to the Production environment only, so preview deploys have no database and fail the Turso guard in `labkitDb()` on purpose. Never give previews `dial-prod`'s URL and token.
 - There's no jobs cron. Hobby rejects sub-daily crons, and only LabKit's parked dashboard enqueues `imports` jobs.
-- Media lives in Vercel Blob (`BLOB_READ_WRITE_TOKEN`). Media written to `public/media/` before the token was set can be copied up with `node --env-file=.env scripts/media-to-blob.mjs <database.db>` (idempotent; `dry-run` checks first).
+- Media lives in Vercel Blob (`BLOB_READ_WRITE_TOKEN`). `scripts/media-to-blob.mjs` copied the launch database's local Media files up to Blob. It reads the pre-Payload-4 `sizes_*` columns, so it only works on a database from before the 20261030 migrations.
 - Rollback points:
   - `dial-prod-launch-20260928`: launch day
-  - `dial-prod-pre-v4-20261104`: before the Payload 4 migrations. Pair it with a deploy of LabKit commit `04ad2f6`, which predates this repo.
+  - `dial-prod-pre-v4-20261104`: before the Payload 4 migrations. Its code is LabKit commit `04ad2f6`, from before this repo existed, so rolling back to it means deploying that LabKit commit, not a dial-site commit.
+
+To roll back after a bad migration: point `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in Vercel's Production environment at the branch taken before it, then redeploy the dial-site commit from before the bump.
 
 Vercel settings: install `bun install`, build `bun run build`, root directory `.`, Node 24.x. Vercel clones the `labkit` submodule over HTTPS, which works only while LabKit's repo is public.
 
