@@ -1,0 +1,3 @@
+[submodule "labkit"]
+	path = labkit
+	url = https://github.com/uzayer/labkit.git

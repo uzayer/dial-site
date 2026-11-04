@@ -1,0 +1,60 @@
+# Dependencies
+node_modules/
+
+# Next.js build output and deployment metadata
+/.next/
+/out/
+/.vercel/
+/.turbo/
+/.swc/
+/next-env.d.ts
+
+# Generated build artifacts
+/build/
+/dist/
+/coverage/
+*.tsbuildinfo
+
+# Environment files (keep the committed template)
+.env
+.env.*
+!.env.example
+
+# Payload-generated files and uploaded media
+/public/media/
+/src/payload-types.ts
+/src/app/(payload)/admin/importMap.js
+
+# Local data, scratch space, and tooling caches
+/dump/
+/backup/
+/data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+*.db-shm
+*.db-wal
+/ingestion-previews/
+/docs/scratch/
+/.firecrawl/
+/.atlas/
+/.codex/
+/.understand-anything/
+
+# Local agent configuration and installed skills
+/.claude/settings.local.json
+/.agents/skills/shadcn/
+/.claude/skills/shadcn/
+/.agents/skills/playwright-cli/
+/.claude/skills/playwright-cli
+/.agents/skills/codex/
+/.claude/skills/codex
+
+# Logs and operating-system files
+*.log
+*.log.*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store

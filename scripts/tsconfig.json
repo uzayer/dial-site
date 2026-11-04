@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "esnext",
+    "noEmit": true
+  },
+  "include": ["**/*.ts", "../src/payload-types.ts"],
+  "exclude": ["node_modules"]
+}
