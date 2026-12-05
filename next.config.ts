@@ -54,6 +54,7 @@ const nextConfig: NextConfig = {
   // Lets the dev server accept HMR and dev-resource requests from this Mac's LAN hostname.
   allowedDevOrigins: ['m4-pro.local'],
   experimental: {
+    agentUpgrade: 'security',
     staticGenerationRetryCount: 1,
     staticGenerationMaxConcurrency: 8,
     staticGenerationMinPagesPerWorker: 25,

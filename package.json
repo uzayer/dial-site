@@ -47,7 +47,7 @@
     "graphql": "^16.14.2",
     "lucide-react": "^1.65.0",
     "motion": "^13.5.1",
-    "next": "16.4.3",
+    "next": "16.5.0",
     "payload": "4.0.0-beta.6",
     "payload-oauth2": "1.0.21",
     "react": "19.3.1",
