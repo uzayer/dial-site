@@ -36,7 +36,23 @@ export default buildConfig({
   cors: [process.env.PAYLOAD_PUBLIC_SERVER_URL || ''].filter(Boolean),
   csrf: [process.env.PAYLOAD_PUBLIC_SERVER_URL || ''].filter(Boolean),
   plugins: [
-    labkitPlugin({ mediaStaticDir: path.resolve(dirname, '../public/media') }),
+    labkitPlugin({
+      mediaStaticDir: path.resolve(dirname, '../public/media'),
+      // DIAL's pages never show these. Take one out when a page starts to.
+      hiddenFields: {
+        grants: ['featured'],
+        publications: [
+          'acceptanceDate',
+          'authors.isCoFirst',
+          'authors.isCorresponding',
+          'citationText',
+          'keywords',
+          'license',
+        ],
+        'research-themes': ['featured'],
+        team: ['alumniRole', 'onLeave', 'startYear'],
+      },
+    }),
     // After labkitPlugin, which adds the collections and LabInfo global it hooks.
     revalidateDialPlugin,
   ],
