@@ -62,6 +62,9 @@ export default async function Home() {
     toProjectEntry,
   } = await getDial()
   const stats = labStats()
+  const headline = (labInfo.headline ?? labInfo.name).trim()
+  // The pencilled circle goes round the last word.
+  const lastWord = headline.lastIndexOf(' ') + 1
   const featured = featuredPublications()
   // Featured publications, or the most recent five when none are marked.
   const selected = featured.length > 0 ? featured : publicationsByYear().slice(0, 5)
@@ -106,14 +109,14 @@ export default async function Home() {
           eyebrow="Design Inclusion and Access Lab · North South University, Dhaka"
           title={
             <>
-              Technology for communities design usually{' '}
+              {headline.slice(0, lastWord)}
               <span className="relative inline-block">
-                misses.
+                {headline.slice(lastWord)}
                 <CircleMark />
               </span>
             </>
           }
-          description="DIAL studies how people live with technology in low-resource, high-stakes settings, then builds inclusive systems with the communities who will use them."
+          description={labInfo.intro ?? labInfo.tagline ?? ''}
           facts={[
             { value: String(stats.publications), label: 'Publications' },
             { value: String(stats.labAwards), label: 'Awards' },

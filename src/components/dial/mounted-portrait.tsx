@@ -57,7 +57,9 @@ export function MountedPortrait({
           alt={alt}
           priority={priority}
           overlay={<Tape />}
-          sizes="(max-width: 767px) 100vw, 280px"
+          // Drawn 278px to 284px wide. Stated just under that, because at 3x it
+          // otherwise misses the 828px copy by 12px and takes the 1080px one.
+          sizes="276px"
           frameClassName="aspect-[4/5] w-full rounded-sm shadow-[0_1px_0_0_var(--paper-line),0_12px_28px_-18px_rgba(0,0,0,0.55)]"
           className="h-full w-full object-cover object-top"
           fallback={tile}

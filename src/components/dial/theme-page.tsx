@@ -14,7 +14,6 @@ import {
   ThemeCollaborators,
   ThemeRelatedAreas,
   ThemeStakes,
-  type ThemeStakesData,
 } from '@/components/dial/theme-page-sections'
 import { label } from '@/lib/dial/typography'
 import { cn } from '@/lib/utils'
@@ -24,20 +23,16 @@ import { getDial } from '@/lib/dial/data/get'
 interface ThemePageProps {
   /** The Research Theme record this route renders. */
   slug: string
-  /** Hardcoded prose for the header (research intro copy stays in code). */
-  description: string
-  /** The opening orientation section: plain words, the stake, a sourced note. */
-  stakes: ThemeStakesData
   /** Editorial "related areas" for this theme, by slug. */
   relatedSlugs: string[]
 }
 
 /**
  * The body shared by DIAL's nine explicit `/research/<slug>` routes. Each route
- * passes its own slug and prose; everything else — projects, publications,
+ * passes its own slug; everything else — the opening text, projects, publications,
  * collaborators, funders, and counts — is resolved from the records.
  */
-export async function ThemePage({ slug, description, stakes, relatedSlugs }: ThemePageProps) {
+export async function ThemePage({ slug, relatedSlugs }: ThemePageProps) {
   const {
     getResearchThemeBySlug,
     grantFunderName,
@@ -87,7 +82,7 @@ export async function ThemePage({ slug, description, stakes, relatedSlugs }: The
         ink={themeInkVar(theme.slug)}
         glyph={<ThemeGlyph slug={theme.slug} className="size-28 md:size-40" />}
         title={theme.title}
-        description={description}
+        description={theme.description ?? theme.shortDescription ?? ''}
         facts={[
           { value: String(stats.projects), label: 'Projects' },
           { value: String(stats.publications), label: 'Publications' },
@@ -96,7 +91,7 @@ export async function ThemePage({ slug, description, stakes, relatedSlugs }: The
       />
 
       {/* §2 What this is, and why it matters — before the evidence for it. */}
-      <ThemeStakes stakes={stakes} />
+      {theme.stakes && <ThemeStakes stakes={theme.stakes} />}
 
       {/* §3 Projects */}
       {projects.length > 0 && (

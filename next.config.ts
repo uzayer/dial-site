@@ -60,6 +60,7 @@ const nextConfig: NextConfig = {
     staticGenerationMinPagesPerWorker: 25,
   },
   images: {
+    formats: ['image/avif', 'image/webp'],
     // 80 is the DIAL frontend's resized Media (OptionalImage), matching the originals.
     qualities: [100, 90, 80],
     remotePatterns: [

@@ -22,6 +22,8 @@
  * prototype-only.
  */
 
+import type { TextSection } from './rich-text'
+
 export type Provenance = {
   source?: 'manual' | 'crossref' | 'openalex' | 'bibtex' | 'scrape' | 'orcid' | null
   /** Where the record came from, e.g. a capture filename and heading. */
@@ -40,6 +42,14 @@ export type ResearchTheme = {
   title: string
   slug: string
   shortDescription?: string | null
+  /** The opening of the Theme's page. */
+  description?: string | null
+  /** "Why this matters": the question in plain words, the stake, and a sourced note. */
+  stakes?: {
+    plainly: string
+    why: string[]
+    note: { text: string; source: string } | null
+  } | null
   featured?: boolean | null
   provenance?: Provenance
 }
@@ -200,6 +210,8 @@ export type Project = {
   publications?: string[] | null
   awards?: string[] | null
   content?: string | null
+  /** What search results and shared links show, where it differs from the page. */
+  seo?: { title: string | null; description: string | null; image: string | null }
   status?: 'ongoing' | 'completed' | null
   featured?: boolean | null
   provenance?: Provenance
@@ -289,6 +301,12 @@ export type LabInfo = {
   shortName: string
   institution: string
   tagline?: string | null
+  /** The line the home page opens with, and the paragraph under it. */
+  headline?: string | null
+  intro?: string | null
+  /** The About and Join Us pages, one entry per Heading 2. */
+  about: TextSection[]
+  joinUs: TextSection[]
   email?: string | null
   address?: string | null
   socials?: { platform: string; url: string }[] | null

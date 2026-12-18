@@ -28,7 +28,7 @@ If you cloned without `--recurse-submodules`, run `git submodule update --init`.
 
 ## Local development
 
-Requires Node ≥ 24 and Bun 1.4.2. Bun only installs; Node runs everything (never `bun --bun`).
+Requires Node 24.22.3 or a later 24.x (Payload's minimum) and Bun 1.4.2. Bun only installs; Node runs everything (never `bun --bun`).
 
 ```bash
 cp .env.example .env       # TURSO_DATABASE_URL=file:./labkit.db by default
@@ -63,7 +63,7 @@ DIAL never creates migrations; core does. If the bump brings new files in `labki
    bun run payload migrate
    bun run payload migrate:status
    ```
-4. Push the bump straight away.
+4. Push the bump straight away. Nobody should edit in the dashboard between steps 1 and 4: the old code can write rows the new schema doesn't expect, and a rollback loses the edits.
 
 A Vercel rollback can't undo a migration. Rolling back means pointing the deployment at the Turso branch.
 

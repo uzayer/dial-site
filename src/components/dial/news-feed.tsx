@@ -168,10 +168,11 @@ export function NewsFeed({ entries }: { entries: NewsEntry[] }) {
                             alt={entry.photoAlt ?? entry.title}
                             overlay={<Tape />}
                             frameClassName="sticker-alt rounded-sm shadow-[0_12px_28px_-20px_rgba(0,0,0,0.6)]"
-                            // The column is max-w-prose, 690px at this type size.
+                            // The column is max-w-prose, 690px at this type size. On a
+                            // phone it's the screen less the container's 2rem gutters.
                             sizes={
                               entry.photoWidth
-                                ? `(max-width: 767px) 100vw, ${Math.min(entry.photoWidth, 690)}px`
+                                ? `(max-width: 767px) 85vw, ${Math.min(entry.photoWidth, 690)}px`
                                 : undefined
                             }
                             className="aspect-video"
