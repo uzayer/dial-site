@@ -459,7 +459,8 @@ export async function loadDialRecords(): Promise<DialRecords> {
       ...read,
       sort: 'createdAt',
     }),
-    payload.find({ collection: 'team', ...read }),
+    // The People page keeps this order within each group. Core's default sort is for the admin list.
+    payload.find({ collection: 'team', ...read, sort: '-createdAt' }),
     payload.find({ collection: 'venues', ...read }),
     payload.findGlobal({ slug: 'lab-info', depth: 0, overrideAccess: false }),
     payload.find({ collection: 'media', ...read }),
