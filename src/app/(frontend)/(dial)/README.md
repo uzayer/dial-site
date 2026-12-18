@@ -6,6 +6,16 @@ DIAL's public site, built on LabKit (`labkit/`, a git submodule; see LabKit's AD
 
 `src/lib/dial/data/index.ts` and `views.ts` are factories over one corpus load. Don't split them into per-query fetches without a measured need. The load is cached across requests under the `dial` tag, and pages are cached (ISR) with it. Payload hooks in `src/plugins/revalidateDial.ts` expire both when a record changes, so a collection or global the loader starts reading must be added to that plugin's list. Citations (ACM by default, plus APA and BibTeX) are generated server-side with citation-js in `src/lib/dial/cite.ts`, using a vendored ACM CSL. Hand-written `citationText` isn't shown. List rows fetch `/publications/<id>/cite` lazily.
 
+Every query in `load.ts` names its own sort. Core's `defaultSort` is for the admin's lists and can change with a LabKit bump.
+
+## Text from Payload
+
+`src/lib/dial/data/rich-text.ts` flattens rich text into the shapes these pages draw. Text is placed by position, so moving a heading moves it on the page, and a section whose text is gone isn't drawn.
+
+- **About and Join Us** (Lab Info): each Heading 2 is a section, in the page's order, and each Heading 3 an item in it. Milestones are written `2017 · Title`. The application's subject is the paragraph starting `Subject line:`.
+- **Research theme text**: paragraph 1 is the header's description, 2 the question in plain words, 3 onwards why it matters. A last paragraph ending `— source` is the margin note.
+- **Home**: Lab Info's headline and intro. The circle goes round the headline's last word.
+
 ## Design rules
 
 - A hovered link gets at most one word signal (a squiggle, or a margin rule on long titles) and one mark signal (`.mark-lift` or an arrow turn).

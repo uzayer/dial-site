@@ -15,7 +15,14 @@ export async function generateMetadata({ params }: Props) {
   const { getProjectBySlug } = await getDial()
   const { slug } = await params
   const project = getProjectBySlug(slug)
-  return project ? { title: project.title, description: project.abstract ?? undefined } : {}
+  if (!project) return {}
+  const { seo } = project
+  return {
+    title: seo?.title ?? project.title,
+    description: seo?.description ?? project.abstract ?? undefined,
+    // Only when one is chosen: the route's own opengraph-image is used otherwise.
+    ...(seo?.image && { openGraph: { images: [seo.image] } }),
+  }
 }
 
 export default async function ProjectDetailPage({ params }: Props) {

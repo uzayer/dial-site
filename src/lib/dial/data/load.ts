@@ -20,6 +20,7 @@ import type {
 import { blobBaseUrl } from '@/config/blob'
 
 import { DIAL_PROSE } from './lab-info'
+import { lexicalToParagraphs, lexicalToSections, lexicalToText } from './rich-text'
 import type {
   Award,
   Grant,
@@ -62,34 +63,6 @@ export interface DialRecords {
   /** LabInfo's curated partner lists, as Organization ids. */
   homePartnerOrganizationIds: string[]
   collaboratingOrganizationIds: string[]
-}
-
-// ─── Lexical → plain text ───────────────────────────────────────────────────
-
-interface LexicalNode {
-  type?: string
-  tag?: string
-  text?: string
-  children?: LexicalNode[]
-}
-
-const nodeText = (node: LexicalNode): string =>
-  node.text ?? (node.children ?? []).map(nodeText).join('')
-
-/**
- * Rich text as the `## Heading` / paragraph string the prototype's views
- * expect. Only headings and block boundaries survive; inline formatting is
- * dropped, which is all DIAL's bios and project write-ups use.
- */
-function lexicalToText(value: { root?: { children?: LexicalNode[] } } | null | undefined) {
-  const blocks = (value?.root?.children ?? [])
-    .map((node) => {
-      const text = nodeText(node).trim()
-      if (!text) return ''
-      return node.type === 'heading' ? `## ${text}` : text
-    })
-    .filter(Boolean)
-  return blocks.length > 0 ? blocks.join('\n\n') : null
 }
 
 // ─── Relationship helpers ───────────────────────────────────────────────────
@@ -287,6 +260,11 @@ function toProject(doc: PayloadProject, media: MediaById): Project {
     publications: refIds(doc.publications),
     awards: refIds(doc.awards),
     content: lexicalToText(doc.content),
+    seo: {
+      title: doc.meta?.title || null,
+      description: doc.meta?.description || null,
+      image: mediaUrl(doc.meta?.image, media),
+    },
     status: doc.status ?? null,
     featured: doc.featured ?? null,
   }
@@ -384,11 +362,30 @@ const toVenue = (doc: PayloadVenue): Venue => ({
   url: doc.url ?? null,
 })
 
+/**
+ * A Theme's write-up is four paragraphs, each with its own place on the Theme's page: the
+ * header's description, the question in plain words, why it matters, and a sourced note. Any
+ * further paragraph joins "why it matters". The note is a last paragraph ending "— its source".
+ */
+function themeProse(
+  body: PayloadResearchTheme['body'],
+): Pick<ResearchTheme, 'description' | 'stakes'> {
+  const [description, plainly, ...why] = lexicalToParagraphs(body)
+  const last = why.length > 1 ? why.at(-1) : undefined
+  const dash = last?.lastIndexOf(' — ') ?? -1
+  const note = last && dash > 0 ? { text: last.slice(0, dash), source: last.slice(dash + 3) } : null
+  return {
+    description: description ?? null,
+    stakes: plainly ? { plainly, why: note ? why.slice(0, -1) : why, note } : null,
+  }
+}
+
 const toResearchTheme = (doc: PayloadResearchTheme): ResearchTheme => ({
   id: doc.id,
   title: doc.title,
   slug: doc.slug ?? doc.id,
   shortDescription: doc.shortDescription ?? null,
+  ...themeProse(doc.body),
   featured: doc.featured ?? null,
 })
 
@@ -406,6 +403,10 @@ function toLabInfo(doc: PayloadLabInfo): LabInfo {
     shortName: doc.shortName || DIAL_PROSE.shortName,
     institution: doc.parentOrganization?.name || DIAL_PROSE.institution,
     tagline: doc.description || DIAL_PROSE.tagline,
+    headline: doc.headline || null,
+    intro: doc.intro || null,
+    about: lexicalToSections(doc.about),
+    joinUs: lexicalToSections(doc.joinUs),
     email: doc.email ?? null,
     address: address || null,
     socials: doc.socials?.map(({ platform, url }) => ({ platform, url })) ?? null,
@@ -424,6 +425,7 @@ function toLabInfo(doc: PayloadLabInfo): LabInfo {
 export async function loadDialRecords(): Promise<DialRecords> {
   const payload = await getPayload({ config: configPromise })
   // Public reads: access control applies, so unpublished Projects stay out.
+  // Every query names its sort: core's defaults are for the admin's lists, and change with them.
   const read = {
     depth: 0,
     limit: 0,
@@ -445,13 +447,14 @@ export async function loadDialRecords(): Promise<DialRecords> {
     mediaDocs,
   ] = await Promise.all([
     payload.find({ collection: 'awards', ...read, sort: '-year' }),
-    payload.find({ collection: 'grants', ...read }),
+    payload.find({ collection: 'grants', ...read, sort: '-createdAt' }),
     payload.find({ collection: 'news', ...read, sort: '-date' }),
-    payload.find({ collection: 'organizations', ...read }),
+    payload.find({ collection: 'organizations', ...read, sort: '-createdAt' }),
     payload.find({ collection: 'projects', ...read, sort: 'title' }),
     payload.find({
       collection: 'publications',
       ...read,
+      sort: '-createdAt',
       where: { displayInWebsite: { not_equals: false } },
     }),
     payload.find({
@@ -459,9 +462,9 @@ export async function loadDialRecords(): Promise<DialRecords> {
       ...read,
       sort: 'createdAt',
     }),
-    // The People page keeps this order within each group. Core's default sort is for the admin list.
+    // The People page keeps this order within each group.
     payload.find({ collection: 'team', ...read, sort: '-createdAt' }),
-    payload.find({ collection: 'venues', ...read }),
+    payload.find({ collection: 'venues', ...read, sort: '-createdAt' }),
     payload.findGlobal({ slug: 'lab-info', depth: 0, overrideAccess: false }),
     payload.find({ collection: 'media', ...read }),
   ])

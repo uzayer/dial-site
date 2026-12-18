@@ -14,6 +14,7 @@ import { ScrollRuler } from '@/components/dial/scroll-ruler'
 import { cn } from '@/lib/utils'
 import type { LabInfo } from '@/lib/dial/data'
 import { getDial } from '@/lib/dial/data/get'
+import type { TextSection } from '@/lib/dial/data/rich-text'
 
 export const metadata = {
   title: 'Join the lab',
@@ -40,46 +41,8 @@ function nextIntake(recruitment: LabInfo['recruitment'], now = new Date()): stri
   return now < opens ? `Next intake ${range}` : `Intake running now · ${range}`
 }
 
-const REASONS = [
-  {
-    title: 'No prerequisites',
-    body: 'We look for curiosity, not credentials. If you ask good questions about people and technology, you belong here.',
-  },
-  {
-    title: 'Fieldwork in Bangladesh',
-    body: 'Research happens in the field, with garment workers, urban youth, and rural health communities across Bangladesh.',
-  },
-  {
-    title: 'Publish at top venues',
-    body: 'DIAL publishes at CHI, CSCW, UIST, and JMIR. Lab members co-author real papers.',
-  },
-  {
-    title: 'A lab, not a job',
-    body: 'Small team, flat hierarchy. Nova works directly with every lab member.',
-  },
-]
-
-// DIAL has no numbered vacancies to post — it takes graduate and undergraduate
-// students year-round, by email. Inventing two "roles" to fill a section made
-// the page claim a formal process that does not exist, and that a Lab Editor
-// would then have to keep current. What is true is who may write, and about what.
-const WHO_SHOULD_WRITE = [
-  {
-    title: 'Graduate students',
-    body: "NSU master's students who want a thesis grounded in fieldwork, or who want to co-author at CHI, CSCW, UIST, or JMIR.",
-  },
-  {
-    title: 'Undergraduate students',
-    body: 'Any NSU undergraduate, from any semester. Most lab members started with no research experience at all.',
-  },
-  {
-    title: 'Everyone else',
-    body: 'Visiting students, collaborators, and researchers elsewhere in Bangladesh — write anyway, and say what you are working on.',
-  },
-]
-
-/** The subject line the lab asks for; also pre-filled into the mailto link. */
-const SUBJECT = 'Application for DIAL Recruitment [Semester] – Your Name'
+/** Used when the Join Us text has no "Subject line: …" paragraph. */
+const DEFAULT_SUBJECT = 'Application for DIAL Recruitment [Semester] – Your Name'
 
 /** What goes with the email. Printed as the letter's enclosures. */
 const ENCLOSURES = [
@@ -89,20 +52,21 @@ const ENCLOSURES = [
   'Any relevant skills or experience',
 ]
 
-const HOW_TO_APPLY = [
-  {
-    title: 'Write a short email',
-    body: 'Tell us what draws you to HCI research; that matters more than your CV.',
-  },
-  {
-    title: 'Attach the basics',
-    body: 'The four enclosures on the letter. Nothing else is required.',
-  },
-  {
-    title: 'Hear back',
-    body: 'We read every application and reply to everyone shortlisted within two weeks.',
-  },
-]
+/** The parts of the subject a student fills in. */
+const BLANKS = /(\[[^\]]+\]|Your Name)/
+
+const SUBJECT_LINE = /\s*Subject line:\s*(.+)$/
+
+/** The subject line is written as the last paragraph under the last step. */
+function applySteps(section: TextSection | undefined) {
+  let subject = DEFAULT_SUBJECT
+  const steps = (section?.items ?? []).map((step) => {
+    const found = step.body.match(SUBJECT_LINE)
+    if (found) subject = found[1]
+    return { ...step, body: step.body.replace(SUBJECT_LINE, '') }
+  })
+  return { steps, subject }
+}
 
 // Captions for the Lab-life photographs DIAL will supply. Until real, consented
 // photos exist the slots print riso compositions and the moments are captions:
@@ -149,8 +113,11 @@ const MOMENTS: { title: string; caption: string; art: RisoVariant }[] = [
  */
 export default async function JoinUsPage() {
   const { labInfo } = await getDial()
+  // LabInfo's Join Us text, by position: each Heading 2 is one of this page's sections.
+  const [opening, why, who, how] = labInfo.joinUs
+  const { steps, subject } = applySteps(how)
   const intake = nextIntake(labInfo.recruitment)
-  const applyHref = `mailto:${labInfo.email}?subject=${encodeURIComponent(SUBJECT)}`
+  const applyHref = `mailto:${labInfo.email}?subject=${encodeURIComponent(subject)}`
 
   return (
     <>
@@ -158,8 +125,8 @@ export default async function JoinUsPage() {
       <PageHeader
         eyebrow="Join the lab"
         art="signal"
-        title="No prerequisites. Just curiosity."
-        description="If you are curious about how technology shapes lives in Bangladesh, and want to do research that matters, DIAL is for you."
+        title={opening?.title ?? 'Join the lab'}
+        description={opening?.paragraphs.join(' ') ?? ''}
       >
         <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
           <div className="flex items-end gap-3">
@@ -184,77 +151,79 @@ export default async function JoinUsPage() {
 
       {/* §1 Why: one ruled list, read top to bottom, with the field's own
           history pencilled in the margin beside the claim it backs. */}
-      <section className={cn('container', sectionSpacing, 'pt-0 md:pt-0')}>
-        <SectionHeader
-          label="Why DIAL"
-          title="Research that reaches the people who need it most"
-          className="mb-8"
-        />
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-20">
-          <ol className="divide-y divide-border border-y border-border">
-            {REASONS.map((reason, i) => (
-              <li
-                key={reason.title}
-                className="grid grid-cols-[2.25rem_1fr] gap-x-4 py-6 md:grid-cols-[3rem_16rem_1fr] md:gap-x-8"
-              >
-                <span className="font-hand text-ink text-3xl leading-none tabular-nums">
-                  {i + 1}
-                </span>
-                <h3 className="font-display text-2xl leading-snug">{reason.title}</h3>
-                <p className="col-start-2 mt-2 text-pretty text-muted-foreground md:col-start-3 md:mt-1">
-                  {reason.body}
-                </p>
-              </li>
-            ))}
-          </ol>
-          {/* "No prerequisites" is the page's central claim and the hardest one
+      {why && (
+        <section className={cn('container', sectionSpacing, 'pt-0 md:pt-0')}>
+          <SectionHeader label="Why DIAL" title={why.title} className="mb-8" />
+          <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-20">
+            <ol className="divide-y divide-border border-y border-border">
+              {why.items.map((reason, i) => (
+                <li
+                  key={reason.title}
+                  className="grid grid-cols-[2.25rem_1fr] gap-x-4 py-6 md:grid-cols-[3rem_16rem_1fr] md:gap-x-8"
+                >
+                  <span className="font-hand text-ink text-3xl leading-none tabular-nums">
+                    {i + 1}
+                  </span>
+                  <h3 className="font-display text-2xl leading-snug">{reason.title}</h3>
+                  <p className="col-start-2 mt-2 text-pretty text-muted-foreground md:col-start-3 md:mt-1">
+                    {reason.body}
+                  </p>
+                </li>
+              ))}
+            </ol>
+            {/* "No prerequisites" is the page's central claim and the hardest one
               for a student to believe. The field's own history is the evidence. */}
-          <FieldNote source="CHI, first held 1982" className="lg:sticky lg:top-28 lg:self-start">
-            The people who built HCI arrived from psychology, theatre, design and anthropology at
-            least as often as from computer science. It has never been a field you need permission
-            to enter.
-          </FieldNote>
-        </div>
-      </section>
+            <FieldNote source="CHI, first held 1982" className="lg:sticky lg:top-28 lg:self-start">
+              The people who built HCI arrived from psychology, theatre, design and anthropology at
+              least as often as from computer science. It has never been a field you need permission
+              to enter.
+            </FieldNote>
+          </div>
+        </section>
+      )}
 
       {/* §2 Who may write: the page's one full-bleed moment. The claim is set
           at pull-quote size; the three kinds of reader follow as a ruled index
           inside the band rather than as three more columns. */}
-      <InkBand>
-        <p className="flex items-center gap-2 text-xs font-medium tracking-[0.18em] text-muted-foreground uppercase">
-          <TickMark />
-          Who we take
-        </p>
-        <p className="font-display mt-6 max-w-4xl text-4xl leading-[1.05] text-balance md:text-6xl">
-          The lab is open year-round. There is no vacancy list to wait for.
-        </p>
-        <dl className="mt-12 max-w-4xl divide-y divide-(--header-ink)/25 border-y border-(--header-ink)/25">
-          {WHO_SHOULD_WRITE.map((who) => (
-            <div
-              key={who.title}
-              className="grid gap-x-8 gap-y-1 py-5 md:grid-cols-[14rem_1fr] md:items-baseline"
-            >
-              <dt className="font-display text-2xl">{who.title}</dt>
-              <dd className="text-pretty text-foreground/75">{who.body}</dd>
-            </div>
-          ))}
-        </dl>
-      </InkBand>
+      {who && (
+        <InkBand>
+          <p className="flex items-center gap-2 text-xs font-medium tracking-[0.18em] text-muted-foreground uppercase">
+            <TickMark />
+            {who.title}
+          </p>
+          <p className="font-display mt-6 max-w-4xl text-4xl leading-[1.05] text-balance md:text-6xl">
+            {who.paragraphs.join(' ')}
+          </p>
+          <dl className="mt-12 max-w-4xl divide-y divide-(--header-ink)/25 border-y border-(--header-ink)/25">
+            {who.items.map((reader) => (
+              <div
+                key={reader.title}
+                className="grid gap-x-8 gap-y-1 py-5 md:grid-cols-[14rem_1fr] md:items-baseline"
+              >
+                <dt className="font-display text-2xl">{reader.title}</dt>
+                <dd className="text-pretty text-foreground/75">{reader.body}</dd>
+              </div>
+            ))}
+          </dl>
+        </InkBand>
+      )}
 
       {/* §3 How to apply: the letter itself, and the path it takes. */}
-      <section className={cn('container', sectionSpacing)}>
-        <SectionHeader label="How to apply" title="One email, no forms" className="mb-10" />
-        <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-20">
-          <ApplicationLetter to={labInfo.email ?? ''} />
-          <ApplyPath />
-        </div>
-        <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4">
-          <PrimaryLink href={applyHref}>Write the email</PrimaryLink>
-          <TextLink href="/contact" className="text-muted-foreground hover:text-foreground">
-            Questions? Contact the lab
-          </TextLink>
-        </div>
-      </section>
+      {how && (
+        <section className={cn('container', sectionSpacing)}>
+          <SectionHeader label="How to apply" title={how.title} className="mb-10" />
+          <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-20">
+            <ApplicationLetter to={labInfo.email ?? ''} subject={subject} />
+            <ApplyPath steps={steps} />
+          </div>
+          <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <PrimaryLink href={applyHref}>Write the email</PrimaryLink>
+            <TextLink href="/contact" className="text-muted-foreground hover:text-foreground">
+              Questions? Contact the lab
+            </TextLink>
+          </div>
+        </section>
+      )}
 
       {/* §4 Life at DIAL: a contact sheet. Each frame is a real slot for the
           lab's own photograph; until one arrives it prints a composition, and
@@ -305,7 +274,7 @@ export default async function JoinUsPage() {
  * the email, so the page prints one, with the parts a student fills in written
  * by hand in the second ink.
  */
-function ApplicationLetter({ to }: { to: string }) {
+function ApplicationLetter({ to, subject }: { to: string; subject: string }) {
   const field = 'grid grid-cols-[4.5rem_1fr] gap-3 border-b border-paper-line py-2.5'
   const fieldLabel = 'font-mono text-[0.65rem] tracking-[0.14em] text-muted-foreground uppercase'
   return (
@@ -321,9 +290,15 @@ function ApplicationLetter({ to }: { to: string }) {
           <div className={field}>
             <span className={fieldLabel}>Subject</span>
             <span className="text-pretty">
-              Application for DIAL Recruitment{' '}
-              <span className="font-hand text-ink text-lg leading-none">[Semester]</span> –{' '}
-              <span className="font-hand text-ink text-lg leading-none">Your Name</span>
+              {subject.split(BLANKS).map((part, i) =>
+                i % 2 ? (
+                  <span key={part} className="font-hand text-ink text-lg leading-none">
+                    {part}
+                  </span>
+                ) : (
+                  part
+                ),
+              )}
             </span>
           </div>
         </div>
@@ -356,7 +331,7 @@ function ApplicationLetter({ to }: { to: string }) {
         </div>
       </div>
       <figcaption className="sr-only">
-        The application email: to {to}, subject “{SUBJECT}”, with your CV, a research-interest
+        The application email: to {to}, subject “{subject}”, with your CV, a research-interest
         statement, your program and year, and any relevant skills.
       </figcaption>
     </figure>
@@ -368,7 +343,7 @@ function ApplicationLetter({ to }: { to: string }) {
  * a dotted pencil line, so the sequence reads as one journey rather than three
  * equal boxes.
  */
-function ApplyPath() {
+function ApplyPath({ steps }: { steps: TextSection['items'] }) {
   return (
     <ol className="relative flex flex-col gap-10 self-start">
       {/* The thread between the stations, behind them. */}
@@ -376,7 +351,7 @@ function ApplyPath() {
         aria-hidden
         className="border-ink/45 absolute top-5 bottom-5 left-[1.1875rem] w-0 border-l-2 border-dotted"
       />
-      {HOW_TO_APPLY.map((step, i) => (
+      {steps.map((step, i) => (
         <li key={step.title} className="relative grid grid-cols-[2.5rem_1fr] gap-4">
           <span className="border-ink/50 font-hand text-ink relative grid size-10 place-items-center rounded-full border-2 bg-background text-2xl leading-none">
             {i + 1}
