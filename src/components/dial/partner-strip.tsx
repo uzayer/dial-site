@@ -77,8 +77,10 @@ const PartnerStrip = ({
   const [paused, setPaused] = useState(false)
   const [held, setHeld] = useState(false)
 
-  const rotates = !reduceMotion && partners.length > SLOTS_SM
-  const ticking = rotates && !paused && !held
+  // Reduced motion is left to CSS in the markup: the server can't know the
+  // setting, so branching on it here fails hydration.
+  const rotates = partners.length > SLOTS_SM
+  const ticking = rotates && !reduceMotion && !paused && !held
 
   useEffect(() => {
     if (!ticking) return
@@ -89,7 +91,7 @@ const PartnerStrip = ({
   if (partners.length === 0) return null
 
   const all = (
-    <ul className={cn(rowClass, rotates && 'max-lg:hidden')}>
+    <ul className={cn(rowClass, rotates && 'max-lg:motion-safe:hidden')}>
       {partners.map((partner) => (
         <li key={partner.name}>
           <Wordmark partner={partner} />
@@ -116,7 +118,7 @@ const PartnerStrip = ({
             type="button"
             onClick={() => setPaused((p) => !p)}
             // 24px tall for touch (WCAG 2.5.8) without moving the label.
-            className="-my-1 py-1 text-xs text-muted-foreground lg:hidden"
+            className="-my-1 py-1 text-xs text-muted-foreground motion-reduce:hidden lg:hidden"
           >
             {paused ? 'Play' : 'Pause'}
             <span className="sr-only"> partner logos</span>
@@ -125,12 +127,17 @@ const PartnerStrip = ({
       </div>
       {rotates && (
         <>
-          <RotatingRow partners={partners} count={SLOTS_SM} turn={turn} className="sm:hidden" />
+          <RotatingRow
+            partners={partners}
+            count={SLOTS_SM}
+            turn={turn}
+            className="motion-reduce:hidden sm:hidden"
+          />
           <RotatingRow
             partners={partners}
             count={SLOTS_MD}
             turn={turn}
-            className="max-sm:hidden lg:hidden"
+            className="max-sm:hidden motion-reduce:hidden lg:hidden"
           />
         </>
       )}

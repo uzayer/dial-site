@@ -36,7 +36,9 @@ import { cn } from '@/lib/utils'
  * line directly below the headline.
  *
  * With reduced motion the scale, blur and scrim are dropped; the list still
- * scrolls, because that is ordinary page scroll.
+ * scrolls, because that is ordinary page scroll. CSS drops them, not
+ * `useReducedMotion`: the server can't know the setting, so markup that depends
+ * on it fails hydration.
  *
  * Adapted from Skiper UI's Skiper44 (ScrollAnimation_006) by @gurvinder-singh02
  * (https://gxuri.me), itself an inspired rebuild of scroll treatments on
@@ -166,9 +168,9 @@ const ResearchScrollHero = ({ className, children }: ResearchScrollHeroProps) =>
       <motion.div
         style={{
           top: stageStickTop,
-          transform: reduceMotion ? undefined : stageTransform,
+          transform: stageTransform,
         }}
-        className="font-display sticky flex flex-col px-6 pb-10 text-4xl leading-[1.4] tracking-tight md:text-6xl xl:flex-row xl:gap-4 xl:px-0"
+        className="font-display sticky motion-reduce:transform-none! flex flex-col px-6 pb-10 text-4xl leading-[1.4] tracking-tight md:text-6xl xl:flex-row xl:gap-4 xl:px-0"
       >
         <div className="sticky h-fit" style={{ top: restAt }}>
           <p className="relative z-20 whitespace-nowrap">DIAL research prioritises</p>
@@ -206,36 +208,28 @@ const ResearchScrollHero = ({ className, children }: ResearchScrollHeroProps) =>
             </li>
           ))}
         </ul>
-        {!reduceMotion && (
-          <motion.div
-            aria-hidden
-            style={{ backdropFilter: stageBackdrop }}
-            className="pointer-events-none absolute inset-0 z-30 bg-background/10"
-          />
-        )}
+        <motion.div
+          aria-hidden
+          style={{ backdropFilter: stageBackdrop }}
+          className="pointer-events-none absolute inset-0 z-30 bg-background/10 motion-reduce:hidden"
+        />
       </motion.div>
 
       {/* Dims everything behind the panel as it rises. Absolute over the whole
           hero rather than inside the stage, so it veils the viewport and not
           just the text block, and stays under the panel (z-20). */}
-      {!reduceMotion && (
-        <motion.div
-          aria-hidden
-          style={{ opacity: stageScrim }}
-          className="pointer-events-none absolute inset-0 z-[15] bg-foreground"
-        />
-      )}
+      <motion.div
+        aria-hidden
+        style={{ opacity: stageScrim }}
+        className="pointer-events-none absolute inset-0 z-[15] bg-foreground motion-reduce:hidden"
+      />
 
       <motion.section
         ref={panelRef}
         data-ink-hold
         // Motion animates a custom property from a motion value, but its style
         // type does not list them; the shadow class reads `--lift`.
-        style={
-          (reduceMotion
-            ? { '--lift': 0 }
-            : { transform: panelTransform, '--lift': lift }) as unknown as MotionStyle
-        }
+        style={{ transform: panelTransform, '--lift': lift } as unknown as MotionStyle}
         className={cn(
           // As tall as its contents, not a full viewport: the page that follows
           // is the same paper, so it rises with the sheet and the rise still
@@ -246,6 +240,7 @@ const ResearchScrollHero = ({ className, children }: ResearchScrollHeroProps) =>
           // Only the top is rounded: the bottom runs straight into the page,
           // and rounded corners there showed the dimmed stage in the notches.
           // Lifts off the page: a shadow thrown upward onto the stage.
+          'motion-reduce:transform-none! motion-reduce:[--lift:0]!',
           'shadow-[0_-32px_64px_-24px_oklch(0.19_0.012_60/calc(0.22*var(--lift,1)))] dark:shadow-[0_-32px_64px_-24px_oklch(0_0_0/calc(0.6*var(--lift,1)))]',
         )}
       >
