@@ -73,9 +73,7 @@ A Vercel rollback can't undo a migration. Rolling back means pointing the deploy
 - The Turso variables are scoped to the Production environment only, so preview deploys have no database and fail the Turso guard in `labkitDb()` on purpose. Never give previews `dial-prod`'s URL and token.
 - There's no jobs cron. Hobby rejects sub-daily crons, and only LabKit's parked dashboard enqueues `imports` jobs.
 - Media lives in Vercel Blob (`BLOB_READ_WRITE_TOKEN`). `scripts/media-to-blob.mjs` copied the launch database's local Media files up to Blob. It reads the pre-Payload-4 `sizes_*` columns, so it only works on a database from before the 20261030 migrations.
-- Rollback points:
-  - `dial-prod-launch-20260928`: launch day
-  - `dial-prod-pre-v4-20261104`: before the Payload 4 migrations. Its code is LabKit commit `04ad2f6`, from before this repo existed, so rolling back to it means deploying that LabKit commit, not a dial-site commit.
+- Rollback points: none standing. The branches from launch and the November migrations were deleted on 2026-12-18. Take a new one before each migration (step 1 above).
 
 To roll back after a bad migration: point `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in Vercel's Production environment at the branch taken before it, then redeploy the dial-site commit from before the bump.
 
