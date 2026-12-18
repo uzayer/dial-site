@@ -20,7 +20,7 @@ import { cn } from '@/lib/utils'
  * A sticky "DIAL research prioritises" holds still while DIAL's research
  * commitments scroll past it in normal flow, moved by the page's own scroll.
  * Veils ghost every line except the one in the slot, so the rest of the list
- * reads as a faint column above and below. Once the last line reaches the
+ * reads as a faint column above and below (below only, under xl). Once the last line reaches the
  * slot, the whole stage sticks and the panel rises over it like a sheet
  * lifting onto the page, while the stage scales down and blurs beneath it. The
  * panel is the same paper as the page (there is no theme flip), so it is
@@ -33,7 +33,9 @@ import { cn } from '@/lib/utils'
  *
  * Side by side from xl, as in the original. Narrower, the headline is too long
  * to sit beside the list, so the list runs underneath it and the slot is the
- * line directly below the headline.
+ * line directly below the headline. On phones the type scales with the viewport:
+ * neither the headline nor the list wraps, and the headline is 11em wide, so it
+ * is sized to fill the width between the page's 2rem gutters.
  *
  * With reduced motion the scale, blur and scrim are dropped; the list still
  * scrolls, because that is ordinary page scroll. CSS drops them, not
@@ -170,7 +172,7 @@ const ResearchScrollHero = ({ className, children }: ResearchScrollHeroProps) =>
           top: stageStickTop,
           transform: stageTransform,
         }}
-        className="font-display sticky motion-reduce:transform-none! flex flex-col px-6 pb-10 text-4xl leading-[1.4] tracking-tight md:text-6xl xl:flex-row xl:gap-4 xl:px-0"
+        className="font-display sticky motion-reduce:transform-none! flex flex-col px-6 pb-10 text-[length:min(2.25rem,calc((100vw-4rem)/11))] leading-[1.4] tracking-tight md:text-6xl xl:flex-row xl:gap-4 xl:px-0"
       >
         <div className="sticky h-fit" style={{ top: restAt }}>
           <p className="relative z-20 whitespace-nowrap">DIAL research prioritises</p>
@@ -182,13 +184,15 @@ const ResearchScrollHero = ({ className, children }: ResearchScrollHeroProps) =>
           />
           {/* Below xl the slot is the line under the headline, so the upper
               veil ends at the headline's foot (the headline sits above it)
-              and the lower one starts a line further down. From xl, as in
-              the original, both run from the headline's right edge. */}
+              and the lower one starts a line further down. The upper one is
+              solid there: ghosted lines above the headline made it read as
+              one more item in the list. From xl, as in the original, both
+              run from the headline's right edge. */}
           <div
             aria-hidden
             className={cn(
               veil,
-              'bottom-0 left-1/2 -translate-x-1/2',
+              'bottom-0 left-1/2 -translate-x-1/2 max-xl:bg-background',
               'xl:bottom-full xl:left-full xl:translate-x-0',
             )}
           />
