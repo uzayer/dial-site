@@ -167,8 +167,8 @@ export function PublicationPost({ pub }: { pub: PublicationPostData }) {
 
         <div className="enter relative mt-4 w-fit max-w-4xl" style={enterStep(1)}>
           {/* Set a step below a directory page's title: a paper title is a
-              sentence, sometimes two, and at 7xl it stops being readable. */}
-          <h1 className={cn(pageTitle, 'md:text-6xl')}>{pub.title}</h1>
+              sentence, sometimes two, and at display size it stops being readable. */}
+          <h1 className={cn(pageTitle, 'text-3xl leading-tight md:text-5xl')}>{pub.title}</h1>
         </div>
 
         <div className="enter mt-7" style={enterStep(2)}>

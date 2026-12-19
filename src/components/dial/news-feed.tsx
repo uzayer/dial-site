@@ -20,7 +20,7 @@ import {
 import { listEnter, listStagger } from '@/lib/dial/motion'
 import { displaySectionTitle } from '@/lib/dial/typography'
 import { cn } from '@/lib/utils'
-import { Tape } from '@/components/dial/marks'
+import { SquiggleText, Tape } from '@/components/dial/marks'
 
 // The vocabulary moved to @/lib/news so the entry page can share it; these
 // re-exports keep the component's existing importers working.
@@ -33,12 +33,14 @@ export type { NewsEntry, NewsType }
  */
 function EntryTitle({ entry, className }: { entry: NewsEntry; className?: string }) {
   return (
-    <h3 className={cn('font-display text-2xl leading-snug text-balance', className)}>
-      <Link
-        href={`/news/${entry.slug}`}
-        className="decoration-border underline-offset-4 hover:underline"
-      >
-        {entry.title}
+    <h3
+      className={cn(
+        'font-display flex items-baseline gap-1.5 text-2xl leading-snug text-balance',
+        className,
+      )}
+    >
+      <Link href={`/news/${entry.slug}`} className="group min-w-0">
+        <SquiggleText>{entry.title}</SquiggleText>
       </Link>
       {entry.url && (
         <a
@@ -46,7 +48,7 @@ function EntryTitle({ entry, className }: { entry: NewsEntry; className?: string
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`${entry.title} — external announcement`}
-          className="ml-1.5 inline-block align-baseline text-muted-foreground transition-colors hover:text-foreground"
+          className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowUpRight className="inline size-4" />
         </a>
@@ -135,7 +137,7 @@ export function NewsFeed({ entries }: { entries: NewsEntry[] }) {
                         kinds form one column down the right edge and can be
                         scanned without reading the titles. From lg it is the
                         margin column beside the entry, as before. */}
-                    <div className="flex items-center justify-between gap-4 text-sm text-muted-foreground lg:block">
+                    <div className="flex items-center justify-between gap-4 text-sm text-muted-foreground lg:flex-col lg:items-start lg:justify-start lg:gap-2">
                       <time dateTime={entry.date} className="tabular-nums">
                         {formatInYear(entry.date, entry.datePrecision)}
                       </time>

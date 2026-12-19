@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { CropMarks, PencilArrow, SquiggleText, Tape } from '@/components/dial/marks'
+import { NotFoundHead } from '@/components/dial/not-found-head'
 import { enterStep } from '@/lib/dial/motion'
 import { label, lede } from '@/lib/dial/typography'
 import { cn } from '@/lib/utils'
@@ -35,6 +36,7 @@ const WAYS_BACK = [
 export default function NotFound() {
   return (
     <section className="relative isolate container pt-16 pb-24 md:pt-28 md:pb-32">
+      <NotFoundHead title="Page not found | DIAL" />
       <CropMarks className="ink-mark-soft top-8 md:top-14" />
 
       <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-20">

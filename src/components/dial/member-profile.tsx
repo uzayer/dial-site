@@ -73,7 +73,7 @@ const MemberProfile = ({ member, className }: MemberProfileProps) => {
           gutter the prose measure leaves, so it never sits under the bio. */}
       <RisoArt
         variant="bloom"
-        className="pointer-events-none absolute top-20 right-0 -z-10 size-56 opacity-80 max-lg:hidden md:top-28 xl:size-64"
+        className="pointer-events-none absolute top-20 right-0 -z-10 size-36 opacity-80 max-xl:hidden md:top-28"
       />
 
       {/* The PI section's shape on the People page: the mounted portrait on

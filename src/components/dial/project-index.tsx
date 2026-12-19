@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import { flushSync } from 'react-dom'
 import { ArrowRight } from 'lucide-react'
 
 import { SegmentedControl } from '@/components/dial/segmented-control'
@@ -101,11 +102,21 @@ const ProjectIndex = ({
   return (
     <div className={className}>
       {showFilters && (
-        <div className="flex flex-col gap-4 border-b border-border md:flex-row md:items-end md:justify-between md:gap-8">
-          {themeFilter ? (
+        // Status above, themes on a row of their own: side by side, half the
+        // themes were pushed out of sight even on a wide screen.
+        <div className="flex flex-col gap-5 border-b border-border">
+          <SegmentedControl
+            label="Filter by status"
+            options={STATUS_OPTIONS.map((o) => ({ ...o, count: statusCount(o.value) }))}
+            value={status}
+            onChange={(value) => update({ status: value })}
+            className={cn('shrink-0', !themeFilter && 'mb-3')}
+          />
+
+          {themeFilter && (
             <FadeScroller
-              className="-mx-4 min-w-0 flex-1 px-4"
-              contentClassName="flex gap-6"
+              className="-mx-4 min-w-0 px-4"
+              contentClassName="flex gap-x-6 md:flex-wrap md:gap-y-1"
               label="Filter by Research Theme"
             >
               <ThemeTab
@@ -126,17 +137,7 @@ const ProjectIndex = ({
                 </ThemeTab>
               ))}
             </FadeScroller>
-          ) : (
-            <span />
           )}
-
-          <SegmentedControl
-            label="Filter by status"
-            options={STATUS_OPTIONS.map((o) => ({ ...o, count: statusCount(o.value) }))}
-            value={status}
-            onChange={(value) => update({ status: value })}
-            className="mb-3 shrink-0"
-          />
         </div>
       )}
 
@@ -166,7 +167,14 @@ const ProjectIndex = ({
       {sorted.length > PAGE_SIZE && (
         <button
           type="button"
-          onClick={() => setShowAll(!showAll)}
+          onClick={(event) => {
+            const button = event.currentTarget
+            const top = button.getBoundingClientRect().top
+            flushSync(() => setShowAll(!showAll))
+            // Collapsing takes two dozen rows out from above the button. Scroll
+            // with it, so the reader stays where they pressed.
+            if (showAll) window.scrollBy(0, button.getBoundingClientRect().top - top)
+          }}
           className="mt-8 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
         >
           {showAll ? 'Show fewer' : `Show all ${sorted.length} projects`}

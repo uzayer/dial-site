@@ -50,6 +50,9 @@ export function PeopleRoster({
     .map((g) => ({ ...g, members: q ? g.members.filter((m) => matches(m, q)) : g.members }))
     .filter((g) => g.members.length > 0)
 
+  const total = groups.reduce((n, g) => n + g.members.length, 0)
+  const found = visibleGroups.reduce((n, g) => n + g.members.length, 0)
+
   return (
     <div className={className}>
       {/* The SectionHeader's shape — a rule that draws itself, the title on
@@ -66,11 +69,16 @@ export function PeopleRoster({
               placeholder="Search by name, role, or institution"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full border-b border-border bg-transparent py-2 pl-6 text-base transition-colors duration-150 placeholder:text-muted-foreground focus:border-foreground focus:outline-none md:text-sm"
+              className="w-full border-b border-input bg-transparent py-2 pl-6 text-base transition-colors duration-150 placeholder:text-muted-foreground focus:border-foreground focus:outline-none md:text-sm"
             />
           </div>
         </div>
       </div>
+
+      {/* In the page from the start, so each new count is announced. */}
+      <p role="status" className="mt-4 text-sm text-muted-foreground tabular-nums empty:hidden">
+        {q && `${found} of ${total} people`}
+      </p>
 
       {visibleGroups.length === 0 && (
         <div className="mt-10 flex flex-col items-start gap-4 text-muted-foreground">
@@ -93,8 +101,10 @@ export function PeopleRoster({
                 {shown.map((m, i) => (
                   <li
                     key={m.slug}
-                    className={cn('border-t border-border', listEnter)}
-                    style={listStagger(i)}
+                    // Not while searching: names fading back in under every
+                    // keystroke is a wait, not an arrival.
+                    className={cn('border-t border-border', !q && listEnter)}
+                    style={q ? undefined : listStagger(i)}
                   >
                     <RosterEntry member={m} />
                   </li>
@@ -123,7 +133,7 @@ function RosterEntry({ member }: { member: TeamMember }) {
   // used to carry a group-hover tilt while `group` sat only on the name link,
   // a sibling rather than an ancestor, so the tilt never fired.
   return (
-    <div className="group relative flex h-full gap-4 py-5">
+    <div className="group ease-snappy relative flex h-full gap-4 py-5 transition-[scale] duration-150 has-[.roster-name:active]:scale-[0.99] motion-reduce:has-[.roster-name:active]:scale-100">
       <InitialTile
         name={member.name}
         seed={member.slug}

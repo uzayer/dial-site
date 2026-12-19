@@ -83,9 +83,11 @@ export function SegmentedControl<T extends string>({
       aria-label={label}
       onKeyDown={onKeyDown}
       className={cn(
-        'flex w-fit max-w-full [scrollbar-width:none] overflow-x-auto rounded-full border border-border p-0.5 text-sm',
+        // Wraps where it does not fit, rather than hiding options past the edge.
+        // The radius is half a row: a pill on one row, a soft box on two.
+        'flex w-fit max-w-full flex-wrap rounded-[1.1rem] border border-border p-0.5 text-sm',
         // As a flex item beside a prefix it would otherwise refuse to shrink
-        // below its content and scroll the page instead of itself.
+        // below its content and scroll the page instead of wrapping.
         prefix && 'min-w-0',
         !prefix && className,
       )}

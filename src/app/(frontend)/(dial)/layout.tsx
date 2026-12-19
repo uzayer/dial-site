@@ -95,8 +95,11 @@ export default async function RootLayout({
         >
           Skip to content
         </a>
-        <div data-site-nav-scope className="text-foreground">
-          <Navbar4 nav={getNavData()} className="sticky" />
+        {/* The wrapper is what sticks: it is the body's child, so it has the
+            whole page to stick in. Above everything in the page, the home
+            hero's panel included. */}
+        <div data-site-nav-scope className="sticky top-0 z-40 text-foreground">
+          <Navbar4 nav={getNavData()} />
         </div>
         <main id="main" tabIndex={-1} data-focus-target className="flex-1 outline-none">
           {children}

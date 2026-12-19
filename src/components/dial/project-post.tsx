@@ -313,29 +313,34 @@ export function ProjectPost({ project }: { project: ProjectData }) {
         </div>
 
         {/* The supplied hero photo carries the page; beside it, a factual trace
-            makes the intervention legible without manufacturing a second photo. */}
-        <div
-          className={cn(
-            'mt-12',
-            project.trace && 'grid items-stretch gap-5 lg:grid-cols-[1.15fr_0.85fr]',
-          )}
-        >
-          <PhotoSlot
-            src={project.heroImageUrl}
-            alt={project.heroImageAlt ?? project.title}
-            art={themeArt(primaryTheme)}
-            aspect={project.trace ? 'aspect-4/3 lg:aspect-auto' : 'aspect-16/7'}
-            // The container's content is 1216px at most; beside a trace the
-            // photo takes 1.15 of 2 columns.
-            sizes={
-              project.trace
-                ? '(max-width: 1023px) 100vw, (max-width: 1279px) 58vw, 688px'
-                : '(max-width: 1279px) 100vw, 1216px'
-            }
-            className={project.trace ? 'h-full' : undefined}
-          />
-          {project.trace && <ProjectTrace trace={project.trace} art={themeArt(primaryTheme)} />}
-        </div>
+            makes the intervention legible without manufacturing a second photo.
+            With no photo, the trace has the width to itself. */}
+        {(project.heroImageUrl || project.trace) && (
+          <div
+            className={cn(
+              'mt-12',
+              project.heroImageUrl &&
+                project.trace &&
+                'grid items-stretch gap-5 lg:grid-cols-[1.15fr_0.85fr]',
+            )}
+          >
+            <PhotoSlot
+              src={project.heroImageUrl}
+              alt={project.heroImageAlt ?? project.title}
+              art={themeArt(primaryTheme)}
+              aspect={project.trace ? 'aspect-4/3 lg:aspect-auto' : 'aspect-16/7'}
+              // The container's content is 1216px at most; beside a trace the
+              // photo takes 1.15 of 2 columns.
+              sizes={
+                project.trace
+                  ? '(max-width: 1023px) 100vw, (max-width: 1279px) 58vw, 688px'
+                  : '(max-width: 1279px) 100vw, 1216px'
+              }
+              className={project.trace ? 'h-full' : undefined}
+            />
+            {project.trace && <ProjectTrace trace={project.trace} art={themeArt(primaryTheme)} />}
+          </div>
+        )}
       </header>
 
       {/* Body */}
@@ -381,7 +386,7 @@ export function ProjectPost({ project }: { project: ProjectData }) {
                   <section key={group}>
                     <h3 className="font-mono text-[0.7rem] tracking-[0.12em] text-muted-foreground uppercase">
                       {group}
-                      <span className="ml-2 tabular-nums opacity-60">{members.length}</span>
+                      <span className="ml-2 tabular-nums">{members.length}</span>
                     </h3>
                     <ul className="mt-2.5 flex flex-col items-start gap-2">
                       {members.map((member) => (

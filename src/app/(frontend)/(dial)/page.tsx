@@ -104,9 +104,20 @@ export default async function Home() {
     <>
       {/* Children render inside the band that rises over the scroll hero, in
           the opposite theme to the rest of the page. */}
-      <ResearchScrollHero>
+      <ResearchScrollHero
+        opening={
+          <div className="flex flex-col items-start gap-3">
+            <p className={cn(label, 'flex flex-wrap gap-x-[0.75em]')}>
+              <span>Design Inclusion and Access Lab</span>
+              <span className="sm:before:mr-[0.75em] sm:before:content-['·']">
+                North South University, Dhaka
+              </span>
+            </p>
+            <TextLink href="/research">Explore the research</TextLink>
+          </div>
+        }
+      >
         <PageHeader
-          eyebrow="Design Inclusion and Access Lab · North South University, Dhaka"
           title={
             <>
               {headline.slice(0, lastWord)}

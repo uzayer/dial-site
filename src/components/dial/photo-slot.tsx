@@ -6,12 +6,11 @@ import { cn } from '@/lib/utils'
 /**
  * A place where a photograph belongs.
  *
- * DIAL's own photographs are not in the prototype yet — the scraped Google
- * Sites URLs refuse hotlinks, and stock imagery would read as the Lab's own
- * work. So the slot prints a riso composition until a real photo arrives, and
- * a photo that fails to load falls back to the same drawing rather than a
- * broken frame. Every slot is a real place in the layout: when DIAL supplies
- * media, the pictures land here without the page being rebuilt around them.
+ * With no photograph it renders nothing. It used to print a riso composition
+ * at the photo's full size, and to a visitor a page of those reads as pictures
+ * that failed to load. A photo that does fail falls back to that drawing
+ * rather than to a broken frame. No stock imagery: it would read as the Lab's
+ * own work.
  *
  * `caption` describes the slot, never the picture — no invented captions about
  * events that may not be what the photograph shows.
@@ -31,7 +30,7 @@ export function PhotoSlot({
   art?: RisoVariant
   caption?: string
   aspect?: string
-  /** Photographs are taped down; printed compositions sit flat on the page. */
+  /** Photographs are taped down; the fallback print sits flat on the page. */
   taped?: boolean
   /**
    * The photo's rendered width, as an `<img sizes>` value. The frame takes its
@@ -41,6 +40,8 @@ export function PhotoSlot({
   sizes?: string
   className?: string
 }) {
+  if (!src) return null
+
   const art_ = (
     <span
       className={cn(
@@ -56,26 +57,22 @@ export function PhotoSlot({
 
   return (
     <figure className={cn('flex flex-col gap-2', className)}>
-      {src ? (
-        <span className="relative block">
-          {/* `tape` is the strip itself, absolutely placed over the corner — it
+      <span className="relative block">
+        {/* `tape` is the strip itself, absolutely placed over the corner — it
               is not a wrapper, and using it as one collapses the frame. It is
               passed as `overlay` rather than rendered here as a sibling so that
               a photograph which fails to load takes its tape down with it:
               photographs are taped, printed compositions sit flat. */}
-          <OptionalImage
-            src={src}
-            alt={alt}
-            overlay={taped ? <Tape /> : null}
-            frameClassName={cn('w-full rounded-md', aspect)}
-            sizes={sizes}
-            className="h-full w-full object-cover"
-            fallback={art_}
-          />
-        </span>
-      ) : (
-        art_
-      )}
+        <OptionalImage
+          src={src}
+          alt={alt}
+          overlay={taped ? <Tape /> : null}
+          frameClassName={cn('w-full rounded-md', aspect)}
+          sizes={sizes}
+          className="h-full w-full object-cover"
+          fallback={art_}
+        />
+      </span>
       {caption && <figcaption className="text-xs text-muted-foreground">{caption}</figcaption>}
     </figure>
   )

@@ -12,7 +12,7 @@ export interface ExpandableItem {
 }
 
 /**
- * A stack of paper cards where one opens at a time: the open card springs to
+ * A stack of paper cards where one opens at a time: the open card grows to
  * its height, its corners round off, and its text blurs in. The mechanic is
  * skiper-ui's Skiper103, restyled as paper rather than glass.
  *
@@ -30,6 +30,7 @@ export function ExpandableList({
 }) {
   const [active, setActive] = useState<number | null>(defaultOpen)
   const reduceMotion = useReducedMotion()
+  const transition = { duration: reduceMotion ? 0.15 : 0.25, ease: [0.23, 1, 0.32, 1] as const }
 
   return (
     <ul className={cn('flex flex-col', className)}>
@@ -42,6 +43,7 @@ export function ExpandableList({
         return (
           <motion.li
             key={item.title}
+            initial={false}
             animate={{
               marginBlock: open ? 8 : 0,
               borderTopLeftRadius: roundTop ? 18 : 2,
@@ -49,9 +51,7 @@ export function ExpandableList({
               borderBottomLeftRadius: roundBottom ? 18 : 2,
               borderBottomRightRadius: roundBottom ? 18 : 2,
             }}
-            transition={
-              reduceMotion ? { duration: 0.15 } : { type: 'spring', duration: 0.5, bounce: 0.18 }
-            }
+            transition={transition}
             className="border-paper-line overflow-hidden border bg-card"
           >
             <button
@@ -78,11 +78,7 @@ export function ExpandableList({
                   initial={{ height: 0, opacity: 0, filter: 'blur(2px)' }}
                   animate={{ height: 'auto', opacity: 1, filter: 'blur(0px)' }}
                   exit={{ height: 0, opacity: 0, filter: 'blur(2px)' }}
-                  transition={
-                    reduceMotion
-                      ? { duration: 0.15 }
-                      : { type: 'spring', duration: 0.45, bounce: 0 }
-                  }
+                  transition={transition}
                 >
                   <p className="px-5 pb-5 pl-14 text-pretty text-muted-foreground">{item.body}</p>
                 </motion.div>

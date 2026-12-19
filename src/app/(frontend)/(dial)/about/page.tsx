@@ -8,7 +8,6 @@ import {
 } from '@/components/dial/editorial'
 import { FieldNote } from '@/components/dial/field-note'
 import { PageHeader } from '@/components/dial/page-header'
-import { PhotoSlot } from '@/components/dial/photo-slot'
 import { ScrollStroke } from '@/components/dial/scroll-stroke'
 import { ScrollRuler } from '@/components/dial/scroll-ruler'
 import { VenueLedger } from '@/components/dial/venue-ledger'
@@ -88,15 +87,6 @@ export default async function AboutPage() {
           </div>
         </section>
       )}
-
-      {/* Slots for the Lab's own photographs of how it works; printed
-          compositions stand in until DIAL supplies them. */}
-      <section className={cn('container', sectionSpacing)}>
-        <div className="grid gap-6 md:grid-cols-[1.4fr_1fr]">
-          <PhotoSlot alt="The Lab at work" art="orbit" aspect="aspect-16/9" />
-          <PhotoSlot alt="A community workshop" art="strata" aspect="aspect-16/9" />
-        </div>
-      </section>
 
       {/* The page's one full-bleed section; see InkBand — at most one. */}
       <InkBand>

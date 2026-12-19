@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { AwardStamp } from '@/components/dial/award-stamp'
 import { sectionSpacing } from '@/components/dial/editorial'
 import { SegmentedControl } from '@/components/dial/segmented-control'
@@ -26,6 +27,8 @@ export interface Award {
   category: AwardCategory
   organization: string
   linkedPublication?: string
+  /** The paper's page, when it is in the record. */
+  linkedPublicationHref?: string
   recipients: string[]
   externalRecipients?: string
   isFeatured?: boolean
@@ -42,6 +45,22 @@ export const categoryLabels: Record<AwardCategory, string> = {
   competition: 'Competition',
   scholarship: 'Scholarship',
   other: 'Other',
+}
+
+/**
+ * The paper an award was given for, linked to its page when it has one. No
+ * quotation marks round it: several titles open with a quotation of their own.
+ */
+export function AwardedPaper({ award }: { award: Award }) {
+  if (!award.linkedPublicationHref) return award.linkedPublication
+  return (
+    <Link
+      href={award.linkedPublicationHref}
+      className="underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-current"
+    >
+      {award.linkedPublication}
+    </Link>
+  )
 }
 
 interface AwardsFilterTableProps {
@@ -122,12 +141,12 @@ export function AwardsFilterTable({ awards, yearRange }: AwardsFilterTableProps)
                     {award.title}
                     {award.linkedPublication && (
                       <span className="mt-2 block font-sans text-sm text-pretty text-muted-foreground md:hidden">
-                        &ldquo;{award.linkedPublication}&rdquo;
+                        <AwardedPaper award={award} />
                       </span>
                     )}
                   </td>
                   <td className="hidden py-5 pr-6 align-top text-sm text-pretty text-muted-foreground md:table-cell">
-                    {award.linkedPublication ? `"${award.linkedPublication}"` : '—'}
+                    {award.linkedPublication ? <AwardedPaper award={award} /> : '—'}
                   </td>
                   <td className="hidden py-5 text-right align-top text-sm whitespace-nowrap text-muted-foreground lg:table-cell">
                     {categoryLabels[award.category]}

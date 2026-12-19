@@ -3,7 +3,14 @@ import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react'
 
 import { TextLink } from '@/components/dial/editorial'
 import { CropMarks, MarginNote, SquiggleText } from '@/components/dial/marks'
-import { NEWS_ART, NEWS_INK_VAR, TYPE_LABELS, formatFull, type NewsEntry } from '@/lib/dial/news'
+import {
+  NEWS_ART,
+  NEWS_INK_VAR,
+  TYPE_INK,
+  TYPE_LABELS,
+  formatFull,
+  type NewsEntry,
+} from '@/lib/dial/news'
 import { PhotoSlot } from '@/components/dial/photo-slot'
 import { enterStep } from '@/lib/dial/motion'
 import { label, pageTitle } from '@/lib/dial/typography'
@@ -58,7 +65,7 @@ export function NewsPost({ entry, newer, older }: NewsPostData) {
           className={cn(label, 'enter flex flex-wrap items-center gap-x-3 gap-y-1')}
           style={enterStep(0)}
         >
-          <span className="text-ink">{TYPE_LABELS[entry.type]}</span>
+          <span className={TYPE_INK[entry.type]}>{TYPE_LABELS[entry.type]}</span>
           <span aria-hidden className="text-ink/50">
             /
           </span>
@@ -72,7 +79,10 @@ export function NewsPost({ entry, newer, older }: NewsPostData) {
           <h1 className={cn(pageTitle, 'max-w-4xl md:text-6xl')}>{entry.title}</h1>
         </div>
 
-        <div className="enter mt-10 grid gap-10 lg:grid-cols-[1fr_20rem]" style={enterStep(2)}>
+        <div
+          className={cn('enter mt-10 grid gap-10', entry.photo && 'lg:grid-cols-[1fr_20rem]')}
+          style={enterStep(2)}
+        >
           <div className="max-w-prose">
             <p className="text-lg leading-relaxed text-pretty text-muted-foreground">
               {entry.description}
@@ -87,8 +97,6 @@ export function NewsPost({ entry, newer, older }: NewsPostData) {
             )}
           </div>
 
-          {/* Held open whether or not there is a photograph: the composition
-              stands in until DIAL supplies one (see PhotoSlot). */}
           <PhotoSlot
             src={entry.photo}
             alt={entry.photoAlt ?? entry.title}
@@ -103,44 +111,46 @@ export function NewsPost({ entry, newer, older }: NewsPostData) {
       {/* The archive either side. News records carry no relationships, so the
           neighbours are the entries before and after this one in time — which
           is what an archive actually offers. */}
-      <nav
-        aria-label="More from the archive"
-        className="container grid gap-6 border-t border-border py-12 md:grid-cols-2"
-      >
-        {older ? (
-          <Link
-            href={`/news/${older.slug}`}
-            className="group flex flex-col gap-2 rounded-md border border-border p-6"
-          >
-            <span className={cn(label, 'flex items-center gap-2')}>
-              <ArrowLeft className="size-3.5" />
-              Earlier
-            </span>
-            <SquiggleText className="font-display text-xl leading-snug text-balance">
-              {older.title}
-            </SquiggleText>
-          </Link>
-        ) : (
-          <span />
-        )}
-        {newer && (
-          <Link
-            href={`/news/${newer.slug}`}
-            className="group flex flex-col items-end gap-2 rounded-md border border-border p-6 text-right md:col-start-2"
-          >
-            <span className={cn(label, 'flex items-center gap-2')}>
-              Later
-              <ArrowRight className="size-3.5" />
-            </span>
-            <SquiggleText className="font-display text-xl leading-snug text-balance">
-              {newer.title}
-            </SquiggleText>
-          </Link>
-        )}
+      <nav aria-label="More from the archive" className="container">
+        <div className="grid gap-6 border-t border-border py-12 md:grid-cols-2">
+          {older ? (
+            <Link
+              href={`/news/${older.slug}`}
+              className="group flex flex-col gap-2 rounded-md border border-border p-6"
+            >
+              <span className={cn(label, 'flex items-center gap-2')}>
+                <ArrowLeft className="size-3.5" />
+                Earlier
+              </span>
+              <SquiggleText className="font-display text-xl leading-snug text-balance">
+                {older.title}
+              </SquiggleText>
+            </Link>
+          ) : (
+            <span />
+          )}
+          {newer && (
+            <Link
+              href={`/news/${newer.slug}`}
+              className="group flex flex-col items-end gap-2 rounded-md border border-border p-6 text-right md:col-start-2"
+            >
+              <span className={cn(label, 'flex items-center gap-2')}>
+                Later
+                <ArrowRight className="size-3.5" />
+              </span>
+              <SquiggleText className="font-display text-xl leading-snug text-balance">
+                {newer.title}
+              </SquiggleText>
+            </Link>
+          )}
+        </div>
       </nav>
 
       <div className="container pb-12 md:pb-16">
-        <TextLink href="/news">Back to the whole archive</TextLink>
+        <Link href="/news" className="group inline-flex w-fit items-center gap-1.5 text-sm">
+          <ArrowLeft aria-hidden className="size-4" />
+          <SquiggleText>Back to the whole archive</SquiggleText>
+        </Link>
       </div>
     </article>
   )

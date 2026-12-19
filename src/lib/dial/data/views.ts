@@ -5,7 +5,7 @@
  * source, not the component. Server-side only; pages pass the results down.
  */
 import type { Alumni } from '@/components/dial/alumni-grid'
-import type { AwardListItem } from '@/components/dial/award-list'
+import { splitOrganization, type AwardListItem } from '@/components/dial/award-list'
 import type { Award as AwardRow, AwardCategory } from '@/components/dial/awards-filter-table'
 import type { ResearchProject } from '@/components/dial/feature295'
 import type { MemberProfileData, Social } from '@/components/dial/member-profile'
@@ -672,6 +672,7 @@ export function createDialViews(d: DialData) {
 
   function toAwardRow(award: Award): AwardRow {
     const recipients = awardRecipientNames(award)
+    const pub = awardPublication(award)
     const category = AWARD_CATEGORIES.find((c) => c === award.category) ?? 'other'
     return {
       title: awardName(award),
@@ -681,7 +682,8 @@ export function createDialViews(d: DialData) {
         award.organizationLabel ??
         (award.organization ? getOrganization(award.organization)?.name : undefined) ??
         '—',
-      linkedPublication: awardPublication(award)?.title ?? awardedPaperTitle(award) ?? undefined,
+      linkedPublication: pub?.title ?? awardedPaperTitle(award) ?? undefined,
+      linkedPublicationHref: pub ? `/publications/${pub.id}` : undefined,
       recipients: recipients.team,
       externalRecipients: recipients.external.length ? recipients.external.join(', ') : undefined,
       isFeatured: award.featured ?? false,
@@ -826,12 +828,17 @@ export function createDialViews(d: DialData) {
       }),
       publicationCount: pubs.length,
       publicationYears: years.length ? `${Math.min(...years)}–${Math.max(...years)}` : '',
-      publicationRecognition: featuredLab.slice(0, 4).map((a) => ({
-        id: a.id,
-        title: awardName(a),
-        body: `${a.organizationLabel ?? ''} · ${a.year}`.replace(/^ · /, ''),
-        href: '/awards',
-      })),
+      publicationRecognition: featuredLab.slice(0, 4).map((a) => {
+        const pub = awardPublication(a)
+        const organization =
+          a.organizationLabel && splitOrganization(a.organizationLabel, a.year).short
+        return {
+          id: a.id,
+          title: awardName(a),
+          body: [organization, a.year].filter(Boolean).join(' · '),
+          href: pub ? `/publications/${pub.id}` : '/awards',
+        }
+      }),
 
       pi: pi
         ? {

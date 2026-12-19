@@ -1,7 +1,16 @@
 'use client'
 
 import { ArrowUpRight, LockOpen, Users } from 'lucide-react'
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  Fragment,
+  memo,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import Link from 'next/link'
 import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
@@ -220,7 +229,7 @@ function PublicationRow({
 
         {/* The ledger: venue over type, in the margin. */}
         <div className="hidden flex-col gap-1 pt-1.5 @2xl:flex">
-          <VenueName pub={pub} className="leading-tight break-words" />
+          <VenueName pub={pub} className="leading-tight break-words hyphens-auto" />
           {typeLabel && <span className="text-xs text-muted-foreground">{typeLabel}</span>}
         </div>
 
@@ -270,26 +279,28 @@ function PublicationRow({
               in-page action, last on the line it shares with DOI. An award is
               the one secondary fact that stays loud. */}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <div className="pub-row-facts">
-              {pub.award && (
-                <span className="border-ink/35 bg-ink/8 text-ink inline-flex items-center gap-1.5 rounded-[0.8rem] border py-0.5 pr-2.5 pl-1.5">
-                  <RosetteMark className="size-4" />
-                  {pub.award}
-                </span>
-              )}
-              {pub.isOpenAccess && (
-                <span title="Open Access" className="inline-flex items-center gap-1">
-                  <LockOpen className="size-3.5" aria-hidden />
-                  Open access
-                </span>
-              )}
-              {pub.isCollaboration && (
-                <span title="External Collaboration" className="inline-flex items-center gap-1">
-                  <Users className="size-3.5" aria-hidden />
-                  Collaboration
-                </span>
-              )}
-            </div>
+            {(pub.award || pub.isOpenAccess || pub.isCollaboration) && (
+              <div className="pub-row-facts">
+                {pub.award && (
+                  <span className="border-ink/35 bg-ink/8 text-ink inline-flex items-center gap-1.5 rounded-[0.8rem] border py-0.5 pr-2.5 pl-1.5">
+                    <RosetteMark className="size-4" />
+                    {pub.award}
+                  </span>
+                )}
+                {pub.isOpenAccess && (
+                  <span title="Open Access" className="inline-flex items-center gap-1">
+                    <LockOpen className="size-3.5" aria-hidden />
+                    Open access
+                  </span>
+                )}
+                {pub.isCollaboration && (
+                  <span title="External Collaboration" className="inline-flex items-center gap-1">
+                    <Users className="size-3.5" aria-hidden />
+                    Collaboration
+                  </span>
+                )}
+              </div>
+            )}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <PubLinks pub={pub} />
               <CiteButton id={pub.id} />
@@ -387,7 +398,7 @@ function groupIsSelected(filters: PubFilters, group: Group): boolean {
 
 // Sticky "you are here" header for the grouped list (after skiper74): tracks
 // which group section is under the header's bottom edge.
-const ACTIVE_GROUP_LINE = 80 // px — the sticky header's height (h-20)
+const ACTIVE_GROUP_LINE = 128 // px — the site nav (--nav-h) plus the bar's own h-14
 
 function useActiveGroup(groupKeys: string) {
   const sectionRefs = useRef(new Map<string, HTMLElement>())
@@ -412,10 +423,13 @@ function useActiveGroup(groupKeys: string) {
     return () => observer.disconnect()
   }, [groupKeys])
 
-  const register = (key: string) => (el: HTMLElement | null) => {
-    if (el) sectionRefs.current.set(key, el)
-    else sectionRefs.current.delete(key)
-  }
+  const register = useCallback(
+    (key: string) => (el: HTMLElement | null) => {
+      if (el) sectionRefs.current.set(key, el)
+      else sectionRefs.current.delete(key)
+    },
+    [],
+  )
 
   return { active, register }
 }
@@ -476,6 +490,19 @@ function useScrolledPast(enabled: boolean) {
 }
 
 /**
+ * True once `value` has differed from what it was on the first render. Anything
+ * Motion hides in its `initial` state is hidden in the server's HTML too, so an
+ * entrance that belongs to a change must not run on arrival: the list would be
+ * blank until JavaScript loads.
+ */
+function useHasChanged<T>(value: T) {
+  const [first] = useState(value)
+  const [changed, setChanged] = useState(false)
+  if (!changed && value !== first) setChanged(true)
+  return changed
+}
+
+/**
  * The sticky bar: where you are in the list, and — once you have scrolled past
  * the filter bar — the arrangement control that put you there. Those were two
  * separate things, which meant that regrouping a long list began with scrolling
@@ -500,8 +527,11 @@ function StickyBar({
   showControl: boolean
 }) {
   const reduceMotion = useReducedMotion()
+  // The first name is server-rendered, so it is simply there; only a change of
+  // group slides the next one in.
+  const groupChanged = useHasChanged(group?.label)
   return (
-    <header className="sticky top-0 z-10 flex h-20 items-end justify-between gap-4 border-b border-foreground/20 bg-background pb-2">
+    <header className="sticky top-(--nav-h) z-10 flex h-14 items-end justify-between gap-4 border-b border-foreground/20 bg-background pb-2">
       {/* Two flex items, not one truncating line: the name is the part that
           can run long (a spelt-out journal title), so it is the part that gets
           clipped. The count is three characters and always worth keeping.
@@ -519,7 +549,7 @@ function StickyBar({
           <>
             <motion.span
               key={group.label}
-              initial={reduceMotion ? { opacity: 0 } : { x: -5, opacity: 0 }}
+              initial={groupChanged && (reduceMotion ? { opacity: 0 } : { x: -5, opacity: 0 })}
               animate={{ x: 0, opacity: 1 }}
               transition={{ duration: 0.2, ease: 'easeOut' }}
               className="mr-1 min-w-0 truncate text-foreground"
@@ -554,6 +584,126 @@ function StickyBar({
   )
 }
 
+/**
+ * The list itself, apart from the controls that drive it and memoised, so that
+ * a press on a control never waits for two hundred rows to render.
+ */
+const PublicationGroups = memo(function PublicationGroups({
+  groups,
+  filters,
+  onFiltersChange,
+  register,
+  pubYear,
+  highlightAuthors,
+  visibleCount,
+}: {
+  groups: Group[]
+  filters: PubFilters
+  onFiltersChange: (f: PubFilters) => void
+  register: (key: string) => (el: HTMLElement | null) => void
+  pubYear: Map<string, number>
+  highlightAuthors?: string[]
+  visibleCount: number
+}) {
+  const reduceMotion = useReducedMotion()
+  const query = filters.q.trim()
+  const viewChanged = useHasChanged(filters.view)
+  // Not while searching: rows sliding about under every keystroke is motion the
+  // typist has to wait out. A clicked filter is one change, worth watching.
+  const animateRows = !reduceMotion && !query && visibleCount <= LAYOUT_ANIMATION_LIMIT
+
+  // Keyed on the arrangement so switching it crossfades the whole list: rows
+  // cannot slide from a pile of years into a pile of venues, and pretending
+  // otherwise reads as a glitch. Narrowing *within* an arrangement is the case
+  // the row layout animation below handles. Pulled up under the sticky bar so
+  // the first group's own header hides behind it, as in skiper74.
+  return (
+    <motion.div
+      key={filters.view}
+      initial={viewChanged && !reduceMotion && { opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
+      className="-mt-14"
+    >
+      {groups.map((group) => {
+        const selected = groupIsSelected(filters, group)
+        return (
+          <section
+            key={group.key}
+            ref={register(group.key)}
+            data-group-key={group.key}
+            className="pt-8 first:pt-0 lg:pt-16"
+          >
+            {/* The header's height is load-bearing: it is exactly the
+                        sticky bar's `h-14`, and the list is pulled up by
+                        `-mt-14` so the first group's own header hides behind
+                        it. The expansion therefore goes *inside* the row,
+                        opposite the name, rather than on a line above it.
+                        The "/ count" is foreground at 60%, not 50%: it is
+                        text, and 50% was 3.4:1 on paper. The sticky copy
+                        above matches. */}
+            <header className="flex h-14 items-end justify-between gap-6 border-b border-foreground/20 pb-2 text-xl font-medium tracking-tight text-foreground/60">
+              {group.filterable ? (
+                // The group name is the filter: you are already looking
+                // at the pile, clicking it keeps only that pile.
+                <button
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => onFiltersChange(withGroupSelected(filters, group))}
+                  title={selected ? `Stop filtering to ${group.label}` : `Show only ${group.label}`}
+                  className="group/label flex items-baseline gap-1 text-left"
+                >
+                  <span
+                    className={cn(
+                      'ease-snappy mr-1 underline-offset-4 transition-colors duration-150',
+                      selected
+                        ? 'text-brand decoration-brand/40 underline'
+                        : 'text-foreground group-hover/label:underline group-hover/label:decoration-border',
+                    )}
+                  >
+                    {group.label}
+                  </span>
+                  <span>/ {groupCountLabel(group)}</span>
+                </button>
+              ) : (
+                <>
+                  <span className="mr-1 text-foreground">{group.label}</span>/{' '}
+                  {groupCountLabel(group)}
+                </>
+              )}
+              {group.sublabel && (
+                <span className="min-w-0 truncate text-sm font-normal tracking-normal text-muted-foreground max-md:hidden">
+                  {group.sublabel}
+                </span>
+              )}
+            </header>
+            <ul>
+              <AnimatePresence initial={false} mode="popLayout">
+                {group.publications.map((pub) => (
+                  <motion.li
+                    key={pub.id}
+                    layout={animateRows ? 'position' : false}
+                    exit={animateRows ? { opacity: 0, scale: 0.98 } : { opacity: 0 }}
+                    transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+                  >
+                    <PublicationRow
+                      pub={pub}
+                      year={pubYear.get(pub.id) ?? 0}
+                      showYear={filters.view !== 'all'}
+                      highlightAuthors={highlightAuthors}
+                      query={query}
+                    />
+                  </motion.li>
+                ))}
+              </AnimatePresence>
+            </ul>
+          </section>
+        )
+      })}
+    </motion.div>
+  )
+})
+
 interface PublicationsSectionProps {
   yearGroups: PublicationYear[]
   highlightAuthors?: string[]
@@ -577,7 +727,6 @@ const PublicationsSection = ({
   filters: controlledFilters,
   onFiltersChange,
 }: PublicationsSectionProps) => {
-  const reduceMotion = useReducedMotion()
   const [ownFilters, setOwnFilters] = useState<PubFilters>(NO_FILTERS)
   const filters = controlledFilters ?? ownFilters
   const setFilters = onFiltersChange ?? setOwnFilters
@@ -594,9 +743,12 @@ const PublicationsSection = ({
     [entries],
   )
 
-  const visible = useMemo(() => applyFilters(entries, filters), [entries, filters])
+  // What the list shows. It may trail `filters` by a moment: the pressed control
+  // answers at once and the rows follow.
+  const listed = useDeferredValue(filters)
+  const visible = useMemo(() => applyFilters(entries, listed), [entries, listed])
   const counts = useMemo(() => groupCounts(visible), [visible])
-  const groups = useMemo(() => buildGroups(visible, filters.view), [visible, filters.view])
+  const groups = useMemo(() => buildGroups(visible, listed.view), [visible, listed.view])
 
   const { active, register } = useActiveGroup(groups.map((g) => g.key).join('\u0000'))
   const activeGroup = groups.find((g) => g.key === active) ?? groups[0]
@@ -604,9 +756,6 @@ const PublicationsSection = ({
   // Embedded lists have no filter bar at all, so there is nothing to take over
   // from and nothing to put in the sticky bar.
   const { ref: filterBarRef, past: filterBarGone } = useScrolledPast(showFilters)
-
-  const query = filters.q.trim()
-  const animateRows = !reduceMotion && visible.length <= LAYOUT_ANIMATION_LIMIT
 
   return (
     <>
@@ -666,99 +815,15 @@ const PublicationsSection = ({
               groupCounts={counts}
               showControl={showFilters && filterBarGone}
             />
-            {/* Keyed on the arrangement so switching it crossfades the whole
-                list: rows cannot slide from a pile of years into a pile of
-                venues, and pretending otherwise reads as a glitch. Narrowing
-                *within* an arrangement is the case the row layout animation
-                below handles. Pulled up under the sticky bar so the first
-                group's own header hides behind it, as in skiper74. */}
-            <motion.div
-              key={filters.view}
-              initial={reduceMotion ? false : { opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
-              className="-mt-20"
-            >
-              {groups.map((group) => {
-                const selected = groupIsSelected(filters, group)
-                return (
-                  <section
-                    key={group.key}
-                    ref={register(group.key)}
-                    data-group-key={group.key}
-                    className="pt-8 first:pt-0 lg:pt-16"
-                  >
-                    {/* The header's height is load-bearing: it is exactly the
-                        sticky bar's `h-20`, and the list is pulled up by
-                        `-mt-20` so the first group's own header hides behind
-                        it. The expansion therefore goes *inside* the row,
-                        opposite the name, rather than on a line above it.
-                        The "/ count" is foreground at 60%, not 50%: it is
-                        text, and 50% was 3.4:1 on paper. The sticky copy
-                        above matches. */}
-                    <header className="flex h-20 items-end justify-between gap-6 border-b border-foreground/20 pb-2 text-xl font-medium tracking-tight text-foreground/60">
-                      {group.filterable ? (
-                        // The group name is the filter: you are already looking
-                        // at the pile, clicking it keeps only that pile.
-                        <button
-                          type="button"
-                          aria-pressed={selected}
-                          onClick={() => setFilters(withGroupSelected(filters, group))}
-                          title={
-                            selected
-                              ? `Stop filtering to ${group.label}`
-                              : `Show only ${group.label}`
-                          }
-                          className="group/label flex items-baseline gap-1 text-left"
-                        >
-                          <span
-                            className={cn(
-                              'ease-snappy mr-1 underline-offset-4 transition-colors duration-150',
-                              selected
-                                ? 'text-brand decoration-brand/40 underline'
-                                : 'text-foreground group-hover/label:underline group-hover/label:decoration-border',
-                            )}
-                          >
-                            {group.label}
-                          </span>
-                          <span>/ {groupCountLabel(group)}</span>
-                        </button>
-                      ) : (
-                        <>
-                          <span className="mr-1 text-foreground">{group.label}</span>/{' '}
-                          {groupCountLabel(group)}
-                        </>
-                      )}
-                      {group.sublabel && (
-                        <span className="min-w-0 truncate text-sm font-normal tracking-normal text-muted-foreground max-md:hidden">
-                          {group.sublabel}
-                        </span>
-                      )}
-                    </header>
-                    <ul>
-                      <AnimatePresence initial={false} mode="popLayout">
-                        {group.publications.map((pub) => (
-                          <motion.li
-                            key={pub.id}
-                            layout={animateRows ? 'position' : false}
-                            exit={animateRows ? { opacity: 0, scale: 0.98 } : { opacity: 0 }}
-                            transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-                          >
-                            <PublicationRow
-                              pub={pub}
-                              year={pubYear.get(pub.id) ?? 0}
-                              showYear={filters.view !== 'all'}
-                              highlightAuthors={highlightAuthors}
-                              query={query}
-                            />
-                          </motion.li>
-                        ))}
-                      </AnimatePresence>
-                    </ul>
-                  </section>
-                )
-              })}
-            </motion.div>
+            <PublicationGroups
+              groups={groups}
+              filters={listed}
+              onFiltersChange={setFilters}
+              register={register}
+              pubYear={pubYear}
+              highlightAuthors={highlightAuthors}
+              visibleCount={visible.length}
+            />
           </div>
         </div>
       )}

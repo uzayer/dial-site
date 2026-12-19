@@ -27,7 +27,7 @@ export interface AwardListItem {
  * and the expansion ran the caption onto a second line. The short form is the
  * caption; the long form stays on it as an `abbr` title.
  */
-function splitOrganization(organization: string, year: number) {
+export function splitOrganization(organization: string, year: number) {
   const [short, full] = organization.split(/\s*\((.+)\)\s*$/)
   return {
     short: short.replace(new RegExp(`\\s*\\b${year}\\b`), '').trim() || short.trim(),

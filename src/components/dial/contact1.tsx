@@ -1,6 +1,6 @@
 'use client'
 
-import { LoaderIcon } from 'lucide-react'
+import { ArrowDown, LoaderIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Controller, useForm, type Resolver } from 'react-hook-form'
 import Turnstile from 'react-turnstile'
@@ -12,7 +12,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/dial/ui/
 import { Input } from '@/components/dial/ui/input'
 import { Textarea } from '@/components/dial/ui/textarea'
 import { TextLink } from '@/components/dial/editorial'
-import { CropMarks } from '@/components/dial/marks'
+import { CropMarks, SquiggleText } from '@/components/dial/marks'
 import { enterStep } from '@/lib/dial/motion'
 import { label, lede, pageTitle } from '@/lib/dial/typography'
 import { cn } from '@/lib/utils'
@@ -116,7 +116,6 @@ const fieldA11y = (name: string, invalid: boolean) => ({
 
 const Contact1 = ({ email, address, scholarUrl, formId, className, onSubmit }: Contact1Props) => {
   const [isSubmitted, setIsSubmitted] = useState(false)
-  const [showSuccess, setShowSuccess] = useState(false)
   const [turnstileToken, setTurnstileToken] = useState('')
   // Bot honeypot: people never see or fill it (docs/guides/forms.md).
   const [website, setWebsite] = useState('')
@@ -124,7 +123,7 @@ const Contact1 = ({ email, address, scholarUrl, formId, className, onSubmit }: C
   const form = useForm<ContactFormData>({
     resolver: lazyResolver,
     mode: 'onSubmit',
-    reValidateMode: 'onSubmit',
+    reValidateMode: 'onChange',
     defaultValues: { name: '', email: '', message: '' },
   })
 
@@ -164,10 +163,7 @@ const Contact1 = ({ email, address, scholarUrl, formId, className, onSubmit }: C
         }
       }
       setIsSubmitted(true)
-      setShowSuccess(true)
       form.reset()
-      setTimeout(() => setShowSuccess(false), 4500)
-      setTimeout(() => setIsSubmitted(false), 5000)
     } catch {
       form.setError('root', {
         message: email
@@ -199,7 +195,32 @@ const Contact1 = ({ email, address, scholarUrl, formId, className, onSubmit }: C
           style={enterStep(2)}
         />
         <div className="enter flex flex-col gap-10" style={enterStep(3)}>
-          <p className={lede}>For collaboration, media, and general enquiries.</p>
+          <div className="flex flex-col items-start gap-5">
+            <p className={lede}>For collaboration, media, and general enquiries.</p>
+            {/* Under lg the form is a screen and a half down, below the notes
+                on who should use it. */}
+            <a
+              href="#contact-form"
+              onClick={(event) => {
+                // Travel there, so it is clear the form is further down this
+                // page. Keyboard and reduced motion keep the browser's jump.
+                const form = document.getElementById('contact-form')
+                if (
+                  !form ||
+                  event.detail === 0 ||
+                  matchMedia('(prefers-reduced-motion: reduce)').matches
+                )
+                  return
+                event.preventDefault()
+                history.pushState(null, '', '#contact-form')
+                form.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              }}
+              className="group inline-flex w-fit items-center gap-1.5 text-sm lg:hidden"
+            >
+              <SquiggleText>Go to the form</SquiggleText>
+              <ArrowDown aria-hidden className="size-4" />
+            </a>
+          </div>
 
           <ul>
             {WHO_IS_WRITING.map((who) => (
@@ -257,7 +278,11 @@ const Contact1 = ({ email, address, scholarUrl, formId, className, onSubmit }: C
         <form
           onSubmit={form.handleSubmit(handleFormSubmit)}
           onFocus={preloadSchema}
-          className="enter z-10 w-full"
+          // The thank-you stays until the next message is begun. It used to
+          // fade after five seconds, whether or not it had been read.
+          onInput={() => setIsSubmitted(false)}
+          id="contact-form"
+          className="enter z-10 w-full scroll-mt-24"
           style={enterStep(4)}
         >
           <div className="w-full">
@@ -266,12 +291,7 @@ const Contact1 = ({ email, address, scholarUrl, formId, className, onSubmit }: C
                 text often is not). */}
             <div role="status">
               {isSubmitted && (
-                <p
-                  className={cn(
-                    'border-brand text-brand ease-snappy mb-6 border-l-2 py-1 pl-3 text-sm transition-[opacity,translate] duration-300 starting:translate-y-1 starting:opacity-0 motion-reduce:starting:translate-y-0',
-                    showSuccess ? 'opacity-100' : 'opacity-0',
-                  )}
-                >
+                <p className="border-brand text-brand ease-snappy mb-6 border-l-2 py-1 pl-3 text-sm transition-[opacity,translate] duration-300 starting:translate-y-1 starting:opacity-0 motion-reduce:starting:translate-y-0">
                   Thank you. We&apos;ll be in touch soon.
                 </p>
               )}
@@ -336,7 +356,7 @@ const Contact1 = ({ email, address, scholarUrl, formId, className, onSubmit }: C
                       id={field.name}
                       {...fieldA11y(field.name, fieldState.invalid)}
                       placeholder="How can we help you?"
-                      rows={5}
+                      className="min-h-32"
                     />
                     {fieldState.invalid && (
                       <FieldError id={`${field.name}-error`} errors={[fieldState.error]} />

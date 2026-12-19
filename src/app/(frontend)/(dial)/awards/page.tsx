@@ -4,6 +4,7 @@ import { PageHeader } from '@/components/dial/page-header'
 import { ScrollRuler } from '@/components/dial/scroll-ruler'
 import { AwardStamp } from '@/components/dial/award-stamp'
 import {
+  AwardedPaper,
   AwardsFilterTable,
   categoryLabels,
   type Award,
@@ -76,7 +77,7 @@ export default async function AwardsPage() {
                 {award.linkedPublication && (
                   <p className="mt-3 max-w-prose border-l-2 border-border pl-3 text-pretty text-muted-foreground">
                     <span className="sr-only">For the paper </span>
-                    &ldquo;{award.linkedPublication}&rdquo;
+                    <AwardedPaper award={award} />
                   </p>
                 )}
                 <p className="mt-3 text-sm text-muted-foreground">

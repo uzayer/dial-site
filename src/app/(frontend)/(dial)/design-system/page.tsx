@@ -784,14 +784,14 @@ export default async function DesignSystemPage() {
             <div className="mt-12 grid gap-8 border-t border-border pt-8 md:grid-cols-[20rem_1fr]">
               <PhotoSlot
                 alt=""
-                art="bloom"
-                caption="Photograph slot, printed until a real photo arrives."
+                src="/media/2nd-symposium-on-bangla-computational-linguistics-2018-800x601.webp"
+                caption="A photograph in its slot."
               />
               <div className="max-w-prose space-y-3 text-pretty text-muted-foreground">
                 <p>
                   <span className="text-foreground">Photographs are taped; prints sit flat.</span> A
-                  PhotoSlot is a real place in the layout that prints a composition until DIAL
-                  supplies the picture, and falls back to the same print if a photo fails to load.
+                  PhotoSlot renders nothing until DIAL supplies the picture, and falls back to a
+                  printed composition if a photo fails to load.
                 </p>
                 <p>
                   Captions describe the slot, never the picture. No stock imagery: it would read as

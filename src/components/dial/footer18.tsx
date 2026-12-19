@@ -84,8 +84,11 @@ const Footer18 = async ({ className }: Footer18Props) => {
     // A plain wrapper: a <footer> inside a <section> is scoped to that section
     // and is not the page's contentinfo landmark.
     <div className={cn('pt-8 pb-12', className)}>
-      <footer className="container border-t border-border pt-12">
-        <nav aria-label="Footer" className="flex flex-col gap-9 lg:flex-row">
+      <footer className="container">
+        <nav
+          aria-label="Footer"
+          className="flex flex-col gap-9 border-t border-border pt-12 lg:flex-row"
+        >
           <div className="flex w-full flex-col gap-9 lg:w-1/4">
             <Link href="/" aria-label="DIAL home">
               <DialWordmark className="w-40 max-w-none" />

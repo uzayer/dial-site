@@ -8,8 +8,7 @@ import {
 import { FieldNote } from '@/components/dial/field-note'
 import { CropMarks, MarginNote, Tape, TickMark } from '@/components/dial/marks'
 import { PageHeader } from '@/components/dial/page-header'
-import { PhotoSlot } from '@/components/dial/photo-slot'
-import type { RisoVariant } from '@/components/dial/riso'
+import { RisoArt, type RisoVariant } from '@/components/dial/riso'
 import { ScrollRuler } from '@/components/dial/scroll-ruler'
 import { cn } from '@/lib/utils'
 import type { LabInfo } from '@/lib/dial/data'
@@ -109,7 +108,7 @@ const MOMENTS: { title: string; caption: string; art: RisoVariant }[] = [
  * and the shape is the argument: the reasons are one ruled list you can read
  * down, who may write is the page's single ink band, the application is the
  * actual letter you would send (with the steps drawn beside it as a path), and
- * life at the lab is a contact sheet waiting for its photographs.
+ * life at the lab is five moments under small printed marks.
  */
 export default async function JoinUsPage() {
   const { labInfo } = await getDial()
@@ -225,41 +224,24 @@ export default async function JoinUsPage() {
         </section>
       )}
 
-      {/* §4 Life at DIAL: a contact sheet. Each frame is a real slot for the
-          lab's own photograph; until one arrives it prints a composition, and
-          the caption says what belongs there. */}
+      {/* §4 Life at DIAL: five moments, each under a small printed mark. */}
       <section className={cn('container', sectionSpacing, 'pt-0 md:pt-0')}>
         <SectionHeader
           label="Life at DIAL"
           title="What it is like to work here"
           className="mb-10"
         />
-        <ul className="grid grid-cols-2 gap-x-5 gap-y-10 md:gap-x-8 lg:grid-cols-6">
-          {MOMENTS.map((moment, i) => (
+        <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
+          {MOMENTS.map((moment) => (
             <li
               key={moment.title}
-              className={cn(
-                // Two wide frames over three narrow ones on desktop; on a phone
-                // the first runs full width and the rest pair up.
-                i < 2 ? 'lg:col-span-3' : 'lg:col-span-2',
-                i === 0 && 'col-span-2',
-              )}
+              className="max-sm:grid max-sm:grid-cols-[4rem_1fr] max-sm:gap-x-5"
             >
-              <PhotoSlot
-                alt={moment.title}
-                art={moment.art}
-                // Frames that share a row share a shape: the lead frame is wide
-                // everywhere, the rest are portrait while paired on a phone.
-                aspect={
-                  i === 0
-                    ? 'aspect-16/10'
-                    : i === 1
-                      ? 'aspect-4/5 lg:aspect-16/10'
-                      : 'aspect-4/5 lg:aspect-4/3'
-                }
-              />
-              <p className="font-display mt-3 text-lg leading-snug md:text-xl">{moment.title}</p>
-              <p className="mt-1 text-sm text-pretty text-muted-foreground">{moment.caption}</p>
+              <RisoArt variant={moment.art} className="size-16 sm:mb-4" />
+              <div>
+                <p className="font-display text-lg leading-snug md:text-xl">{moment.title}</p>
+                <p className="mt-1 text-sm text-pretty text-muted-foreground">{moment.caption}</p>
+              </div>
             </li>
           ))}
         </ul>

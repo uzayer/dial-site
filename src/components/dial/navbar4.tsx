@@ -298,7 +298,7 @@ const PanelRow = ({
 }) => (
   <MenuLink
     href={href}
-    className="group flex flex-row items-baseline gap-3 border-b border-border/60 px-0 py-3 text-left last:border-0"
+    className="group flex flex-row items-baseline gap-3 rounded-none border-b border-border/60 px-0 py-3 text-left last:border-0"
   >
     {mark && <span className="mark-lift shrink-0 translate-y-0.5">{mark}</span>}
     <span className="min-w-0 flex-1">
@@ -397,7 +397,7 @@ const ResearchMenu = ({ nav }: MenuProps) => (
           <MenuLink
             key={theme.id}
             href={`/research/${theme.slug}`}
-            className="group flex items-start gap-4 border-b border-border/60 px-0 py-4 text-left"
+            className="group flex items-start gap-4 rounded-none border-b border-border/60 px-0 py-4 text-left"
           >
             <span className="font-mono text-[0.65rem] text-muted-foreground tabular-nums">
               {String(i + 1).padStart(2, '0')}
@@ -738,6 +738,9 @@ interface Navbar4Props {
 
 const Navbar4 = ({ nav, className }: Navbar4Props) => {
   const [open, setOpen] = useState(false)
+  // The close button rolls the menu back up, so it outlives `open` by a moment.
+  // Escape and following a link close it at once.
+  const [leaving, setLeaving] = useState(false)
   const [submenu, setSubmenu] = useState<NavigationMenuKey | null>(null)
   // The desktop panel, controlled so a hover-then-click keeps it open and so a
   // link chosen inside it closes it. Base UI uses null for the closed state.
@@ -764,6 +767,7 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
       (el): el is HTMLElement => el instanceof HTMLElement && !el.contains(barRef.current),
     )
     for (const el of behind) el.inert = true
+    document.documentElement.style.overflow = 'hidden'
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
       setOpen(false)
@@ -773,6 +777,7 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
     document.addEventListener('keydown', onKeyDown)
     return () => {
       for (const el of behind) el.inert = false
+      document.documentElement.style.overflow = ''
       document.removeEventListener('keydown', onKeyDown)
     }
   }, [open])
@@ -851,8 +856,10 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
                     <NavigationMenuContent
                       // The panel is portaled out of .container, so it takes the
                       // container's inner width explicitly: the bar's own
-                      // edges, logo to theme toggle.
-                      className="w-[min(calc(100vw-4rem),76rem)] p-12"
+                      // edges, logo to theme toggle. Never taller than the window
+                      // under the nav: the Research panel is, on a laptop, and
+                      // its last themes were unreachable below the fold.
+                      className="max-h-[calc(100dvh-var(--nav-h)-1rem)] w-[min(calc(100vw-4rem),76rem)] overflow-y-auto overscroll-contain p-12"
                       onClick={(event) => {
                         // Any link chosen in the panel closes it at once, the
                         // tiles included (they are plain links, which Radix's
@@ -900,7 +907,10 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
                 aria-controls={open ? 'mobile-menu' : undefined}
                 ref={menuButtonRef}
                 className="lg:hidden"
-                onClick={() => (open ? closeMobileMenu() : setOpen(true))}
+                onClick={() => {
+                  setOpen(!open)
+                  setLeaving(open)
+                }}
               >
                 <IconSwap
                   on={open}
@@ -912,12 +922,19 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
           </div>
 
           {/* Mobile menu */}
-          {/* The menu unrolls down from the nav bar with a CSS clip-path, so
+          {/* The menu unrolls from the nav bar and back with a CSS clip-path, so
               the shared layout does not need to ship Motion on every route. */}
-          {open ? (
+          {open || leaving ? (
             <div
               id="mobile-menu"
-              className="mobile-menu-enter fixed inset-0 top-[77px] container flex h-[calc(100vh-77px)] w-full flex-col overflow-auto border-t border-border bg-background lg:hidden"
+              data-leaving={open ? undefined : ''}
+              inert={!open}
+              onTransitionEnd={(event) => {
+                if (open || event.target !== event.currentTarget) return
+                setLeaving(false)
+                setSubmenu(null)
+              }}
+              className="mobile-menu fixed inset-0 top-(--nav-h) container flex h-[calc(100dvh-var(--nav-h))] w-full flex-col overflow-auto overscroll-contain border-t border-border bg-background lg:hidden"
               onClick={(event) => {
                 if (!(event.target instanceof Element) || !event.target.closest('a')) return
                 closeMobileMenu()
@@ -945,11 +962,11 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
                         if (el) submenuTriggerRefs.current.set(item.key, el)
                         else submenuTriggerRefs.current.delete(item.key)
                       }}
-                      className="enter flex w-full items-center border-b border-border py-6 text-left [animation-duration:300ms]"
+                      className="enter flex w-full items-center border-b border-border py-5 text-left [animation-duration:300ms]"
                       style={{ animationDelay: `${80 + i * 40}ms` }}
                       onClick={() => setSubmenu(item.key)}
                     >
-                      <span className="flex-1 text-sm font-medium">{item.label}</span>
+                      <span className="font-display flex-1 text-2xl">{item.label}</span>
                       <span className="shrink-0">
                         <ArrowRight className="size-4" />
                       </span>

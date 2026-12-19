@@ -76,11 +76,17 @@ const veil = 'pointer-events-none absolute z-10 h-[60vh] w-screen bg-background/
 
 interface ResearchScrollHeroProps {
   className?: string
+  /**
+   * Who this is and where to go, above the headline in the first viewport. The
+   * list runs eleven lines before the panel arrives, so without it a visitor
+   * scrolled most of a page before meeting the lab's name or a link.
+   */
+  opening?: React.ReactNode
   /** Rendered inside the panel that rises over the opening stage. */
   children?: React.ReactNode
 }
 
-const ResearchScrollHero = ({ className, children }: ResearchScrollHeroProps) => {
+const ResearchScrollHero = ({ className, opening, children }: ResearchScrollHeroProps) => {
   // The focus areas below are the site's only Fraunces italic, and they are in
   // the first paint, so the hero preloads the italic file itself. Called here,
   // in a client component, it reaches <head> in the server render but runs in
@@ -167,12 +173,19 @@ const ResearchScrollHero = ({ className, children }: ResearchScrollHeroProps) =>
       )}
       style={{ paddingTop: restAt }}
     >
+      {/* Out of flow, so the headline still starts exactly where it sticks. It
+          scrolls away at the list's own pace and never meets it. */}
+      {opening && (
+        <div className="absolute inset-x-0 top-0 z-10 container pt-[calc(var(--nav-h)+2rem)] md:pt-[calc(var(--nav-h)+3rem)]">
+          {opening}
+        </div>
+      )}
       <motion.div
         style={{
           top: stageStickTop,
           transform: stageTransform,
         }}
-        className="font-display sticky motion-reduce:transform-none! flex flex-col px-6 pb-10 text-[length:min(2.25rem,calc((100vw-4rem)/11))] leading-[1.4] tracking-tight md:text-6xl xl:flex-row xl:gap-4 xl:px-0"
+        className="font-display sticky motion-reduce:transform-none! flex flex-col px-6 pb-10 text-[length:min(2.25rem,calc((100vw-4rem)/11))] leading-[1.4] tracking-tight md:text-6xl xl:container xl:flex-row xl:gap-4"
       >
         <div className="sticky h-fit" style={{ top: restAt }}>
           <p className="relative z-20 whitespace-nowrap">DIAL research prioritises</p>

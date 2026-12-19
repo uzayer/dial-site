@@ -72,7 +72,16 @@ export function VenueLedger({
                 {awarded && <RosetteMark className="size-5 shrink-0" />}
               </div>
               <div>
-                <p className="font-display text-[1.35rem] leading-none tracking-tight sm:text-3xl md:text-4xl">
+                {/* A venue with no acronym is a name, not a stamp: it is set to
+                    wrap at its words. */}
+                <p
+                  className={cn(
+                    'font-display tracking-tight',
+                    venue.shortName.length <= 10
+                      ? 'text-[1.35rem] leading-none sm:text-3xl md:text-4xl'
+                      : 'text-xl leading-snug hyphens-auto [overflow-wrap:break-word]',
+                  )}
+                >
                   {venue.shortName}
                 </p>
                 {venue.name && venue.name !== venue.shortName && (
