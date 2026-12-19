@@ -20,6 +20,10 @@ export interface SnapshotPhoto {
 /**
  * A picture of the lab, taped onto a card as into a notebook, with its name
  * written under it. It links to the News entry that tells the rest.
+ *
+ * Hovered, only the caption answers. The photo is taped down, so it stays put:
+ * the mark lift is for small loose marks, and at this size it swung the photo,
+ * tape and all, over its own caption.
  */
 export function Snapshot({
   photo,
@@ -40,7 +44,7 @@ export function Snapshot({
       )}
     >
       <span aria-hidden className="halftone absolute inset-0 rounded-[inherit] opacity-[0.07]" />
-      <span className="mark-lift relative block">
+      <span className="relative block">
         <OptionalImage
           src={photo.src}
           // The caption below names the link; the same words twice would be read twice.
@@ -52,7 +56,7 @@ export function Snapshot({
           aspectRatio={photo.width / photo.height}
         />
       </span>
-      <SquiggleText className="font-hand text-ink mt-3 mr-7 text-xl leading-tight">
+      <SquiggleText className="font-hand text-ink mt-3 mr-7 text-xl leading-tight text-balance">
         {photo.caption}
       </SquiggleText>
     </Link>

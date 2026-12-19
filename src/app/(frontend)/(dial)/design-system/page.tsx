@@ -31,9 +31,9 @@ import { FieldNote } from '@/components/dial/field-note'
 import { InitialTile } from '@/components/dial/initial-tile'
 import { PageHeader } from '@/components/dial/page-header'
 import { PersonChip } from '@/components/dial/person-chip'
-import { PhotoSlot } from '@/components/dial/photo-slot'
 import { ProjectRow } from '@/components/dial/project-index'
 import { RisoArt, type RisoVariant } from '@/components/dial/riso'
+import { Snapshot } from '@/components/dial/snapshot'
 import { ThemeGlyph, themeInkVar } from '@/components/dial/theme-marks'
 import { TokenValue } from '@/components/dial/token-value'
 import { Skiper60Rail } from '@/components/dial/ui/skiper60'
@@ -378,8 +378,16 @@ const TIMINGS = [
 // ─── Page ────────────────────────────────────────────────────────────────────
 
 export default async function DesignSystemPage() {
-  const { featuredProjects, labInfo, publications, researchThemes, team, toProjectEntry } =
-    await getDial()
+  const {
+    featuredProjects,
+    labInfo,
+    publications,
+    researchThemes,
+    snapshots,
+    team,
+    toProjectEntry,
+  } = await getDial()
+  const [samplePhoto] = snapshots('bangla-computational-linguistics-2018')
   // Real records for the specimens, never invented ones.
   const people = team.filter((m) => m.displayInWebsite !== false).slice(0, 5)
   const sampleDoi = publications.find((p) => p.doi)?.doi
@@ -782,20 +790,18 @@ export default async function DesignSystemPage() {
               </PaperSpecimen>
             </div>
             <div className="mt-12 grid gap-8 border-t border-border pt-8 md:grid-cols-[20rem_1fr]">
-              <PhotoSlot
-                alt=""
-                src="/media/2nd-symposium-on-bangla-computational-linguistics-2018-800x601.webp"
-                caption="A photograph in its slot."
-              />
+              {samplePhoto && (
+                <Snapshot photo={samplePhoto} sizes="18.5rem" className="max-w-80 self-start" />
+              )}
               <div className="max-w-prose space-y-3 text-pretty text-muted-foreground">
                 <p>
                   <span className="text-foreground">Photographs are taped; prints sit flat.</span> A
-                  PhotoSlot renders nothing until DIAL supplies the picture, and falls back to a
-                  printed composition if a photo fails to load.
+                  Snapshot is a picture of the lab: uncropped, so nobody is cut out of a group
+                  photo, with its name written under it in the hand.
                 </p>
                 <p>
-                  Captions describe the slot, never the picture. No stock imagery: it would read as
-                  the Lab&rsquo;s own work.
+                  The caption is the title of the News entry the photo came from, and the picture
+                  links there. No stock imagery: it would read as the Lab&rsquo;s own work.
                 </p>
               </div>
             </div>

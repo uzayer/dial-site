@@ -596,19 +596,34 @@ body:has([data-hero-root]) {
 /* Grain. Fixed, so it reads as the surface rather than as page content, and
    multiply/screen so it darkens paper and lightens ink without tinting. Under
    the nav (z-40): iOS Safari colours the status bar from whatever is topmost at
-   the edge, which has to be the bar. */
+   the edge, which has to be the bar. So the bar carries the same grain itself,
+   or it would show as a lighter strip. */
 body::after {
-  content: '';
   position: fixed;
   inset: 0;
   z-index: 39;
+}
+[data-site-nav]::after {
+  position: absolute;
+  inset: -8rem 0 0;
+  z-index: 1;
+  /* Lines the texture up with the page's, past the paper above the bar. */
+  background-position: 0 8rem;
+}
+/* The open phone menu hangs from the bar, so the grain reaches down over it. */
+[data-site-nav]:has(.mobile-menu:not([data-leaving]))::after {
+  bottom: calc(100% - 100lvh);
+}
+body::after,
+[data-site-nav]::after {
+  content: '';
   pointer-events: none;
   opacity: 0.055;
   mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 .dark body::after,
-body:is(.dark)::after {
+.dark [data-site-nav]::after {
   opacity: 0.09;
   mix-blend-mode: screen;
 }

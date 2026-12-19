@@ -170,7 +170,7 @@ export default async function AboutPage() {
                     <Snapshot
                       photo={photo}
                       sizes="18.5rem"
-                      className="mt-4 w-full max-w-80 sm:col-start-2 lg:col-start-3 lg:mt-0"
+                      className="mt-4 w-full max-w-80 sm:col-start-2 sm:mt-0 lg:col-start-3"
                     />
                   )}
                 </li>
