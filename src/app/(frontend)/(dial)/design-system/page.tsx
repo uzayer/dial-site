@@ -424,7 +424,7 @@ export default async function DesignSystemPage() {
               title="One mark, four ways to set it."
               description="The letters are drawn as nested outlines, a single line run around each form. Every version below is the same drawing: only what sits beside it changes."
             />
-            <ul className="mt-12 grid gap-4 md:grid-cols-2">
+            <ul className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">
               {LOGOS.map((logo) => (
                 <li key={logo.name} className="flex flex-col">
                   <div className="relative grid h-48 place-items-center overflow-hidden rounded-lg border border-border bg-card px-6">

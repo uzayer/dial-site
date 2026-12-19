@@ -428,10 +428,22 @@ body:has([data-hero-root]) [data-site-nav] {
   position: fixed;
 }
 
+/* iOS Safari shows the page above a stuck bar, behind the clock. The bar's own
+   paper continues up there, so nothing scrolls past over its head. */
+[data-site-nav]::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 100%;
+  height: 8rem;
+  background: inherit;
+}
+
 /* The phone menu unrolls from the bar and rolls back up into it. A transition,
    not keyframes, so reopening it halfway through a close turns it round. */
+/* The shadow is more paper below its foot, behind Safari's floating toolbar. */
 .mobile-menu {
-  clip-path: inset(0);
+  box-shadow: 0 8rem 0 var(--background);
+  clip-path: inset(0 0 -8rem);
   transition: clip-path 300ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 @starting-style {
@@ -582,12 +594,14 @@ body:has([data-hero-root]) {
    should look stuck on rather than laid out. */
 
 /* Grain. Fixed, so it reads as the surface rather than as page content, and
-   multiply/screen so it darkens paper and lightens ink without tinting. */
+   multiply/screen so it darkens paper and lightens ink without tinting. Under
+   the nav (z-40): iOS Safari colours the status bar from whatever is topmost at
+   the edge, which has to be the bar. */
 body::after {
   content: '';
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 39;
   pointer-events: none;
   opacity: 0.055;
   mix-blend-mode: multiply;
@@ -949,19 +963,6 @@ a:active .arrow-ne {
     --ruler-pct: 100;
   }
 }
-/* Starts part-drawn so the line never reads as missing, and completes as the
-   section leaves: 0.08 → 1 over the first 85% of the view timeline. The path
-   has pathLength=1, so these are fractions of the line, the dash motion's
-   pathLength used to write. */
-@keyframes scroll-stroke-draw {
-  from {
-    stroke-dasharray: 0.08 1;
-  }
-  85%,
-  to {
-    stroke-dasharray: 1 1;
-  }
-}
 @supports (animation-timeline: scroll()) {
   .scroll-ruler-fill {
     animation: scroll-ruler-fill linear both;
@@ -975,21 +976,9 @@ a:active .arrow-ne {
     animation: scroll-ruler-readout linear both;
     animation-timeline: scroll(root);
   }
-  /* Motion's 'start end' to 'end start' offsets: the cover range. */
-  .scroll-stroke {
-    view-timeline: --scroll-stroke block;
-  }
-  .scroll-stroke path {
-    animation: scroll-stroke-draw linear both;
-    animation-timeline: --scroll-stroke;
-    animation-range: cover;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .scroll-ruler {
     display: none;
-  }
-  .scroll-stroke path {
-    animation: none;
   }
 }

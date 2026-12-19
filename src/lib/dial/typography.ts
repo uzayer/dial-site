@@ -5,7 +5,7 @@ export const sectionHeading = 'text-balance text-4xl font-semibold tracking-tigh
 // Editorial scale for directory and detail pages (see PageHeader). Titles are
 // set in the display serif; everything else stays in Geist.
 export const pageTitle =
-  'font-display text-5xl font-normal leading-[0.95] tracking-tight text-balance md:text-7xl'
+  'font-display text-[min(3rem,13.1vw)] font-normal leading-[0.95] tracking-tight text-balance md:text-7xl'
 export const displaySectionTitle =
   'font-display text-3xl font-normal leading-tight tracking-tight md:text-4xl'
 export const lede = 'max-w-prose text-pretty text-lg text-muted-foreground'

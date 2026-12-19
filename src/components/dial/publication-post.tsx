@@ -231,7 +231,7 @@ export function PublicationPost({ pub }: { pub: PublicationPostData }) {
         {/* Abstract on the measure, the record's own facts in the margin —
             the same split the Project page uses, so a paper and a project read
             as two entries in one filing cabinet. */}
-        <div className="relative mt-12 grid gap-10 pt-6 lg:grid-cols-[1fr_20rem] lg:gap-16">
+        <div className="relative mt-12 grid grid-cols-1 gap-10 pt-6 lg:grid-cols-[1fr_20rem] lg:gap-16">
           <span
             aria-hidden
             className="ink-rule enter-rule absolute inset-x-0 top-0 h-px"
@@ -326,7 +326,7 @@ export function PublicationPost({ pub }: { pub: PublicationPostData }) {
       </header>
 
       {/* Body: the citation on the measure, the Lab's own authors in the margin. */}
-      <div className="container grid gap-16 pb-12 md:pb-16 lg:grid-cols-[1fr_20rem] lg:gap-16">
+      <div className="container grid grid-cols-1 gap-16 pb-12 md:pb-16 lg:grid-cols-[1fr_20rem] lg:gap-16">
         <section className="max-w-prose border-t border-border pt-6">
           <h2 className="font-display text-2xl md:text-3xl">Cite this paper</h2>
           <p className="mt-3 text-pretty text-muted-foreground">

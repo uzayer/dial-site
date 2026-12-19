@@ -238,7 +238,7 @@ export function ProjectPost({ project }: { project: ProjectData }) {
           </p>
         )}
 
-        <div className="relative mt-10 grid gap-10 pt-6 lg:grid-cols-[1fr_22rem] lg:gap-16">
+        <div className="relative mt-10 grid grid-cols-1 gap-10 pt-6 lg:grid-cols-[1fr_22rem] lg:gap-16">
           <span
             aria-hidden
             className="ink-rule enter-rule absolute inset-x-0 top-0 h-px"
@@ -347,7 +347,7 @@ export function ProjectPost({ project }: { project: ProjectData }) {
       {(sections.length > 0 ||
         project.publications.length > 0 ||
         project.teamMembers.length > 0) && (
-        <div className="container grid gap-16 pb-12 md:pb-16 lg:grid-cols-[1fr_22rem]">
+        <div className="container grid grid-cols-1 gap-16 pb-12 md:pb-16 lg:grid-cols-[1fr_22rem]">
           <div className="max-w-prose">
             {sections.map((section) => (
               <section key={section.heading} className="border-t border-border pt-6 pb-10">

@@ -285,18 +285,29 @@ export const ThemeSpotlight = ({
             <Link
               href={`/research/${theme.slug}`}
               style={themeLinkInk(theme.slug)}
-              className={cn('group flex h-full flex-col gap-4 px-2 py-7 sm:px-6', themeLinkPress)}
+              className={cn(
+                // On a phone the glyph and the title are one line, the same
+                // lockup as a project row; from sm each is a tile.
+                'group grid h-full grid-cols-[3rem_minmax(0,1fr)] content-start items-center gap-x-4 gap-y-3 py-6',
+                'sm:flex sm:flex-col sm:items-start sm:gap-4 sm:px-6 sm:py-7',
+                themeLinkPress,
+              )}
             >
               <span className="mark-lift w-fit shrink-0">
-                <ThemeGlyph slug={theme.slug} className="size-16" />
+                <ThemeGlyph slug={theme.slug} className="size-12 sm:size-16" />
               </span>
-              <SquiggleText arrow className="font-display text-2xl leading-snug text-balance">
+              <SquiggleText
+                arrow
+                className="font-display text-xl leading-snug text-balance sm:text-2xl"
+              >
                 {theme.title}
               </SquiggleText>
               {theme.description && (
-                <p className="text-sm text-pretty text-muted-foreground">{theme.description}</p>
+                <p className="col-span-full text-pretty text-muted-foreground sm:text-sm">
+                  {theme.description}
+                </p>
               )}
-              <span className="mt-auto pt-2 text-sm text-muted-foreground tabular-nums">
+              <span className="col-span-full text-sm text-muted-foreground tabular-nums sm:mt-auto sm:pt-2">
                 {counts.join(' · ')}
               </span>
             </Link>
