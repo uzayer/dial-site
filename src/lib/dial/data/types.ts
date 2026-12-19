@@ -285,6 +285,7 @@ export type News = {
   photoAlt?: string | null
   /** The photo's natural width in pixels. */
   photoWidth?: number | null
+  photoHeight?: number | null
   url?: string | null
   /**
    * Prototype-only: how much of `date` the source actually states. Many

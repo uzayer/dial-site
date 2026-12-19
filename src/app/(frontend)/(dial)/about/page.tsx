@@ -8,7 +8,7 @@ import {
 } from '@/components/dial/editorial'
 import { FieldNote } from '@/components/dial/field-note'
 import { PageHeader } from '@/components/dial/page-header'
-import { ScrollStroke } from '@/components/dial/scroll-stroke'
+import { Snapshot } from '@/components/dial/snapshot'
 import { ScrollRuler } from '@/components/dial/scroll-ruler'
 import { VenueLedger } from '@/components/dial/venue-ledger'
 import { displaySectionTitle, label } from '@/lib/dial/typography'
@@ -32,8 +32,16 @@ function LeadParagraph({ text }: { text: string }) {
   )
 }
 
+/** One photograph for each year the lab story tells. */
+const STORY_PHOTOS: Record<string, string> = {
+  2017: 'google-gender-technology-research-2017',
+  2019: 'hcixb-chi-2019',
+  2020: 'saraswati-puja-planning-2020',
+  2024: 'sigchi-winter-school-2024-colombo',
+}
+
 export default async function AboutPage() {
-  const { labInfo, labStats, topVenueEntries } = await getDial()
+  const { labInfo, labStats, topVenueEntries, snapshots } = await getDial()
   const stats_ = labStats()
 
   // LabInfo's About text, by position: each Heading 2 is one of this page's sections.
@@ -139,17 +147,17 @@ export default async function AboutPage() {
       )}
 
       {story && (
-        <section className={cn('container', sectionSpacing, 'relative')}>
-          <ScrollStroke variant="loop" className="right-0 hidden w-24 xl:block" />
+        <section className={cn('container', sectionSpacing)}>
           <SectionHeader label="Lab story" title={story.title} className="mb-2" />
           <ol className="divide-y divide-border border-b border-border">
             {story.items.map((milestone) => {
               // "2017 · HCI research begins"
               const [year, ...title] = milestone.title.split(' · ')
+              const [photo] = snapshots(STORY_PHOTOS[year] ?? '')
               return (
                 <li
                   key={milestone.title}
-                  className="grid gap-2 py-6 sm:grid-cols-[8rem_1fr] sm:gap-8"
+                  className="grid grid-cols-1 gap-2 py-6 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-8 lg:grid-cols-[8rem_minmax(0,1fr)_20rem]"
                 >
                   <span className="font-display text-3xl tabular-nums">
                     {title.length > 0 && year}
@@ -158,6 +166,13 @@ export default async function AboutPage() {
                     <h3 className="font-medium">{title.join(' · ') || year}</h3>
                     <p className="mt-1 text-pretty text-muted-foreground">{milestone.body}</p>
                   </div>
+                  {photo && (
+                    <Snapshot
+                      photo={photo}
+                      sizes="18.5rem"
+                      className="mt-4 w-full max-w-80 sm:col-start-2 lg:col-start-3 lg:mt-0"
+                    />
+                  )}
                 </li>
               )
             })}

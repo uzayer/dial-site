@@ -117,6 +117,9 @@ function mediaUrl(value: string | Media | null | undefined, media: MediaById): s
 const mediaWidth = (value: string | Media | null | undefined, media: MediaById) =>
   mediaDoc(value, media)?.width ?? null
 
+const mediaHeight = (value: string | Media | null | undefined, media: MediaById) =>
+  mediaDoc(value, media)?.height ?? null
+
 /** The Media record's alt text; components fall back to the record's title. */
 const mediaAlt = (value: string | Media | null | undefined, media: MediaById): string | null =>
   mediaDoc(value, media)?.alt || null
@@ -328,6 +331,7 @@ function toNews(doc: PayloadNews, media: MediaById): News {
     photo: mediaUrl(doc.photo, media),
     photoAlt: mediaAlt(doc.photo, media),
     photoWidth: mediaWidth(doc.photo, media),
+    photoHeight: mediaHeight(doc.photo, media),
     url: doc.url ?? null,
   }
 }

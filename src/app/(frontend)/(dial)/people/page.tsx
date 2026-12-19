@@ -5,6 +5,7 @@ import { SectionHeader, sectionSpacing } from '@/components/dial/editorial'
 import { FaqSection } from '@/components/dial/faq-section'
 import { PageHeader } from '@/components/dial/page-header'
 import { PeopleRoster } from '@/components/dial/people-roster'
+import { SnapshotStrip } from '@/components/dial/snapshot'
 import { PIProfile } from '@/components/dial/pi-profile'
 import { peopleFaqs } from '@/lib/dial/data/faqs'
 import { cn } from '@/lib/utils'
@@ -17,7 +18,7 @@ export const metadata = {
 }
 
 export default async function PeoplePage() {
-  const { labStats, peopleGroups, alumniList, toPIProfile } = await getDial()
+  const { labStats, peopleGroups, alumniList, toPIProfile, snapshots } = await getDial()
   const stats = labStats()
   const pi = toPIProfile()
   const groups = peopleGroups()
@@ -52,6 +53,17 @@ export default async function PeoplePage() {
             },
             { title: 'Collaborators', members: groups.collaborators },
           ]}
+        />
+      </section>
+
+      <section className={cn('container', sectionSpacing)}>
+        <SectionHeader label="Together" title="Out of the lab" className="mb-4" />
+        <SnapshotStrip
+          photos={snapshots(
+            'historical-places-visit-2020',
+            'chi-2019-bangladeshi-researchers-meetup',
+            'summer-school-meetup-chi-2019',
+          )}
         />
       </section>
 

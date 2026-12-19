@@ -9,6 +9,7 @@ import {
   sectionSpacing,
 } from '@/components/dial/editorial'
 import { PageHeader } from '@/components/dial/page-header'
+import { SnapshotStrip } from '@/components/dial/snapshot'
 import { ScrollRuler } from '@/components/dial/scroll-ruler'
 import { ProjectIndex } from '@/components/dial/project-index'
 import { FlatPublicationList } from '@/components/dial/publications1'
@@ -67,6 +68,7 @@ export default async function ResearchPage() {
     toPublicationYears,
     toProjectEntry,
     topVenueEntries,
+    snapshots,
   } = await getDial()
   const stats = labStats()
   const awardWinning = publicationsByYear().filter((pub) => awardsForPublication(pub).length > 0)
@@ -201,6 +203,17 @@ export default async function ResearchPage() {
           />
         </section>
       )}
+
+      <section className={cn('container', sectionSpacing)}>
+        <SectionHeader label="On the road" title="Where the work travels" className="mb-4" />
+        <SnapshotStrip
+          photos={snapshots(
+            'mobilehci-2018',
+            'cscw-asia-winter-school-2019',
+            'comsnets-asset-2018',
+          )}
+        />
+      </section>
 
       <ClosingNote
         heading="Research with the people it serves. Join the lab."

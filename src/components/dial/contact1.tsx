@@ -13,6 +13,7 @@ import { Input } from '@/components/dial/ui/input'
 import { Textarea } from '@/components/dial/ui/textarea'
 import { TextLink } from '@/components/dial/editorial'
 import { CropMarks, SquiggleText } from '@/components/dial/marks'
+import { Snapshot, type SnapshotPhoto } from '@/components/dial/snapshot'
 import { enterStep } from '@/lib/dial/motion'
 import { label, lede, pageTitle } from '@/lib/dial/typography'
 import { cn } from '@/lib/utils'
@@ -91,6 +92,8 @@ interface Contact1Props {
    * one the form cannot be sent, and says to email the lab instead.
    */
   formId?: string | null
+  /** The people who read the message, beside the form where there is room. */
+  photo?: SnapshotPhoto
   className?: string
   onSubmit?: (data: ContactFormData) => Promise<void>
 }
@@ -114,7 +117,15 @@ const fieldA11y = (name: string, invalid: boolean) => ({
   'aria-describedby': invalid ? `${name}-error` : undefined,
 })
 
-const Contact1 = ({ email, address, scholarUrl, formId, className, onSubmit }: Contact1Props) => {
+const Contact1 = ({
+  email,
+  address,
+  scholarUrl,
+  formId,
+  photo,
+  className,
+  onSubmit,
+}: Contact1Props) => {
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [turnstileToken, setTurnstileToken] = useState('')
   // Bot honeypot: people never see or fill it (docs/guides/forms.md).
@@ -188,7 +199,7 @@ const Contact1 = ({ email, address, scholarUrl, formId, className, onSubmit }: C
         <h1 className={pageTitle}>Get in touch</h1>
       </div>
 
-      <div className="relative mt-10 grid gap-12 pt-6 lg:grid-cols-[1fr_minmax(0,30rem)] lg:gap-24">
+      <div className="relative mt-10 grid grid-cols-1 gap-12 pt-6 lg:grid-cols-[1fr_minmax(0,30rem)] lg:gap-24">
         <span
           aria-hidden
           className="enter-rule absolute inset-x-0 top-0 h-px bg-border"
@@ -239,7 +250,7 @@ const Contact1 = ({ email, address, scholarUrl, formId, className, onSubmit }: C
           <dl className="text-sm">
             <div className="grid grid-cols-[7rem_1fr] gap-4 border-t border-border py-3">
               <dt className="text-muted-foreground">Email</dt>
-              <dd>
+              <dd className="min-w-0 wrap-anywhere">
                 <a href={`mailto:${email}`} className={linkClass}>
                   {email}
                 </a>
@@ -273,6 +284,8 @@ const Contact1 = ({ email, address, scholarUrl, formId, className, onSubmit }: C
               </dd>
             </div>
           </dl>
+
+          {photo && <Snapshot photo={photo} sizes="20rem" className="max-w-sm max-lg:hidden" />}
         </div>
 
         <form

@@ -2,6 +2,7 @@ import { sectionSpacing } from '@/components/dial/editorial'
 import { FaqSection } from '@/components/dial/faq-section'
 import { PageHeader } from '@/components/dial/page-header'
 import { ScrollRuler } from '@/components/dial/scroll-ruler'
+import { SnapshotStrip } from '@/components/dial/snapshot'
 import { AwardStamp } from '@/components/dial/award-stamp'
 import {
   AwardedPaper,
@@ -21,7 +22,7 @@ export const metadata = {
 }
 
 export default async function AwardsPage() {
-  const { labAwards, toAwardRow, yearRange } = await getDial()
+  const { labAwards, toAwardRow, yearRange, snapshots } = await getDial()
   // Lab-scoped Awards only; personal Awards appear on the Team Member profile.
   const dialAwards: Award[] = labAwards().map(toAwardRow)
 
@@ -88,6 +89,7 @@ export default async function AwardsPage() {
             </li>
           ))}
         </ol>
+        <SnapshotStrip photos={snapshots('comsnets-2019', 'hcixb-2018')} className="mt-8" />
       </section>
 
       <FaqSection items={awardFaqs} title="How awards are counted" />

@@ -29,12 +29,13 @@ export const metadata = {
 }
 
 export default async function ContactPage() {
-  const { labInfo, director } = await getDial()
+  const { labInfo, director, snapshots } = await getDial()
   const pi = director()
   const formId = await contactFormId()
   return (
     <Contact1
       formId={formId}
+      photo={snapshots('discussion-on-design-2019')[0]}
       email={labInfo.email ?? ''}
       address={labInfo.address ?? labInfo.institution}
       scholarUrl={pi?.socials?.find((s) => s.platform === 'google-scholar')?.url}

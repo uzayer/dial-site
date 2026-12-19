@@ -24,5 +24,6 @@ Every query in `load.ts` names its own sort. Core's `defaultSort` is for the adm
 - The megamenu opens instantly: a 75ms intent delay and no animation.
 - `sectionSpacing` (`py-12 md:py-16`) is the only section rhythm. The first section under a header uses `pt-0`.
 - The home scroll hero's root is `overflow-clip`.
+- A photo of the lab is a `Snapshot`: taped, uncropped, captioned with its News entry's own title and linked to that entry. Pages name entries by slug through `snapshots()`; no photo appears on two pages (News aside).
 - The reference is `/design-system`.
 - UI is shadcn `base-nova` on Base UI. cmdk, Vaul, Sonner, React Day Picker and the charts stay independent libraries.

@@ -9,6 +9,7 @@ import { ArrowRight } from 'lucide-react'
 import { SegmentedControl } from '@/components/dial/segmented-control'
 import { FadeScroller } from '@/components/dial/fade-scroller'
 import { AsteriskMark, EmptySketch, SquiggleText } from '@/components/dial/marks'
+import { PersonFaces, type Person } from '@/components/dial/person-chip'
 import { listEnter, listStagger } from '@/lib/dial/motion'
 import { cn } from '@/lib/utils'
 
@@ -31,7 +32,8 @@ export interface ProjectEntry {
   leadResearcher: string | null
   award?: { title: string }
   publicationCount: number
-  teamMemberCount: number
+  /** The people the site shows, lead first. */
+  team: Person[]
 }
 
 type StatusFilter = 'all' | 'ongoing' | 'completed'
@@ -269,95 +271,103 @@ const StatusLabel = ({ status }: { status: ProjectEntry['status'] }) =>
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
-const ProjectRow = ({ project, index }: { project: ProjectEntry; index: number }) => {
-  const counts = [
-    project.publicationCount > 0 && plural(project.publicationCount, 'publication'),
-    project.teamMemberCount > 0 &&
-      plural(project.teamMemberCount, 'person').replace('persons', 'people'),
-  ].filter(Boolean)
+/**
+ * The name, its state and the mark are one lockup; the abstract follows at the
+ * row's own width, and the facts close it: what it is about, who does it, what
+ * came out of it. On desktop the facts are the row's right-hand column.
+ *
+ * The team is drawn, not counted: the faces say how many, and the words are
+ * left for who leads.
+ */
+const ProjectRow = ({ project, index }: { project: ProjectEntry; index: number }) => (
+  <Link
+    href={`/projects/${project.slug}`}
+    className={cn(
+      'group -mx-4 grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-x-4 rounded-lg px-4 py-7',
+      'md:grid-cols-[2rem_7rem_minmax(0,1fr)_16rem] md:grid-rows-[auto_1fr] md:items-start md:gap-x-8 md:py-10',
+      // No hover wash: the letter and the title's squiggle are the row's
+      // answer. Pressing still gives, which is feedback rather than hover.
+      'ease-snappy transition-[scale,background-color] duration-150 active:scale-[0.99] active:bg-muted/60',
+    )}
+  >
+    <span className="hidden pt-1 font-mono text-xs text-muted-foreground tabular-nums md:row-span-2 md:block">
+      {String(index).padStart(2, '0')}
+    </span>
 
-  return (
-    <Link
-      href={`/projects/${project.slug}`}
-      className={cn(
-        'group -mx-4 grid grid-cols-[3.5rem_1fr_auto] items-start gap-x-4 gap-y-3 rounded-lg px-4 py-8',
-        'md:grid-cols-[2rem_7rem_1fr_15rem] md:gap-x-8 md:py-10',
-        // No hover wash: the letter and the title's squiggle are the row's
-        // answer. Pressing still gives, which is feedback rather than hover.
-        'ease-snappy transition-[scale,background-color] duration-150 active:scale-[0.99] active:bg-muted/60',
-      )}
-    >
-      <span className="hidden pt-1 font-mono text-xs text-muted-foreground tabular-nums md:block">
-        {String(index).padStart(2, '0')}
-      </span>
+    <ProjectMark
+      project={project}
+      className="size-14 text-4xl md:row-span-2 md:size-28 md:text-8xl"
+    />
 
-      <ProjectMark project={project} className="size-14 text-4xl md:size-28 md:text-8xl" />
-
-      <div className="min-w-0">
-        {/* h2: the rows sit directly under the page's h1. */}
-        {/* The local name is Bengali: `lang` so it is voiced, not spelled. */}
-        <h2
-          lang={project.localName ? 'bn' : undefined}
-          className="font-display text-2xl leading-tight md:text-3xl"
-        >
-          <SquiggleText>{project.localName ?? project.title}</SquiggleText>
-        </h2>
-        {project.localName && (
-          <p className="mt-0.5 text-sm text-muted-foreground">{project.title}</p>
-        )}
-        <p className="mt-3 line-clamp-2 max-w-prose text-sm text-pretty text-muted-foreground md:text-base">
-          {project.abstract}
+    <div className="min-w-0">
+      {/* h2: the rows sit directly under the page's h1. */}
+      {/* The local name is Bengali: `lang` so it is voiced, not spelled. */}
+      <h2
+        lang={project.localName ? 'bn' : undefined}
+        className="font-display text-2xl leading-tight md:text-3xl"
+      >
+        <SquiggleText>{project.localName ?? project.title}</SquiggleText>
+      </h2>
+      {(project.localName || project.status) && (
+        <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
+          {project.localName && <span>{project.title}</span>}
+          <StatusLabel status={project.status} />
         </p>
+      )}
+    </div>
+
+    {/* The arrow is for a phone, which has no hover to reveal a link by. On
+        a pointer device the letter's lift is the row's answer; a turning
+        arrow beside it made three responses to one hover. */}
+    <ArrowRight className="size-4 text-muted-foreground md:hidden" />
+
+    <div className="col-span-full mt-4 md:col-span-1 md:col-start-3 md:row-start-2 md:mt-3">
+      <p className="line-clamp-3 max-w-prose text-pretty text-muted-foreground md:line-clamp-2">
+        {project.abstract}
+      </p>
+      {project.award && (
+        <p className="border-ink/35 bg-ink/8 text-ink mt-4 inline-flex items-center gap-1.5 rounded-[0.8rem] border px-2.5 py-1 text-xs">
+          <AsteriskMark className="size-3 shrink-0" />
+          <span className="sr-only">Award: </span>
+          {project.award.title}
+        </p>
+      )}
+    </div>
+
+    <dl className="col-span-full mt-5 flex flex-col gap-3 text-sm text-muted-foreground md:col-span-1 md:col-start-4 md:row-span-2 md:row-start-1 md:mt-0 md:pt-1.5">
+      {project.themes.length > 0 && (
+        <div>
+          <dt className="sr-only">Research Themes</dt>
+          <dd className="text-pretty">{project.themes.join(', ')}</dd>
+        </div>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 md:flex-col md:items-start md:gap-y-3">
+        {project.team.length > 0 && (
+          <div>
+            <dt className="sr-only">Team</dt>
+            <dd className="flex items-center gap-2.5">
+              <PersonFaces people={project.team} max={3} />
+              {project.leadResearcher && (
+                <span>
+                  Led by <span className="text-foreground">{project.leadResearcher}</span>
+                </span>
+              )}
+              {project.team.length > 1 && (
+                <span className="sr-only">, {project.team.length} people</span>
+              )}
+            </dd>
+          </div>
+        )}
+        {project.publicationCount > 0 && (
+          <div>
+            <dt className="sr-only">Output</dt>
+            <dd className="tabular-nums">{plural(project.publicationCount, 'publication')}</dd>
+          </div>
+        )}
       </div>
-
-      {/* The arrow is for a phone, which has no hover to reveal a link by. On
-          a pointer device the letter's lift is the row's answer; a turning
-          arrow beside it made three responses to one hover. */}
-      <ArrowRight className="mt-1.5 size-4 text-muted-foreground md:hidden" />
-
-      {/* Metadata: its own column on desktop, a wrapped line under the abstract on mobile. */}
-      <dl className="col-span-3 col-start-1 flex flex-wrap gap-x-4 gap-y-1 text-sm md:col-span-1 md:col-start-auto md:flex-col md:gap-y-1.5 md:pt-1.5">
-        {project.status && (
-          <div>
-            <dt className="sr-only">Status</dt>
-            <dd>
-              <StatusLabel status={project.status} />
-            </dd>
-          </div>
-        )}
-        {project.themes.length > 0 && (
-          <div>
-            <dt className="sr-only">Research Themes</dt>
-            <dd className="text-muted-foreground">{project.themes.join(', ')}</dd>
-          </div>
-        )}
-        {project.leadResearcher && (
-          <div>
-            <dt className="sr-only">Lead</dt>
-            <dd className="text-muted-foreground">Led by {project.leadResearcher}</dd>
-          </div>
-        )}
-        {counts.length > 0 && (
-          <div>
-            <dt className="sr-only">Records</dt>
-            <dd className="text-muted-foreground tabular-nums">{counts.join(' · ')}</dd>
-          </div>
-        )}
-        {project.award && (
-          <div>
-            <dt className="sr-only">Award</dt>
-            <dd>
-              <span className="border-ink/35 bg-ink/8 text-ink inline-flex items-center gap-1.5 rounded-[0.8rem] border px-2.5 py-1 text-xs">
-                <AsteriskMark className="size-3" />
-                {project.award.title}
-              </span>
-            </dd>
-          </div>
-        )}
-      </dl>
-    </Link>
-  )
-}
+    </dl>
+  </Link>
+)
 
 // ─── Directory (URL-backed) ──────────────────────────────────────────────────
 

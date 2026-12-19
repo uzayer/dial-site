@@ -22,6 +22,7 @@ import type {
   PublicationYear,
 } from '@/components/dial/publications1'
 import type { SpotlightProject } from '@/components/dial/research-sections'
+import type { SnapshotPhoto } from '@/components/dial/snapshot'
 import type { TeamMember as TeamGridMember } from '@/components/dial/team5-9'
 import type { VenueLedgerEntry } from '@/components/dial/venue-ledger'
 import type { CollaboratorGroup, RelatedTheme } from '@/components/dial/theme-page-sections'
@@ -331,7 +332,9 @@ export function createDialViews(d: DialData) {
       leadResearcher: projectLead(project)?.name ?? null,
       award: projectAwardBadge(project),
       publicationCount: project.publications?.length ?? 0,
-      teamMemberCount: project.teamMembers?.length ?? 0,
+      team: resolveIds(project.teamMembers, getTeamMember)
+        .filter((m) => m.displayInWebsite !== false)
+        .map((m) => ({ name: m.name, seed: m.slug, photo: m.photo ?? null })),
     }
   }
 
@@ -710,6 +713,24 @@ export function createDialViews(d: DialData) {
   const newsEntries = (): NewsEntry[] => news.map(toNewsEntry)
 
   /**
+   * The named News entries' photographs, in the order asked for. An entry that
+   * is gone or has lost its photo drops out, so a page never shows a gap.
+   */
+  const snapshots = (...slugs: string[]): SnapshotPhoto[] =>
+    slugs.flatMap((slug) => {
+      const entry = news.find((item) => item.slug === slug)
+      if (!entry?.photo || !entry.photoWidth || !entry.photoHeight) return []
+      return {
+        slug,
+        caption: entry.title,
+        src: entry.photo,
+        alt: entry.photoAlt ?? '',
+        width: entry.photoWidth,
+        height: entry.photoHeight,
+      }
+    })
+
+  /**
    * One news entry with its neighbours in the archive. News records carry no
    * relationships, so "what else" is the archive either side of this date — the
    * honest adjacency, not an invented topical one.
@@ -908,6 +929,7 @@ export function createDialViews(d: DialData) {
     toAwardRow,
     toNewsEntry,
     newsEntries,
+    snapshots,
     toNewsPost,
     themeCollaboratorGroups,
     toRelatedTheme,

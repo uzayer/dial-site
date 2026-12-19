@@ -7,16 +7,15 @@ import {
   ThemeSpotlight,
   sectionSpacing,
 } from '@/components/dial/editorial'
-import Link from 'next/link'
 
 import { FieldNote } from '@/components/dial/field-note'
-import { CircleMark, MarginNote, SquiggleUnderline, Tape } from '@/components/dial/marks'
+import { CircleMark, MarginNote } from '@/components/dial/marks'
 import { PageHeader } from '@/components/dial/page-header'
 import { PartnerStrip } from '@/components/dial/partner-strip'
 import { ProjectIndex } from '@/components/dial/project-index'
 import { FlatPublicationList } from '@/components/dial/publications1'
 import { ResearchScrollHero } from '@/components/dial/research-scroll-hero'
-import { RisoArt } from '@/components/dial/riso'
+import { Snapshot, SnapshotStrip } from '@/components/dial/snapshot'
 import { displaySectionTitle, label } from '@/lib/dial/typography'
 import { cn } from '@/lib/utils'
 import { getDial } from '@/lib/dial/data/get'
@@ -60,8 +59,10 @@ export default async function Home() {
     highlightAuthors,
     toPublicationYears,
     toProjectEntry,
+    snapshots,
   } = await getDial()
   const stats = labStats()
+  const [labPhoto] = snapshots('dial-hci-research-symposium-2023')
   const headline = (labInfo.headline ?? labInfo.name).trim()
   // The pencilled circle goes round the last word.
   const lastWord = headline.lastIndexOf(' ') + 1
@@ -155,8 +156,7 @@ export default async function Home() {
 
       {/* About DIAL, as a notebook page rather than two columns of type: the
           heading with a sourced note pencilled under it, the prose, and a
-          plate taped into the margin that is itself the way to /about — the
-          spot a photograph of the lab goes when DIAL supplies one. */}
+          photograph of the lab taped into the margin. */}
       <section className={cn('container', sectionSpacing)}>
         <div
           data-reveal
@@ -191,30 +191,13 @@ export default async function Home() {
               About the lab
             </TextLink>
           </div>
-          <Link
-            href="/about"
-            // Starts with the words printed on the card, so speech input can
-            // name it ("the lab, 2012–now"), and says where it goes.
-            aria-label={`the lab, ${labInfo.foundedYear}–now: about DIAL`}
-            className="reveal-item group ease-snappy relative block w-full max-w-72 self-start rounded-md border border-border bg-muted/40 p-4 transition-transform duration-150 active:scale-[0.98]"
-          >
-            <span
-              aria-hidden
-              className="halftone absolute inset-0 rounded-[inherit] opacity-[0.07]"
+          {labPhoto && (
+            <Snapshot
+              photo={labPhoto}
+              sizes="(max-width: 1023px) 18rem, 14rem"
+              className="reveal-item w-full max-w-80 self-start"
             />
-            <span className="mark-lift relative block">
-              <span className="relative grid aspect-4/5 place-items-center overflow-hidden rounded-sm bg-background shadow-[0_1px_0_0_var(--paper-line),0_12px_28px_-18px_rgba(0,0,0,0.45)]">
-                <RisoArt variant="bloom" className="size-[78%]" />
-              </span>
-              <Tape />
-            </span>
-            <span className="font-hand text-ink relative mt-4 block text-xl leading-tight">
-              <span className="relative">
-                the lab, {labInfo.foundedYear}–now
-                <SquiggleUnderline />
-              </span>
-            </span>
-          </Link>
+          )}
         </div>
       </section>
 
@@ -282,6 +265,14 @@ export default async function Home() {
             </div>
           ))}
         </dl>
+        <SnapshotStrip
+          photos={snapshots(
+            'sigchi-summer-school-2019-bangladesh',
+            'bangla-computational-linguistics-2018',
+            'hci-workshop-nsu-2018',
+          )}
+          className="mt-8"
+        />
         <div className={cn(heroActions, 'mt-10')}>
           <PrimaryLink href="/join-us">Join the lab</PrimaryLink>
           <TextLink href="/contact" className={secondaryAction}>

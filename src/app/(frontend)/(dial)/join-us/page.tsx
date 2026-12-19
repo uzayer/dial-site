@@ -9,6 +9,7 @@ import { FieldNote } from '@/components/dial/field-note'
 import { CropMarks, MarginNote, Tape, TickMark } from '@/components/dial/marks'
 import { PageHeader } from '@/components/dial/page-header'
 import { RisoArt, type RisoVariant } from '@/components/dial/riso'
+import { SnapshotStrip } from '@/components/dial/snapshot'
 import { ScrollRuler } from '@/components/dial/scroll-ruler'
 import { cn } from '@/lib/utils'
 import type { LabInfo } from '@/lib/dial/data'
@@ -67,11 +68,8 @@ function applySteps(section: TextSection | undefined) {
   return { steps, subject }
 }
 
-// Captions for the Lab-life photographs DIAL will supply. Until real, consented
-// photos exist the slots print riso compositions and the moments are captions:
-// a stock photo captioned as a DIAL event would be a fabrication
-// (labs/dial/design-principles.md). Each caption describes the slot, never a
-// picture that is not there.
+// Each caption describes the moment, not a picture: the photographs under the
+// list carry their own News titles.
 const MOMENTS: { title: string; caption: string; art: RisoVariant }[] = [
   {
     title: 'Lab sessions',
@@ -111,7 +109,7 @@ const MOMENTS: { title: string; caption: string; art: RisoVariant }[] = [
  * life at the lab is five moments under small printed marks.
  */
 export default async function JoinUsPage() {
-  const { labInfo } = await getDial()
+  const { labInfo, snapshots } = await getDial()
   // LabInfo's Join Us text, by position: each Heading 2 is one of this page's sections.
   const [opening, why, who, how] = labInfo.joinUs
   const { steps, subject } = applySteps(how)
@@ -245,6 +243,14 @@ export default async function JoinUsPage() {
             </li>
           ))}
         </ul>
+        <SnapshotStrip
+          photos={snapshots(
+            'sigchi-winter-school-2019-bangladesh',
+            'grace-hopper-2019',
+            'ubicomp-2018',
+          )}
+          className="mt-10"
+        />
       </section>
     </>
   )

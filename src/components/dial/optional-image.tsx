@@ -55,6 +55,7 @@ const OptionalImage = ({
   overlay,
   priority = false,
   sizes,
+  aspectRatio,
 }: {
   src: string
   alt: string
@@ -82,6 +83,8 @@ const OptionalImage = ({
    * from the image (`w-fit`): a `srcSet` changes the image's intrinsic size.
    */
   sizes?: number | string
+  /** Width over height, which holds the photo's place until it loads. */
+  aspectRatio?: number
 }) => {
   const [failed, setFailed] = useState(false)
   const ref = useRef<HTMLImageElement>(null)
@@ -109,6 +112,7 @@ const OptionalImage = ({
           loading={priority ? 'eager' : 'lazy'}
           fetchPriority={priority ? 'high' : 'auto'}
           decoding="async"
+          style={aspectRatio ? { aspectRatio } : undefined}
           onError={() => setFailed(true)}
           className={cn('w-full object-cover', className)}
         />
