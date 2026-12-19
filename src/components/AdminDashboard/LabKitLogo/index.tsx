@@ -15,28 +15,28 @@ export default function LabKitLogo() {
       style={{
         display: 'inline-flex',
         alignItems: 'center',
-        gap: '0.9rem',
+        gap: '0.75rem',
         color: 'var(--color-text)',
       }}
     >
-      <LabKitWordmark style={{ height: '1.9rem', width: 'auto', flexShrink: 0 }} />
+      <LabKitWordmark style={{ height: '1.7rem', width: 'auto', flexShrink: 0 }} />
       <span
         aria-hidden
         style={{ fontSize: '1.1rem', lineHeight: 1, color: 'var(--color-text-tertiary)' }}
       >
         ×
       </span>
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.65rem' }}>
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem' }}>
         <DialWordmark
           title="DIAL — North South University HCI"
-          style={{ height: '1.6rem', width: 'auto', flexShrink: 0 }}
+          style={{ height: '1.45rem', width: 'auto', flexShrink: 0 }}
         />
         <span
           aria-hidden
           style={{
             borderLeft: '1px solid var(--color-border)',
-            paddingLeft: '0.65rem',
-            fontSize: '0.75rem',
+            paddingLeft: '0.6rem',
+            fontSize: '0.6875rem',
             lineHeight: 1.3,
             letterSpacing: '0.12em',
             whiteSpace: 'nowrap',
