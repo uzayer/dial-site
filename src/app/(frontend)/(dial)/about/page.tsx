@@ -10,7 +10,7 @@ import {
 } from '@/components/dial/editorial'
 import { FieldNote } from '@/components/dial/field-note'
 import { PageHeader } from '@/components/dial/page-header'
-import { Snapshot } from '@/components/dial/snapshot'
+import { Snapshot, SnapshotStrip } from '@/components/dial/snapshot'
 import { ScrollRuler } from '@/components/dial/scroll-ruler'
 import { VenueLedger } from '@/components/dial/venue-ledger'
 import { displaySectionTitle, label } from '@/lib/dial/typography'
@@ -96,6 +96,14 @@ export default async function AboutPage() {
           the composition, and a ledger this wide would run into it. */}
       <section className={cn('container', sectionSpacing, 'pt-0 md:pt-0')}>
         <VenueLedger venues={topVenueEntries()} label="Where the work is published" />
+        <SnapshotStrip
+          photos={snapshots(
+            'mobilehci-2018',
+            'cscw-asia-winter-school-2019',
+            'comsnets-asset-2018',
+          )}
+          className="mt-10"
+        />
       </section>
 
       {whatWeDo && (

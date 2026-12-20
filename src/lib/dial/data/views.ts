@@ -808,7 +808,7 @@ export function createDialViews(d: DialData) {
 
   /**
    * The Lab's top venues as ledger entries, most-published first: the prestige
-   * signal on /about and /research.
+   * signal on /about.
    */
   function topVenueEntries(limit = 6): VenueLedgerEntry[] {
     return venueRecords(limit).map(({ venue, publicationCount, years, awards }) => ({

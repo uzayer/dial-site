@@ -239,6 +239,28 @@ const CardLine = ({ entry, dense }: { entry: Entry; dense?: boolean }) => {
 
 const redRule = 'border-t-[1.5px] border-ink/55'
 
+/**
+ * The Research card's heading: the section's own page, above the themes it
+ * gathers. It has the serif and no stamp, so it doesn't read as a tenth theme.
+ */
+const CardHeading = ({ section }: { section: Section }) => {
+  const here = usePathname() === section.href
+  return (
+    <NavigationMenuLink
+      active={here}
+      render={<Link href={section.href} />}
+      className="group flex items-baseline gap-2 rounded-sm border-b border-paper-line px-0 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
+      <span className={cn('font-display relative text-xl leading-tight', here && 'text-ink')}>
+        {section.label} overview
+        <SquiggleUnderline />
+      </span>
+      <Dots />
+      <span className="text-sm text-muted-foreground tabular-nums">{section.value}</span>
+    </NavigationMenuLink>
+  )
+}
+
 const SectionCard = ({ section }: { section: Section }) => {
   const { key, entries } = section
   const research = key === 'research'
@@ -252,21 +274,24 @@ const SectionCard = ({ section }: { section: Section }) => {
       )}
     >
       <span aria-hidden className="tape top-0 right-10 -translate-y-1/2 rotate-2" />
-      <div className={cn(redRule, 'flex gap-10')}>
-        {columns.map((column, i) => (
-          <div key={column[0]?.href ?? i} className="flex-1">
-            <ul>
-              {column.map((entry) => (
-                <CardLine key={entry.href} entry={entry} />
-              ))}
-            </ul>
-            {i === 1 && (
-              <p className="font-hand text-ink border-t border-paper-line pt-3 text-right text-lg leading-none">
-                projects in each ↑
-              </p>
-            )}
-          </div>
-        ))}
+      <div className={redRule}>
+        {research && <CardHeading section={section} />}
+        <div className="flex gap-10">
+          {columns.map((column, i) => (
+            <div key={column[0]?.href ?? i} className="flex-1">
+              <ul>
+                {column.map((entry) => (
+                  <CardLine key={entry.href} entry={entry} />
+                ))}
+              </ul>
+              {i === 1 && (
+                <p className="font-hand text-ink border-t border-paper-line pt-3 text-right text-lg leading-none">
+                  projects in each ↑
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   )

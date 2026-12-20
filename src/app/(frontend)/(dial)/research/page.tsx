@@ -1,19 +1,10 @@
 import Link from 'next/link'
 
 import { ClosingNote } from '@/components/dial/closing-note'
-import { MarginNote, TickMark } from '@/components/dial/marks'
-import {
-  NumberedSteps,
-  SectionHeader,
-  ThemeIndex,
-  sectionSpacing,
-} from '@/components/dial/editorial'
+import { TickMark } from '@/components/dial/marks'
+import { SectionHeader, ThemeIndex, sectionSpacing } from '@/components/dial/editorial'
 import { PageHeader } from '@/components/dial/page-header'
-import { SnapshotStrip } from '@/components/dial/snapshot'
 import { ScrollRuler } from '@/components/dial/scroll-ruler'
-import { ProjectIndex } from '@/components/dial/project-index'
-import { FlatPublicationList } from '@/components/dial/publications1'
-import { VenueLedger } from '@/components/dial/venue-ledger'
 import { displaySectionTitle, label } from '@/lib/dial/typography'
 import { cn } from '@/lib/utils'
 import { getDial } from '@/lib/dial/data/get'
@@ -21,23 +12,8 @@ import { getDial } from '@/lib/dial/data/get'
 export const metadata = {
   title: 'Research',
   description:
-    'Research Themes, Projects, and award-winning Publications from the Design Inclusion and Access Lab at North South University.',
+    'What DIAL studies and how: nine research themes, and the projects under each, from the Design Inclusion and Access Lab at North South University.',
 }
-
-const METHOD = [
-  {
-    title: 'Fieldwork before tooling',
-    body: 'Projects start with interviews, visits, workshops, and patient listening before a technical intervention is proposed.',
-  },
-  {
-    title: 'Co-design under constraint',
-    body: 'Bandwidth, literacy, language, trust, device access, and local institutions shape the design brief from the beginning.',
-  },
-  {
-    title: 'Prototype, evaluate, publish',
-    body: 'The lab turns findings into working systems, papers, datasets, methods, and student research trajectories.',
-  },
-]
 
 /** A Project named in running copy, linked to its page when the record exists. */
 async function ProjectName({ slug }: { slug: string }) {
@@ -55,23 +31,8 @@ async function ProjectName({ slug }: { slug: string }) {
 }
 
 export default async function ResearchPage() {
-  const {
-    labInfo,
-    researchThemes,
-    publicationsByYear,
-    awardsForPublication,
-    featuredProjects,
-    labStats,
-    themeStats,
-    themeExampleProjects,
-    highlightAuthors,
-    toPublicationYears,
-    toProjectEntry,
-    topVenueEntries,
-    snapshots,
-  } = await getDial()
+  const { labInfo, researchThemes, labStats, themeStats, themeExampleProjects } = await getDial()
   const stats = labStats()
-  const awardWinning = publicationsByYear().filter((pub) => awardsForPublication(pub).length > 0)
 
   return (
     <>
@@ -124,9 +85,11 @@ export default async function ResearchPage() {
             <div className="grid gap-2 py-5 sm:grid-cols-[8rem_1fr] sm:gap-6">
               <dt className="font-hand text-ink text-xl leading-tight">how</dt>
               <dd className="text-pretty text-muted-foreground">
-                Fieldwork first, then design with the people involved, then something cheap enough
-                to work where they are: a locally built wearable for drivers in Bangladesh&apos;s
-                traffic (<ProjectName slug="bap-re-bap" />
+                Fieldwork first: interviews, visits and workshops before any tool is proposed. Then
+                design with the people involved, around the bandwidth, literacy, language and trust
+                they really have. Then something cheap enough to work where they are, tested and
+                published: a locally built wearable for drivers in Bangladesh&apos;s traffic (
+                <ProjectName slug="bap-re-bap" />
                 ), stories collected through the &ldquo;digital silence&rdquo; after the 2018
                 student protests (
                 <ProjectName slug="golpokotha" />
@@ -142,10 +105,6 @@ export default async function ResearchPage() {
             </div>
           </dl>
         </div>
-      </section>
-
-      <section className={cn('container', sectionSpacing)}>
-        <VenueLedger venues={topVenueEntries()} />
       </section>
 
       <section className={cn('container', sectionSpacing)}>
@@ -166,52 +125,6 @@ export default async function ResearchPage() {
               examples: themeExampleProjects(theme.id).map((p) => p.title),
             }
           })}
-        />
-      </section>
-
-      <section className={cn('container', sectionSpacing)}>
-        <SectionHeader label="Method" title="Shaped by field relationships" className="mb-10" />
-        <NumberedSteps steps={METHOD} />
-        {/* Restates the first step's own title ("Fieldwork before tooling"); a
-            margin note never says anything the page has not already set. */}
-        <MarginNote points="right" className="mt-8 ml-1">
-          in that order, every time
-        </MarginNote>
-      </section>
-
-      <section className={cn('container', sectionSpacing)}>
-        <SectionHeader
-          label="Selected projects"
-          title="Longer research programmes"
-          link={{ text: 'All projects', href: '/projects' }}
-          className="mb-6"
-        />
-        <ProjectIndex projects={featuredProjects().slice(0, 3).map(toProjectEntry)} />
-      </section>
-
-      {awardWinning.length > 0 && (
-        <section className={cn('container', sectionSpacing)}>
-          <SectionHeader
-            label="Recognition"
-            title="Award-winning work"
-            link={{ text: 'All publications', href: '/publications' }}
-            className="mb-6"
-          />
-          <FlatPublicationList
-            yearGroups={toPublicationYears(awardWinning)}
-            highlightAuthors={highlightAuthors()}
-          />
-        </section>
-      )}
-
-      <section className={cn('container', sectionSpacing)}>
-        <SectionHeader label="On the road" title="Where the work travels" className="mb-4" />
-        <SnapshotStrip
-          photos={snapshots(
-            'mobilehci-2018',
-            'cscw-asia-winter-school-2019',
-            'comsnets-asset-2018',
-          )}
         />
       </section>
 
