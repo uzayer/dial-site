@@ -1092,8 +1092,8 @@ export default async function DesignSystemPage() {
                       'Hover intent before a panel opens: under the ~100ms where a delay becomes noticeable, over the time it takes to sweep across the bar to Contact.',
                     ],
                     [
-                      '400ms',
-                      'A click this soon after a hover opened the panel keeps it open. It is the same “show me” arriving twice, not a request to close.',
+                      'Click',
+                      'Every name on the bar is a link to its page. The panel is a shortcut past that page, opened by hover or the down arrow.',
                     ],
                     [
                       'Arrive',

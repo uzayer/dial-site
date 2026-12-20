@@ -16,7 +16,7 @@ export default async function NewsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Lab"
+        eyebrow="About"
         art="signal"
         title="News"
         description="Conference trips, invited talks, hosted events, and community work: the lab activity behind the papers."

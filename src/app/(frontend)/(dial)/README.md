@@ -23,7 +23,7 @@ Every query in `load.ts` names its own sort. Core's `defaultSort` is for the adm
 - A hovered link gets at most one word signal (a squiggle, or a margin rule on long titles) and one mark signal (`.mark-lift` or an arrow turn).
 - Hover backgrounds never darken. Hover styles apply only under `(hover: hover) and (pointer: fine)`, which also stops an iOS long-press painting the squiggle solid.
 - The squiggle marks links only, never page titles.
-- The megamenu opens instantly: a 75ms intent delay and no animation.
+- The megamenu opens instantly: a 75ms intent delay and no animation. Each name on the bar links to its page; every page sits under one name only, and the footer uses the same groups.
 - Home's section headings are plain names (Projects, Research), never slogans: the headline and intro are the only place it states the mission. Below the headline its serif has three sizes, and an item's title is never larger than its section's heading.
 - `sectionSpacing` (`py-12 md:py-16`) is the only section rhythm. The first section under a header uses `pt-0`.
 - The home scroll hero's root is `overflow-clip`.

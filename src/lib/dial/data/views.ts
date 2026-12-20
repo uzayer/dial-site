@@ -831,10 +831,7 @@ export function createDialViews(d: DialData) {
         slug: t.slug,
         description: t.shortDescription ?? '',
       })),
-      projectCategories: [
-        { title: 'Featured Projects', projects: featured.slice(0, 3).map(card) },
-        { title: 'More Projects', projects: featured.slice(3, 6).map(card) },
-      ].filter((category) => category.projects.length > 0),
+      featuredProjects: featured.slice(0, 6).map(card),
       projectCount: projects.length,
 
       // Real papers, not query-param links back to the same page: the menu can

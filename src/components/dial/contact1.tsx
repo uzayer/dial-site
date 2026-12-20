@@ -40,8 +40,8 @@ const WHO_IS_WRITING = [
   },
   {
     title: 'Researchers & collaborators',
-    body: "Proposing joint work, a visit, or a co-authored paper. Say what you are working on and which of DIAL's areas it touches; that is enough to start.",
-    link: { text: 'See the research areas', href: '/research' },
+    body: "Proposing joint work, a visit, or a co-authored paper. Say what you are working on and which of DIAL's themes it touches; that is enough to start.",
+    link: { text: 'See the research themes', href: '/research' },
   },
   {
     title: 'Press & media',

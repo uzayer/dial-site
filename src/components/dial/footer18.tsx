@@ -39,33 +39,49 @@ const SOCIAL_ICONS: Record<string, { icon: () => ReactElement; label: string }> 
   facebook: { icon: IconFacebook, label: 'Facebook' },
 }
 
+// The navbar's groups, in its order, set in three columns.
 const navigation = (researchThemes: { title: string; slug: string }[]) => [
-  {
-    title: 'Research',
-    links: researchThemes.map((theme) => ({
-      name: theme.title,
-      href: `/research/${theme.slug}`,
-    })),
-  },
-  {
-    title: 'Work',
-    links: [
-      { name: 'Publications', href: '/publications' },
-      { name: 'Projects', href: '/projects' },
-      { name: 'Awards & Recognition', href: '/awards' },
-    ],
-  },
-  {
-    title: 'Lab',
-    links: [
-      { name: 'About DIAL', href: '/about' },
-      { name: 'People', href: '/people' },
-      { name: 'News', href: '/news' },
-      { name: 'Join the Lab', href: '/join-us' },
-      { name: 'Contact', href: '/contact' },
-      { name: 'Design system and guidelines', href: '/design-system' },
-    ],
-  },
+  [
+    {
+      title: 'Research',
+      links: [
+        { name: 'Overview', href: '/research' },
+        ...researchThemes.map((theme) => ({
+          name: theme.title,
+          href: `/research/${theme.slug}`,
+        })),
+      ],
+    },
+  ],
+  [
+    { title: 'Projects', links: [{ name: 'All projects', href: '/projects' }] },
+    {
+      title: 'Publications',
+      links: [
+        { name: 'All publications', href: '/publications' },
+        { name: 'Awards', href: '/awards' },
+      ],
+    },
+    {
+      title: 'People',
+      links: [
+        { name: 'The team', href: '/people' },
+        { name: 'Alumni', href: '/people#alumni' },
+      ],
+    },
+  ],
+  [
+    {
+      title: 'About',
+      links: [
+        { name: 'About DIAL', href: '/about' },
+        { name: 'News', href: '/news' },
+        { name: 'Join the lab', href: '/join-us' },
+        { name: 'Contact', href: '/contact' },
+        { name: 'Design system and guidelines', href: '/design-system' },
+      ],
+    },
+  ],
 ]
 
 interface Footer18Props {
@@ -117,22 +133,26 @@ const Footer18 = async ({ className }: Footer18Props) => {
             </ul>
           </div>
           <div className="grid w-full grid-cols-2 gap-6 lg:grid-cols-3">
-            {navigation(researchThemes).map((section) => (
-              <ul key={section.title} className="flex flex-col items-start gap-[.4rem]">
-                <li className="mb-1">
-                  <p className={label}>{section.title}</p>
-                </li>
-                {section.links.map((link) => (
-                  <li key={link.name}>
-                    <Link
-                      href={link.href}
-                      className="text-sm leading-normal text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      {link.name}
-                    </Link>
-                  </li>
+            {navigation(researchThemes).map((column) => (
+              <div key={column[0].title} className="flex flex-col gap-6">
+                {column.map((section) => (
+                  <ul key={section.title} className="flex flex-col items-start gap-[.4rem]">
+                    <li className="mb-1">
+                      <p className={label}>{section.title}</p>
+                    </li>
+                    {section.links.map((link) => (
+                      <li key={link.name}>
+                        <Link
+                          href={link.href}
+                          className="text-sm leading-normal text-muted-foreground transition-colors hover:text-foreground"
+                        >
+                          {link.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 ))}
-              </ul>
+              </div>
             ))}
           </div>
         </nav>

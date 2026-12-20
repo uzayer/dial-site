@@ -14,16 +14,8 @@ import {
   type ReactNode,
 } from 'react'
 
-import {
-  CropMarks,
-  FactMark,
-  RegistrationMark,
-  RosetteMark,
-  SquiggleUnderline,
-  Tape,
-  TickMark,
-} from '@/components/dial/marks'
-import { DialLockup, DialMark } from '@/components/dial/dial-logo'
+import { CropMarks, RosetteMark, SquiggleUnderline, Tape, TickMark } from '@/components/dial/marks'
+import { DialLockup } from '@/components/dial/dial-logo'
 import { OptionalImage } from '@/components/dial/optional-image'
 import { PersonChip } from '@/components/dial/person-chip'
 import { RisoArt } from '@/components/dial/riso'
@@ -53,10 +45,7 @@ import { cn } from '@/lib/utils'
 
 export interface NavData {
   researchThemes: { id: string; title: string; slug: string; description: string }[]
-  projectCategories: {
-    title: string
-    projects: { id: string; title: string; description: string; href: string }[]
-  }[]
+  featuredProjects: { id: string; title: string; description: string; href: string }[]
   projectCount: number
   /** Real papers, newest first — what only the menu can show. */
   recentPublications: {
@@ -341,57 +330,21 @@ const AwardStamp = () => (
 
 // ── Menu components ────────────────────────────────────────────────────────
 
-/**
- * Research holds the Themes *and* the Projects. They were two top-level items
- * naming the same thing — a Theme is what the lab studies, a Project is an
- * instance of studying it — and splitting them meant a visitor had to guess
- * which of two menus held the work.
- *
- * Both indexes get a tile: /research is the panel's primary destination (the
- * big tile with the filled button), /projects the second, so the projects
- * directory is no longer a small "All 7" link in a column label.
- */
+/** Research is the Themes: the overview page, then each Theme by name. */
 const ResearchMenu = ({ nav }: MenuProps) => (
-  <div className="grid gap-8 sm:grid-cols-2">
+  <div className="grid gap-8">
     <PromoCard
       href="/research"
       art="orbit"
       title="Research overview"
-      kicker={`${nav.researchThemes.length} themes · ${nav.projectCount} projects`}
+      kicker={`${nav.researchThemes.length} themes`}
       body="What DIAL studies and how: participatory design with communities that mainstream technology largely ignores."
       cta="See the research"
     />
 
-    <div className="flex flex-col gap-5">
-      <DestinationTile
-        href="/projects"
-        mark={<FactMark label="Projects" className="size-7" />}
-        title="All projects"
-        body="Ongoing and completed work, filterable by theme and status."
-        cta="Browse projects"
-      />
-      <div>
-        <PanelLabel>Featured projects</PanelLabel>
-        <div className="grid gap-1">
-          {nav.projectCategories
-            .flatMap((category) => category.projects)
-            .slice(0, 3)
-            .map((project) => (
-              <PanelRow
-                key={project.id}
-                href={project.href}
-                title={project.title}
-                note={project.description}
-                mark={<ProjectInitial title={project.title} />}
-              />
-            ))}
-        </div>
-      </div>
-    </div>
-
     {/* The nine Themes, each with its own drawing and its own ink — the same
         set the Research index prints, so the menu and the page agree. */}
-    <div className="col-span-full">
+    <div>
       <PanelLabel>Research Themes</PanelLabel>
       <div className="grid grid-cols-1 gap-x-8 md:grid-cols-2 lg:grid-cols-3">
         {nav.researchThemes.map((theme, i) => (
@@ -424,6 +377,34 @@ const ResearchMenu = ({ nav }: MenuProps) => (
                 every row carries the arrow a link wears elsewhere. */}
             <ArrowRight className="size-4 shrink-0 self-center text-muted-foreground lg:hidden" />
           </MenuLink>
+        ))}
+      </div>
+    </div>
+  </div>
+)
+
+/** Projects: the full directory, then the ones the lab features. */
+const ProjectsMenu = ({ nav }: MenuProps) => (
+  <div className="grid gap-8 sm:grid-cols-2">
+    <PromoCard
+      href="/projects"
+      art="strata"
+      title="All projects"
+      kicker={`${nav.projectCount} projects`}
+      body="Ongoing and completed work, filterable by theme and status."
+      cta="Browse projects"
+    />
+    <div>
+      <PanelLabel>Featured projects</PanelLabel>
+      <div className="grid gap-1">
+        {nav.featuredProjects.map((project) => (
+          <PanelRow
+            key={project.id}
+            href={project.href}
+            title={project.title}
+            note={project.description}
+            mark={<ProjectInitial title={project.title} />}
+          />
         ))}
       </div>
     </div>
@@ -594,44 +575,31 @@ const PeopleMenu = ({ nav }: MenuProps) => (
         </div>
       </div>
 
-      {/* The same three columns as the roster above, so the tile starts on
-          the undergraduate column's edge and alumni take the other two. */}
-      <div className="grid gap-6 md:grid-cols-3">
-        <div className="md:col-span-2">
-          <PanelLabel action={<PanelMore href="/people">All {nav.alumniCount}</PanelMore>}>
-            Where Our People Go
-          </PanelLabel>
-          <ul className="grid gap-x-6 gap-y-3 md:grid-cols-2">
-            {nav.alumniTeaser.map((alum) => (
-              <li key={alum.name}>
-                <span className="text-sm font-medium text-foreground/85">{alum.name}</span>
-                <span className="mt-0.5 block text-xs text-pretty text-muted-foreground">
-                  {alum.placement}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <DestinationTile
-          href="/join-us"
-          mark={<UserPlus className="size-6" />}
-          title="Join the Lab"
-          body="We read every email from graduate and undergraduate students."
-          cta="How to apply"
-        />
+      <div>
+        <PanelLabel action={<PanelMore href="/people#alumni">All {nav.alumniCount}</PanelMore>}>
+          Where Our People Go
+        </PanelLabel>
+        <ul className="grid gap-x-6 gap-y-3 md:grid-cols-2">
+          {nav.alumniTeaser.map((alum) => (
+            <li key={alum.name}>
+              <span className="text-sm font-medium text-foreground/85">{alum.name}</span>
+              <span className="mt-0.5 block text-xs text-pretty text-muted-foreground">
+                {alum.placement}
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   </div>
 )
 
 /**
- * The Lab: About leads, because it is the page a first-time visitor is looking
- * for when they open a menu called "Lab" — it used to sit second, at a third
- * of the width News got.
+ * About: the lab itself, its news, and how to join it. Contact is the button
+ * on the bar, so it isn't repeated here.
  */
-const LabMenu = () => (
-  <div className="grid gap-y-6 md:grid-cols-2 md:gap-x-6 lg:grid-cols-4">
+const AboutMenu = () => (
+  <div className="grid gap-6 md:grid-cols-3">
     <PromoCard
       href="/about"
       art="bloom"
@@ -639,9 +607,7 @@ const LabMenu = () => (
       kicker="Design Inclusion and Access Lab"
       body="Who DIAL is, what it holds to, and how it works: an HCI lab at North South University, Dhaka."
       cta="Read about DIAL"
-      className="md:col-span-2"
     />
-
     <PromoCard
       href="/news"
       art="signal"
@@ -649,49 +615,43 @@ const LabMenu = () => (
       kicker="What the lab has been doing"
       body="Conference trips, invited talks, community events and fieldwork, as they happen."
       cta="Latest news"
-      className="md:col-span-1"
     />
-
-    <div className="grid gap-4 md:col-span-1">
-      <DestinationTile
-        href="/contact"
-        mark={<RegistrationMark className="size-7" />}
-        title="Contact"
-        body="Where the lab is, and how to reach it."
-        cta="Get in touch"
-      />
-      <DestinationTile
-        href="/join-us"
-        mark={<UserPlus className="size-6" />}
-        title="Join the Lab"
-        body="We take graduate and undergraduate students year-round."
-        cta="How to apply"
-      />
-      <DestinationTile
-        href="/design-system"
-        mark={<DialMark title="" className="w-6" />}
-        title="Design system and guidelines"
-        body="The logo, inks, type and marks the site is printed in."
-        cta="See the guidelines"
-      />
-    </div>
+    <DestinationTile
+      href="/join-us"
+      mark={<UserPlus className="size-6" />}
+      title="Join the Lab"
+      body="We take graduate and undergraduate students year-round."
+      cta="How to apply"
+    />
   </div>
 )
 
 // ── Nav config ─────────────────────────────────────────────────────────────
 
-// Four items, not five: "Research", "Projects" and "Publications" were three
-// words for the work, and a visitor had to guess which menu held what. Projects
-// now live under Research, which is the thing they are instances of.
+// Each item is a page as well as a panel: its name links to `href`, and the
+// panel opens on hover, or on the down arrow from the keyboard. Every page sits
+// under one item only, and the footer uses the same groups.
 //
-// Lab sits second rather than last. Last, it was the item nobody reached, and
-// it holds About — the page a first-time visitor is most likely looking for.
+// Projects was under Research for a while, so that a visitor would not have to
+// guess which of the two held the work. Home leads with projects, and the list
+// is the largest on the site after Publications, so it has its own name here.
 const navigationMenuItems = [
-  { key: 'research', label: 'Research', component: ResearchMenu },
-  // LabMenu is static; it ignores the nav prop the other menus take.
-  { key: 'lab', label: 'Lab', component: LabMenu as (props: MenuProps) => ReactElement },
-  { key: 'publications', label: 'Publications', component: PublicationsMenu },
-  { key: 'people', label: 'People', component: PeopleMenu },
+  { key: 'research', label: 'Research', href: '/research', component: ResearchMenu },
+  { key: 'projects', label: 'Projects', href: '/projects', component: ProjectsMenu },
+  {
+    key: 'publications',
+    label: 'Publications',
+    href: '/publications',
+    component: PublicationsMenu,
+  },
+  { key: 'people', label: 'People', href: '/people', component: PeopleMenu },
+  // AboutMenu is static; it ignores the nav prop the other menus take.
+  {
+    key: 'about',
+    label: 'About',
+    href: '/about',
+    component: AboutMenu as (props: MenuProps) => ReactElement,
+  },
 ] as const
 
 type NavigationMenuKey = (typeof navigationMenuItems)[number]['key']
@@ -702,7 +662,6 @@ type NavigationMenuKey = (typeof navigationMenuItems)[number]['key']
  * that sweeping across the bar to reach Contact does not flash three panels.
  */
 const OPEN_DELAY_MS = 75
-const CLICK_AFTER_HOVER_MS = 400
 
 /**
  * Two icons stacked in one cell, crossfading on a state flip so the toggle
@@ -743,10 +702,8 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
   // Escape and following a link close it at once.
   const [leaving, setLeaving] = useState(false)
   const [submenu, setSubmenu] = useState<NavigationMenuKey | null>(null)
-  // The desktop panel, controlled so a hover-then-click keeps it open and so a
-  // link chosen inside it closes it. Base UI uses null for the closed state.
+  // The desktop panel, controlled so that following a link closes it. Base UI uses null for the closed state.
   const [panel, setPanel] = useState<string | null>(null)
-  const openedAt = useRef(0)
   const barRef = useRef<HTMLDivElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const submenuHeadingRef = useRef<HTMLHeadingElement>(null)
@@ -801,11 +758,6 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
     setPanel(null)
   }
 
-  const changePanel = (next: string | null) => {
-    if (next === null && performance.now() - openedAt.current < CLICK_AFTER_HOVER_MS) return
-    if (next) openedAt.current = performance.now()
-    setPanel(next)
-  }
   // The <head> script in layout.tsx applies the stored theme before paint;
   // this just mirrors the <html> class.
   const isDark = useSyncExternalStore(subscribeToThemeClass, readIsDark, () => false)
@@ -824,7 +776,7 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
       <div className="container">
         <NavigationMenu
           value={panel}
-          onValueChange={changePanel}
+          onValueChange={setPanel}
           delay={OPEN_DELAY_MS}
           // Base UI portals the panel and would anchor it to the hovered
           // trigger; anchoring to the whole bar keeps it centred under the nav.
@@ -852,7 +804,18 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
               <NavigationMenuList className="hidden gap-0 lg:flex">
                 {navigationMenuItems.map((item) => (
                   <NavigationMenuItem key={item.key} value={item.key}>
-                    <NavigationMenuTrigger className="px-3 text-sm xl:text-base">
+                    <NavigationMenuTrigger
+                      className="px-3 text-sm xl:text-base"
+                      nativeButton={false}
+                      role="link"
+                      render={<Link href={item.href} />}
+                      onClick={(event) => {
+                        // The name goes to its page. Base UI would toggle the
+                        // panel on the same click.
+                        event.preventBaseUIHandler()
+                        setPanel(null)
+                      }}
+                    >
                       {item.label}
                     </NavigationMenuTrigger>
                     <NavigationMenuContent

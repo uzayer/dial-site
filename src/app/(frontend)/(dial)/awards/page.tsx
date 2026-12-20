@@ -34,7 +34,7 @@ export default async function AwardsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Recognition"
+        eyebrow="Publications"
         art="signal"
         title="Awards"
         description="Recognition for DIAL's work at international academic venues. Awards given to individual Team Members appear on their profiles."

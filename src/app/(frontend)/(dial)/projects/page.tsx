@@ -27,7 +27,6 @@ export default async function ProjectsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Research"
         art="field"
         title="Projects"
         description="Every DIAL project, from participatory fieldwork to low-cost hardware, with the people, publications, and awards behind each one."

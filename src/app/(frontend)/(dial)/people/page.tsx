@@ -27,7 +27,6 @@ export default async function PeoplePage() {
   return (
     <>
       <PageHeader
-        eyebrow="Lab"
         art="bloom"
         className="pb-10 md:pb-14"
         title="People"
@@ -68,7 +67,7 @@ export default async function PeoplePage() {
       </section>
 
       {alumni.length > 0 && (
-        <section className={cn('container', sectionSpacing)}>
+        <section id="alumni" className={cn('container scroll-mt-16', sectionSpacing)}>
           <SectionHeader
             label="Alumni"
             title="Where our people go"

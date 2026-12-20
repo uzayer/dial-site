@@ -49,7 +49,6 @@ export default async function PublicationsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Research"
         art="strata"
         title="Publications"
         description="Peer-reviewed papers, extended abstracts, and preprints from DIAL, with links to each paper and its citation."
