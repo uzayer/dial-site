@@ -7,7 +7,7 @@
  * Reference data the Operator seeds before running a Front Door. Ingestion's
  * resolveVenue matches an incoming venue string against `name` and
  * `alternateNames` exactly after normalizeVenueName (years, numeric ordinals,
- * "Proceedings of the", punctuation and case removed) — never fuzzily. So each
+ * "Proceedings of the", punctuation and case removed) - never fuzzily. So each
  * alternateName below is a spelling that actually came back from Crossref for
  * DIAL's ORCID record and does not already normalise to the venue's `name`.
  *
@@ -114,7 +114,7 @@ async function main() {
     )
     if (matches.length > 1) {
       console.warn(
-        `SKIP ${seed.shortName}: ${matches.length} existing venues share its name — resolve by hand`,
+        `SKIP ${seed.shortName}: ${matches.length} existing venues share its name - resolve by hand`,
       )
       continue
     }

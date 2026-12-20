@@ -95,7 +95,7 @@ export default async function AwardsPage() {
       <FaqSection items={awardFaqs} title="How awards are counted" />
 
       {/* §3 Full awards list with category filter */}
-      <AwardsFilterTable awards={dialAwards} yearRange={minYear ? `${minYear}–${maxYear}` : '—'} />
+      <AwardsFilterTable awards={dialAwards} yearRange={minYear ? `${minYear}–${maxYear}` : '-'} />
     </>
   )
 }

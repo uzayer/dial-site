@@ -8,7 +8,7 @@ const round = (n: string) => String(Math.round(parseFloat(n) * 1000) / 1000)
  * A colour token's current value, read off the stylesheet itself.
  *
  * The brand page prints token values from the live CSS rather than from a copy
- * of them, so the page can never drift from `globals.css` — and it re-reads
+ * of them, so the page can never drift from `globals.css` - and it re-reads
  * when the theme toggles, so dark mode shows its own inks.
  *
  * Reading the custom property directly returns whatever the CSS pipeline

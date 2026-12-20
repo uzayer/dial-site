@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
  * This is *not* a `MarginNote`. A MarginNote is decoration: it restates in
  * pencil something the page already sets in type, so it is `aria-hidden` and
  * dropped entirely on small screens. A FieldNote carries something the page
- * says nowhere else — a piece of the field's history, a term's origin — so it
+ * says nowhere else - a piece of the field's history, a term's origin - so it
  * is real content: readable at every width, in the accessibility tree, and
  * always attributed.
  *
@@ -22,7 +22,7 @@ export function FieldNote({
   className,
 }: {
   children: React.ReactNode
-  /** Where the fact comes from — a paper, a programme, a person. Required. */
+  /** Where the fact comes from - a paper, a programme, a person. Required. */
   source: string
   className?: string
 }) {

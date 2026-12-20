@@ -34,7 +34,7 @@ const AlumniGrid = ({ alumni, className }: AlumniGridProps) => {
         {sorted.map((person) => (
           <tr key={person.name} className="border-b border-border align-top">
             <td className="py-4 font-mono text-xs text-muted-foreground tabular-nums">
-              {person.alumniYear ?? '—'}
+              {person.alumniYear ?? '-'}
             </td>
             <td className="py-4 pr-6">
               <span className="flex items-center gap-3">
@@ -53,7 +53,7 @@ const AlumniGrid = ({ alumni, className }: AlumniGridProps) => {
               )}
             </td>
             <td className="hidden py-4 text-sm text-pretty text-muted-foreground md:table-cell">
-              {person.currentPosition ?? '—'}
+              {person.currentPosition ?? '-'}
             </td>
           </tr>
         ))}

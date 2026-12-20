@@ -34,7 +34,7 @@ export type PublicationPostData = {
   year: number
   /** "Conference Paper", "Journal Article", … */
   typeLabel: string | null
-  /** Printed only when the paper is not simply published — in press, a preprint. */
+  /** Printed only when the paper is not simply published - in press, a preprint. */
   statusLabel: string | null
   authors: PublicationAuthor[]
   venue: {
@@ -87,7 +87,7 @@ const linkUnderline =
 /**
  * The byline, as a paper prints it: every author in submission order, in one
  * running line. The ones the Lab has a record for are links, the rest are set
- * as plain type — a name without a profile is not a broken link, it is a
+ * as plain type - a name without a profile is not a broken link, it is a
  * co-author somewhere else.
  */
 function Byline({ authors }: { authors: PublicationAuthor[] }) {
@@ -115,7 +115,7 @@ function Byline({ authors }: { authors: PublicationAuthor[] }) {
 // ---------------------------------------------------------------------------
 
 /**
- * One paper's own page — the offprint: the title page a journal runs in front
+ * One paper's own page - the offprint: the title page a journal runs in front
  * of a reprint, carrying the title, the byline, where it appeared, the abstract
  * and the citation, and nothing the paper itself does not say.
  *
@@ -228,7 +228,7 @@ export function PublicationPost({ pub }: { pub: PublicationPostData }) {
           </div>
         )}
 
-        {/* Abstract on the measure, the record's own facts in the margin —
+        {/* Abstract on the measure, the record's own facts in the margin -
             the same split the Project page uses, so a paper and a project read
             as two entries in one filing cabinet. */}
         <div className="relative mt-12 grid grid-cols-1 gap-10 pt-6 lg:grid-cols-[1fr_20rem] lg:gap-16">
@@ -338,7 +338,7 @@ export function PublicationPost({ pub }: { pub: PublicationPostData }) {
         {labAuthors.length > 0 && (
           <aside className="h-fit lg:sticky lg:top-24">
             <h2 className={cn(label, 'border-t border-border pt-6')}>From the Lab</h2>
-            {/* A margin reference to people, not a roster — the same chip the
+            {/* A margin reference to people, not a roster - the same chip the
                 Project page uses for its team. */}
             <ul className="mt-5 flex flex-col gap-3">
               {labAuthors.map((author) => (

@@ -26,7 +26,7 @@ export interface NewsEntry {
   /** The photo's natural width in pixels, which caps its width in the archive. */
   photoWidth?: number
   photoHeight?: number
-  /** An external record of the same thing — an announcement, a programme. */
+  /** An external record of the same thing - an announcement, a programme. */
   url?: string
 }
 

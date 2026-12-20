@@ -52,7 +52,7 @@ const themeScript = `document.documentElement.classList.add("js");try{var t=loca
 export const metadata: Metadata = {
   metadataBase: new URL(serverUrl),
   title: {
-    default: 'DIAL — Design Inclusion and Access Lab',
+    default: 'DIAL - Design Inclusion and Access Lab',
     template: '%s | DIAL',
   },
   description:

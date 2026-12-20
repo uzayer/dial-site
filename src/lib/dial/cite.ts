@@ -84,7 +84,7 @@ const STATUS_NOTES: Record<string, string> = {
 
 /**
  * A free-text name to CSL. "Family, Given" is taken at its word; otherwise the
- * last word is the family name — right for the Bangladeshi and English names
+ * last word is the family name - right for the Bangladeshi and English names
  * in DIAL's corpus, and the same rule the BibTeX importer's round trip uses.
  * Team Members never come through here: their record has the parts.
  */
@@ -149,7 +149,7 @@ export function toCSL(input: CitationInput): CSL {
   const publisher = publisherOf(input.publisher)
   // With no venue there are no proceedings to be "in": a conference-paper
   // style then prints the year twice around an empty container. A generic
-  // document cites as author, year, title — what the record actually knows.
+  // document cites as author, year, title - what the record actually knows.
   const type = input.container ? (CSL_TYPES[input.type ?? ''] ?? 'paper-conference') : 'document'
   const page =
     input.pageStart && input.pageEnd && input.pageEnd !== input.pageStart

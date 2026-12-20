@@ -26,7 +26,7 @@ const formatDay = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
 
 /**
- * The door is always open — the lab reads every email year-round — so the
+ * The door is always open - the lab reads every email year-round - so the
  * status line says that first. The recorded window is a *cohort* intake, not
  * the only way in, and it is printed only while it is still ahead or running.
  * Reporting a closed window as the page's status made a standing invitation
@@ -101,8 +101,8 @@ const MOMENTS: { title: string; caption: string; art: RisoVariant }[] = [
 /**
  * Join the lab.
  *
- * The page used to be the same three-column block four times over — reasons,
- * who, life, steps — so nothing on it led. Each section now has its own shape,
+ * The page used to be the same three-column block four times over - reasons,
+ * who, life, steps - so nothing on it led. Each section now has its own shape,
  * and the shape is the argument: the reasons are one ruled list you can read
  * down, who may write is the page's single ink band, the application is the
  * actual letter you would send (with the steps drawn beside it as a path), and

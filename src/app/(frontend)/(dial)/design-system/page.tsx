@@ -178,7 +178,7 @@ const LOGOS: { name: string; code: string; use: string; specimen: React.ReactNod
   {
     name: 'Wordmark',
     code: '<DialWordmark />',
-    use: 'The letters alone, where the surroundings already say who the lab is — the footer, a signature.',
+    use: 'The letters alone, where the surroundings already say who the lab is - the footer, a signature.',
     specimen: <DialWordmark className="w-48" />,
   },
   {
@@ -207,7 +207,7 @@ const MARKS: {
   {
     name: 'Squiggle',
     code: '<SquiggleUnderline /> · <SquiggleText />',
-    use: 'Drawn in on hover under a link\'s words — it means "this goes somewhere", so it never sits under a heading. One wave, tiled, never stretched.',
+    use: 'Drawn in on hover under a link\'s words - it means "this goes somewhere", so it never sits under a heading. One wave, tiled, never stretched.',
     dont: 'Under a page title. It could never match a title that wraps, and it says "link".',
     specimen: <Squiggle className="w-40" />,
   },
@@ -240,7 +240,7 @@ const MARKS: {
     name: 'AsteriskMark',
     code: '<AsteriskMark />',
     use: 'A footnote beside something: the pin on a FieldNote, a note on a figure.',
-    dont: "For an award — that is the rosette's job now.",
+    dont: "For an award - that is the rosette's job now.",
     specimen: <AsteriskMark className="size-8" />,
   },
   {
@@ -365,7 +365,7 @@ const EASINGS = [
 ]
 
 const TIMINGS = [
-  { value: '0ms', use: 'The desktop megamenu opens and closes — no animation at all' },
+  { value: '0ms', use: 'The desktop megamenu opens and closes - no animation at all' },
   { value: '75ms', use: 'Hover intent before a megamenu panel opens' },
   { value: '250ms', use: 'A mark lifts on hover (it settles back in 150ms)' },
   { value: '260ms', use: 'Arrow turns to face north-east' },
@@ -462,7 +462,7 @@ export default async function DesignSystemPage() {
                 needs an inverted copy.
               </LogoRule>
               <LogoRule title="Clear space">
-                Keep at least the width of the D&rsquo;s inner stroke-gap clear on every side —
+                Keep at least the width of the D&rsquo;s inner stroke-gap clear on every side -
                 roughly a quarter of the mark&rsquo;s height.
               </LogoRule>
               <LogoRule title="Downloads">
@@ -505,7 +505,7 @@ export default async function DesignSystemPage() {
                 },
                 {
                   title: 'Marked by hand, never by meaning',
-                  body: 'Squiggles, circles and arrows are decoration: always hidden from assistive tech, never the only carrier of information. Uneven on purpose — a perfect line reads as a border.',
+                  body: 'Squiggles, circles and arrows are decoration: always hidden from assistive tech, never the only carrier of information. Uneven on purpose - a perfect line reads as a border.',
                 },
               ]}
             />
@@ -516,7 +516,7 @@ export default async function DesignSystemPage() {
             <SectionHeader
               label="03 · Inks"
               title="Paper, then five inks on the press."
-              description="All colour is OKLCH, defined once in globals.css and read here live — toggle the theme and every value below changes with it. Never a raw hex in a component. Hover or focus a swatch for its value and its one job."
+              description="All colour is OKLCH, defined once in globals.css and read here live - toggle the theme and every value below changes with it. Never a raw hex in a component. Hover or focus a swatch for its value and its one job."
             />
 
             <h3 className={cn(label, 'mt-12')}>The paper</h3>
@@ -630,7 +630,7 @@ export default async function DesignSystemPage() {
               <TypeRow
                 face="Geist Mono"
                 token="font-mono"
-                note="Figure numbers, DOIs, sources and tokens — the printer's own annotations."
+                note="Figure numbers, DOIs, sources and tokens - the printer's own annotations."
               >
                 <p className="text-ink font-mono text-sm tracking-[0.08em] uppercase">
                   Fig. 01{sampleDoi && <> · doi:{sampleDoi}</>}
@@ -709,7 +709,7 @@ export default async function DesignSystemPage() {
             <SectionHeader
               label="07 · Compositions"
               title="Abstract on purpose."
-              description="Large riso prints for headers, empty photo slots and share cards. DIAL works with real communities, and an illustrated scene of people would be inventing imagery of them — shapes carry the texture without claiming to depict anyone. Each is a fixed drawing, so a page looks the same on every visit, and each has a job: pick the print by what the page is about, not by which looks nicest."
+              description="Large riso prints for headers, empty photo slots and share cards. DIAL works with real communities, and an illustrated scene of people would be inventing imagery of them - shapes carry the texture without claiming to depict anyone. Each is a fixed drawing, so a page looks the same on every visit, and each has a job: pick the print by what the page is about, not by which looks nicest."
             />
             <ul className="mt-12 grid gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
               {COMPOSITIONS.map(({ variant, caption, use, isNew }) => (
@@ -775,7 +775,7 @@ export default async function DesignSystemPage() {
               </PaperSpecimen>
               <PaperSpecimen
                 name="Grain"
-                note="A fixed noise wash over the whole viewport — multiply on paper, screen on dark. It is the surface, not content."
+                note="A fixed noise wash over the whole viewport - multiply on paper, screen on dark. It is the surface, not content."
               >
                 <span className="relative block size-32 overflow-hidden rounded-md border border-border bg-card">
                   <span
@@ -842,7 +842,7 @@ export default async function DesignSystemPage() {
               </ComponentSpecimen>
               <ComponentSpecimen
                 name="PersonChip"
-                note="A person referenced inside something else — a project's team, an author on a row. Where people are the subject, the roster row is used instead."
+                note="A person referenced inside something else - a project's team, an author on a row. Where people are the subject, the roster row is used instead."
               >
                 <div className="flex flex-wrap gap-2">
                   {people.slice(0, 3).map((m, i) => (
@@ -880,7 +880,7 @@ export default async function DesignSystemPage() {
             <SectionHeader
               label="10 · In context"
               title="The same pieces, where they actually live."
-              description="A mark on its own card says little about when to reach for it. Here each one sits in the kind of passage it was made for, followed by the rules that are easiest to break — the wrong version usually looks fine until it is next to the right one."
+              description="A mark on its own card says little about when to reach for it. Here each one sits in the kind of passage it was made for, followed by the rules that are easiest to break - the wrong version usually looks fine until it is next to the right one."
             />
 
             <div className="mt-12 grid gap-x-12 gap-y-14 md:grid-cols-2">
@@ -899,7 +899,7 @@ export default async function DesignSystemPage() {
 
               <ComponentSpecimen
                 name="An award, stamped"
-                note="The rosette marks the prize itself. It sits in the margin of the row like a stamp, in the second ink, and the award's name and year sit beside it in type — the mark repeats what the words say."
+                note="The rosette marks the prize itself. It sits in the margin of the row like a stamp, in the second ink, and the award's name and year sit beside it in type - the mark repeats what the words say."
               >
                 <div className="flex items-start gap-4 border-y border-border py-4">
                   <span className="border-ink/35 bg-ink/8 grid size-10 shrink-0 place-items-center rounded-full border">
@@ -1049,7 +1049,7 @@ export default async function DesignSystemPage() {
                 <h3 className="font-display text-2xl">The hover vocabulary</h3>
                 <p className="mt-2 max-w-prose text-pretty text-muted-foreground">
                   A hovered link answers with at most two things: its words, and its mark. The paper
-                  behind it never darkens. Pressing is separate — a link may still give under the
+                  behind it never darkens. Pressing is separate - a link may still give under the
                   finger, because that is feedback, not decoration. Hover is gated to devices that
                   can hover, so a phone never shows a stroke it cannot take back.
                 </p>
@@ -1057,11 +1057,11 @@ export default async function DesignSystemPage() {
                   {[
                     [
                       'Words',
-                      "The squiggle under a link's words — a row title, a text link (SquiggleUnderline, SquiggleText). On long titles, a rule in the margin instead.",
+                      "The squiggle under a link's words - a row title, a text link (SquiggleUnderline, SquiggleText). On long titles, a rule in the margin instead.",
                     ],
                     [
                       'Mark',
-                      '.mark-lift on a printed mark — up 2px, −4°, ×1.06, 250ms out, 150ms back — or an arrow turning north-east.',
+                      '.mark-lift on a printed mark - up 2px, −4°, ×1.06, 250ms out, 150ms back - or an arrow turning north-east.',
                     ],
                     [
                       'Press',
@@ -1116,7 +1116,7 @@ export default async function DesignSystemPage() {
         </div>
       </div>
 
-      {/* §11 House rules — the page's one ink band. */}
+      {/* §11 House rules - the page's one ink band. */}
       <div id="rules" className="scroll-mt-24">
         <InkBand>
           <p className={cn(label, 'flex items-center gap-2')}>

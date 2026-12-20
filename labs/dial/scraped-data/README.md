@@ -4,9 +4,9 @@ These files preserve material captured from DIAL's current public site, Dr. Nova
 
 ## Sources
 
-- `nsu-hci-current-website/` — eight pages from the current NSU HCI/DIAL site, captured 2026-09-12
-- `nova-ahmed-personal-site/` — 19 pages from the PI's personal site (including the `/home` alias), captured 2026-09-12
-- `DIAL Proposal.md` — a proposal containing Lab background, people, Projects, Publications, and plans
+- `nsu-hci-current-website/` - eight pages from the current NSU HCI/DIAL site, captured 2026-09-12
+- `nova-ahmed-personal-site/` - 19 pages from the PI's personal site (including the `/home` alias), captured 2026-09-12
+- `DIAL Proposal.md` - a proposal containing Lab background, people, Projects, Publications, and plans
 
 See [`CRAWL-2026-09-12.md`](./CRAWL-2026-09-12.md) for crawl coverage.
 

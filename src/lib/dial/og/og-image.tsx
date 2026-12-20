@@ -23,8 +23,8 @@ import { ThemeGlyph } from '@/components/dial/theme-marks'
  * card it never covered a title that wrapped.
  *
  * Served as WebP: `ImageResponse` only produces PNG, so sharp re-encodes it.
- * One image per page, deliberately. Open Graph has no format fallback — a
- * second `og:image` is a second image, and iMessage shows both side by side —
+ * One image per page, deliberately. Open Graph has no format fallback - a
+ * second `og:image` is a second image, and iMessage shows both side by side -
  * so a JPEG copy for crawlers without WebP cannot be offered alongside it.
  * What each card says is in `cards.ts`.
  */
@@ -220,7 +220,7 @@ export interface OgCard {
   /** The composition the matching page header prints. */
   art?: RisoVariant
   /**
-   * The ink the card prints in — a Research Theme's own, as its page is. The
+   * The ink the card prints in - a Research Theme's own, as its page is. The
    * second ink otherwise. Sets the eyebrow, the marks and the rule.
    */
   ink?: PressInk

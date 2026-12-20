@@ -1,5 +1,5 @@
 /**
- * Lookups and relationship resolution over DIAL's records — the in-memory
+ * Lookups and relationship resolution over DIAL's records - the in-memory
  * joins the pages and views read from. `createDialData` closes over one
  * request's records (loaded from Payload by ./load.ts); every count or range
  * the site shows is computed here from the same records the pages render
@@ -107,7 +107,7 @@ export function createDialData(records: DialRecords) {
 
   /**
    * The Team Member an author name refers to, by exact (normalized) full name or
-   * a captured spelling variant — LabKit's Safe Match rule. Never fuzzy.
+   * a captured spelling variant - LabKit's Safe Match rule. Never fuzzy.
    */
   function teamIdForName(name: string | null | undefined): string | undefined {
     return name ? teamIdByName.get(normalizeName(name)) : undefined
@@ -147,8 +147,8 @@ export function createDialData(records: DialRecords) {
   /**
    * The venue written out, when that says something the short form does not.
    *
-   * "CHI" is the only form worth printing in a list — the full name is eleven
-   * words — but it is also opaque to anyone outside the field, which is most of
+   * "CHI" is the only form worth printing in a list - the full name is eleven
+   * words - but it is also opaque to anyone outside the field, which is most of
    * the people a lab site has to convince. So the list keeps the acronym and
    * carries the expansion alongside it. Null when there is nothing to expand:
    * a venue with no `shortName` already renders as its full name, and a
@@ -198,7 +198,7 @@ export function createDialData(records: DialRecords) {
   /**
    * Other papers to read after this one: everything filed under a shared Research
    * Theme first, then everything from the same Venue. Both are real links in the
-   * record — nothing here is a similarity score.
+   * record - nothing here is a similarity score.
    */
   function relatedPublications(pub: Publication, limit = 4): Publication[] {
     const sameTheme = publicationThemeIds(pub).flatMap((id) => publicationsByTheme(id))
@@ -386,7 +386,7 @@ export function createDialData(records: DialRecords) {
    * A Venue as the Lab's record there: how many papers, over which years, and
    * the Lab's awards for papers it published there. Awards reach a Venue through
    * their Publication (`awardPublication`), so an award whose paper is not in
-   * the record — or that is not for a paper at all — is not counted.
+   * the record - or that is not for a paper at all - is not counted.
    */
   function venueRecords(limit?: number) {
     const records = venuesByPublicationCount().map((venue) => {

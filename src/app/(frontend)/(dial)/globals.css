@@ -157,7 +157,7 @@
   --font-heading: var(--font-sans);
   /* Editorial display face for page and section titles. */
   --font-display: 'Fraunces', 'Fraunces Fallback', var(--font-bengali), ui-serif, Georgia, serif;
-  /* Margin notes only — never body copy. */
+  /* Margin notes only - never body copy. */
   --font-hand: 'Caveat', 'Caveat Fallback', var(--font-bengali), cursive;
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
@@ -636,7 +636,7 @@ body::after,
 /* A strip of tape across a corner, the way a photo is stuck into a notebook:
    one strip over the top-left corner and one over the bottom-right, each
    centred on its corner and laid across the diagonal. The two angles differ by
-   a few degrees on purpose — two strips at exactly -45deg read as a stamp. */
+   a few degrees on purpose - two strips at exactly -45deg read as a stamp. */
 @utility tape {
   position: absolute;
   z-index: 10;
@@ -690,7 +690,7 @@ body::after,
 
 /* A page prints in one ink. `--header-ink` is the second ink everywhere by
    default and a Research Theme's own ink on a Theme page, so re-inking a whole
-   header — its marks, its rule, its wash — is one variable rather than a
+   header - its marks, its rule, its wash - is one variable rather than a
    parallel set of Tailwind classes per theme. Built-up class strings like
    `text-${x}/45` would never reach the stylesheet at all; a variable does. */
 :root {
@@ -764,7 +764,7 @@ body::after,
   mask-position: left center;
 }
 /* Drawn by wiping left to right, which is what the stroke-dash reveal on the
-   other marks looks like anyway — a mask has no stroke to dash. */
+   other marks looks like anyway - a mask has no stroke to dash. */
 .ink-squiggle-draw {
   clip-path: inset(0 0 0 0);
   transition: clip-path 900ms var(--ease-in-out-strong) 150ms;
@@ -880,7 +880,7 @@ a:focus-visible .ink-squiggle-text {
 /* ── Hover vocabulary ─────────────────────────────────────────────────────────
    A hovered link answers with at most two things: its words (the squiggle, or
    on long titles a margin rule) and its mark (the lift below, or an arrow's
-   turn). The paper behind it never darkens — three responses at once read as
+   turn). The paper behind it never darkens - three responses at once read as
    the page flinching, not answering. Pressing is separate: `:active` may still
    give under the finger, because that is feedback, not decoration.
 
@@ -913,7 +913,7 @@ a:focus-visible .ink-squiggle-text {
 
 /* A right-pointing arrow turns north-east when its link is hovered, so the
    mark shows the direction of travel rather than just nudging along. It pivots
-   on its own centre — travelling up and to the right as well turned a quiet
+   on its own centre - travelling up and to the right as well turned a quiet
    turn into a jump. */
 .arrow-ne {
   transform-origin: center;

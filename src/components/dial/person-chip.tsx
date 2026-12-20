@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
  *
  * This is the *secondary* way the site shows people. The roster row
  * (`InitialTile` + display name + affiliation) stays the primary treatment
- * wherever people are the subject of the page — these are for places where a
+ * wherever people are the subject of the page - these are for places where a
  * person is a reference inside something else: a project's team in the margin,
  * the Lab's own authors on a publication row, a name in a caption.
  *
@@ -19,12 +19,12 @@ import { cn } from '@/lib/utils'
  * ink `InitialTile` gives them, from the same seed), and a linked chip answers
  * the pointer the way the site's hover rule allows (globals.css, "Hover
  * vocabulary"): the name turns brand green and the face lifts. The pill itself
- * no longer washes green as well — that was a third response to one pointer.
+ * no longer washes green as well - that was a third response to one pointer.
  */
 
 export interface Person {
   name: string
-  /** Stable identifier — a slug. Keys the person's ink; falls back to `name`. */
+  /** Stable identifier - a slug. Keys the person's ink; falls back to `name`. */
   seed?: string
   /** Portrait URL. A source that fails falls back to the printed initial. */
   photo?: string | null
@@ -64,7 +64,7 @@ const SIZES = {
 /**
  * Just the portrait: a photograph, or the person's printed initial when there
  * is none and when a source fails. Round rather than the roster's rounded
- * square — a face standing on its own reads as one object.
+ * square - a face standing on its own reads as one object.
  */
 export function PersonFace({
   name,
@@ -124,7 +124,7 @@ export function PersonFace({
 }
 
 /**
- * A short row of overlapping portraits — the Lab's own people inside a longer
+ * A short row of overlapping portraits - the Lab's own people inside a longer
  * list of names, where there is room for faces but not for a second line. It
  * shows who, not how many: the names stay next to it, and a run too long to
  * print ends in a count.
@@ -175,7 +175,7 @@ export function PersonChip({
   size = 'md',
   className,
 }: Person & {
-  /** Optional trailing note — a role, an affiliation. Kept short. */
+  /** Optional trailing note - a role, an affiliation. Kept short. */
   meta?: string | null
   size?: Size
   className?: string

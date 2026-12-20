@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
  * when its section reveals (the `.ink-draw` class in globals.css), and sits
  * already drawn when motion is reduced.
  *
- * Strokes are deliberately uneven — a wobbly line reads as drawn, a perfect
+ * Strokes are deliberately uneven - a wobbly line reads as drawn, a perfect
  * one reads as a border.
  */
 
@@ -22,7 +22,7 @@ const strokeProps = {
 /**
  * Tape holding a photograph down at two opposite corners, top-left and
  * bottom-right, as in a notebook. Place it inside the photo's `relative`
- * parent — usually as `OptionalImage`'s `overlay`, so a photo that fails to
+ * parent - usually as `OptionalImage`'s `overlay`, so a photo that fails to
  * load takes its tape with it.
  */
 export const Tape = () => (
@@ -34,7 +34,7 @@ export const Tape = () => (
 
 /**
  * Wavy underline; runs the full width of its container. It is the site's
- * link-hover mark — it means "this goes somewhere" — so it is never drawn
+ * link-hover mark - it means "this goes somewhere" - so it is never drawn
  * permanently under a heading.
  *
  * Not one path stretched to fit but a single wave tiled at a fixed size (see
@@ -42,7 +42,7 @@ export const Tape = () => (
  * headline. Stretching made short links come out as a compressed zigzag.
  *
  * `hover`: sits undrawn until the nearest `group` is hovered or focused, which
- * makes it the site's hover state for links and row titles — a pen stroke
+ * makes it the site's hover state for links and row titles - a pen stroke
  * under the words rather than a border.
  */
 export const Squiggle = ({ className, hover }: { className?: string; hover?: boolean }) => (
@@ -70,7 +70,7 @@ export const SquiggleUnderline = ({ className }: { className?: string }) => (
  * the text can break: the block version underlines the box, which for wrapped
  * text is the widest row, under the last row only.
  *
- * Renders the text twice — once real, once as an `aria-hidden`, transparent
+ * Renders the text twice - once real, once as an `aria-hidden`, transparent
  * copy that carries the stroke (see `.ink-squiggle-text`). The copy sits in an
  * absolutely-positioned box the same width as the real text, so it wraps at the
  * same places. That is why it is a block: an inline box has no width of its own
@@ -156,8 +156,8 @@ export const PencilArrow = ({ className }: { className?: string }) => (
 )
 
 /**
- * Wraps every occurrence of `term` in a <mark>. The mark changes colour only —
- * no weight, size or family — because the stroke copy above is laid out from
+ * Wraps every occurrence of `term` in a <mark>. The mark changes colour only -
+ * no weight, size or family - because the stroke copy above is laid out from
  * the unmarked string and the two have to wrap on the same words.
  */
 function MarkedText({ text, term }: { text: string; term: string }) {
@@ -229,7 +229,7 @@ export const ArrowMark = ({ className }: { className?: string }) => (
  * A note in the margin, in the hand: a curved arrow pointing back at the thing
  * it comments on, and a few words beside it.
  *
- * Decoration, always `aria-hidden` — the note never carries information the
+ * Decoration, always `aria-hidden` - the note never carries information the
  * page does not already state in real text. Use it sparingly: three or four
  * across the whole site keeps it a voice rather than a tic, and it is hidden
  * below `sm` because there is no margin to write in on a phone.
@@ -282,7 +282,7 @@ export const AsteriskMark = ({ className }: { className?: string }) => (
 )
 
 /**
- * A drawn rosette — a disc with two ribbons — for an Award itself: the award
+ * A drawn rosette - a disc with two ribbons - for an Award itself: the award
  * lists, the navbar's awarded work, a prize on a publication row. Where the
  * asterisk is a footnote beside something, this is the thing being given.
  */

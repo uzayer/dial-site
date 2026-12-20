@@ -115,7 +115,7 @@ const ResearchScrollHero = ({ className, children }: ResearchScrollHeroProps) =>
   // The stage dims as the sheet comes over it, which is what makes a panel the
   // same colour as the page read as a separate layer.
   const stageScrim = useTransform(riseProgress, [0.2, 1], [0, 0.08])
-  // The sheet's lift — the shadow it throws up onto the stage — is only true
+  // The sheet's lift - the shadow it throws up onto the stage - is only true
   // while it is rising over something. Once it has settled it is the page, and
   // a shadow still hanging off its bottom edge printed a grey band between it
   // and the next section, so the paper changed colour at the seam.

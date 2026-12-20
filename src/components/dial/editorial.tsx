@@ -249,7 +249,7 @@ export const ThemeIndex = ({
  * Nine equally-weighted rows is the right answer on `/research`, where the
  * visitor came to survey the taxonomy. On Home it is the wrong one twice over:
  * it costs about three phone screens before the rest of the page begins, and
- * nine items at identical weight communicate no priority at all — a lab that
+ * nine items at identical weight communicate no priority at all - a lab that
  * lists nine areas without ranking them reads as a lab that does everything.
  *
  * So Home leads with three and lists the other six below them, each with its
@@ -390,7 +390,7 @@ export const NumberedSteps = ({
  * paper, edge to edge, with the halftone showing through it.
  *
  * At most one per page. It works precisely because everything around it is
- * hairlines and open paper — a second band on the same page would turn the
+ * hairlines and open paper - a second band on the same page would turn the
  * exception back into the rhythm. Pass `ink` to print it in a Research Theme's
  * colour; it is the second ink otherwise.
  */

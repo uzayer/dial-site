@@ -30,7 +30,7 @@ function initials(name: string) {
     .toUpperCase()
 }
 
-// Rich card — used for Faculty & Research Staff
+// Rich card - used for Faculty & Research Staff
 function MemberCard({ member }: { member: TeamMember }) {
   return (
     <a href={`/people/${member.slug}`}>
@@ -105,7 +105,7 @@ function MemberCard({ member }: { member: TeamMember }) {
   )
 }
 
-// Compact item — used for the larger groups
+// Compact item - used for the larger groups
 function MemberItem({ member }: { member: TeamMember }) {
   return (
     <div className="group">

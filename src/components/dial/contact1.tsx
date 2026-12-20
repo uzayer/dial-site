@@ -35,7 +35,7 @@ const linkClass =
 const WHO_IS_WRITING = [
   {
     title: 'Students',
-    body: 'Wanting to join the lab, or asking about research assistantships. The form is not the route — there is a proper one, and it is short.',
+    body: 'Wanting to join the lab, or asking about research assistantships. The form is not the route - there is a proper one, and it is short.',
     link: { text: 'How to join', href: '/join-us' },
   },
   {
@@ -190,7 +190,7 @@ const Contact1 = ({
     <section className={cn('relative isolate container pt-16 pb-24 md:pt-24', className)}>
       {/* No bleeding composition here, deliberately: every other page has an
           open right margin for one, and this page has a form in it. The stamp
-          does the work instead — which is the right mark for a contact page. */}
+          does the work instead - which is the right mark for a contact page. */}
       <CropMarks className="ink-mark-soft top-8 md:top-10" />
       <p className={cn(label, 'enter')} style={enterStep(0)}>
         Contact

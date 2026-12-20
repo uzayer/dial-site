@@ -4,7 +4,7 @@ import { OptionalImage } from '@/components/dial/optional-image'
 import { cn } from '@/lib/utils'
 
 /**
- * A portrait taped onto a bordered, halftoned card — the same mount as the
+ * A portrait taped onto a bordered, halftoned card - the same mount as the
  * People menu's photograph, so a person looks the same wherever they appear.
  *
  * `self-start` keeps a grid from stretching the card to its neighbour's height,
@@ -34,7 +34,7 @@ export function MountedPortrait({
   )
 
   // No photograph: the printed initial tile the roster already uses, unmounted
-  // — tape and a card belong to a photograph.
+  // - tape and a card belong to a photograph.
   if (!src)
     return (
       <div className={cn('w-full max-w-80 self-start', className)} style={style}>

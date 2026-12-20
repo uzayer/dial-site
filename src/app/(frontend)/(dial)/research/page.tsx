@@ -52,7 +52,7 @@ export default async function ResearchPage() {
       />
 
       {/* What the nine have in common, before the nine themselves. The index
-          alone read as a taxonomy — nine equal rows that say what the lab
+          alone read as a taxonomy - nine equal rows that say what the lab
           files work under, not what the work is. This says it in three lines,
           each carried by projects a visitor can open. */}
       <section className={cn('container', sectionSpacing, 'pt-0 md:pt-0')}>
@@ -100,7 +100,7 @@ export default async function ResearchPage() {
               <dt className="font-hand text-ink text-xl leading-tight">what comes of it</dt>
               <dd className="text-pretty text-muted-foreground">
                 {stats.publications} publications, {stats.labAwards} awards for the lab&apos;s work,
-                and {stats.projects} projects — the nine themes below are how that work is filed.
+                and {stats.projects} projects - the nine themes below are how that work is filed.
               </dd>
             </div>
           </dl>

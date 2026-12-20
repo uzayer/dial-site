@@ -32,7 +32,7 @@ export interface NewsPostData {
 /**
  * One news entry as its own sheet.
  *
- * A news record is thin — a type, a date, a title, a paragraph, sometimes a
+ * A news record is thin - a type, a date, a title, a paragraph, sometimes a
  * photograph and a link. So the page does not pretend to be an article: it is
  * the entry printed at plate size, with the photograph given the room it
  * deserves and the archive either side of it as the way out. The kind of
@@ -109,7 +109,7 @@ export function NewsPost({ entry, newer, older }: NewsPostData) {
       </header>
 
       {/* The archive either side. News records carry no relationships, so the
-          neighbours are the entries before and after this one in time — which
+          neighbours are the entries before and after this one in time - which
           is what an archive actually offers. */}
       <nav aria-label="More from the archive" className="container">
         <div className="grid gap-6 border-t border-border py-12 md:grid-cols-2">

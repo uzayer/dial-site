@@ -36,7 +36,7 @@ function inkFor(seed: string) {
 
 /**
  * The ink a person prints in, as class names. Shared so every place that draws
- * a person — the roster tile, the chip — reaches for the same colour from the
+ * a person - the roster tile, the chip - reaches for the same colour from the
  * same seed. Pass the stable identifier (a slug) where there is one; the name
  * is only a fallback, since two records for the same person should not print
  * in different inks.

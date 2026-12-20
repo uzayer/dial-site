@@ -135,7 +135,7 @@ export function NewsFeed({ entries }: { entries: NewsEntry[] }) {
                 .map((entry, i) => (
                   <li key={entry.slug} className={cn('news-row', listEnter)} style={listStagger(i)}>
                     {/* The row's index line. On a phone it runs across the top of
-                        the entry — date on the left, kind on the right — so the
+                        the entry - date on the left, kind on the right - so the
                         kinds form one column down the right edge and can be
                         scanned without reading the titles. From lg it is the
                         margin column beside the entry, as before. */}

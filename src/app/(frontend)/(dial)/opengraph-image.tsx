@@ -3,7 +3,7 @@ import { ogImage } from '@/lib/dial/og/og-image'
 
 export { size } from '@/lib/dial/og/og-image'
 export const contentType = 'image/webp'
-export const alt = 'DIAL — Design Inclusion and Access Lab'
+export const alt = 'DIAL - Design Inclusion and Access Lab'
 
 export default function Image() {
   return ogImage(siteCard)

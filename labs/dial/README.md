@@ -1,16 +1,16 @@
 # DIAL delivery workspace
 
-DIAL—the Design Inclusion and Access Lab at North South University—is LabKit's first Lab and the current MVP. This directory holds the Lab-specific material needed to port its prototype, populate Payload, and launch its public website.
+DIAL - the Design Inclusion and Access Lab at North South University - is LabKit's first Lab and the current MVP. This directory holds the Lab-specific material needed to port its prototype, populate Payload, and launch its public website.
 
 This is an active delivery workspace, not part of the future Fumadocs content tree. Repeatable onboarding knowledge belongs in LabKit's [`docs/operator/onboard-a-lab.md`](../../labkit/docs/operator/onboard-a-lab.md).
 
 ## Start here
 
-- [`identity.md`](./identity.md) — confirmed identity and the facts that still require Lab approval
-- [`frontend.md`](./frontend.md) — canonical route, composition, data-mapping, and launch contract
-- [`design-principles.md`](./design-principles.md) — DIAL-specific editorial and visual principles
-- [`working-data/`](./working-data/) — the BibTeX files imported into the launch database, and where each record type came from
-- [`scraped-data/`](./scraped-data/) — raw source captures (Firecrawl, 2026-09-12) and provenance notes
+- [`identity.md`](./identity.md) - confirmed identity and the facts that still require Lab approval
+- [`frontend.md`](./frontend.md) - canonical route, composition, data-mapping, and launch contract
+- [`design-principles.md`](./design-principles.md) - DIAL-specific editorial and visual principles
+- [`working-data/`](./working-data/) - the BibTeX files imported into the launch database, and where each record type came from
+- [`scraped-data/`](./scraped-data/) - raw source captures (Firecrawl, 2026-09-12) and provenance notes
 
 The frontend is `src/app/(frontend)/(dial)/`, and it reads real Payload records for data-driven routes. The `dial-test/` prototype it was ported from was deleted on 2026-09-28.
 

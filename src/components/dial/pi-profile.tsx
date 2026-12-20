@@ -36,7 +36,7 @@ const PIProfile = ({ pi, className }: PIProfileProps) => (
           <p className="mt-6 max-w-prose leading-relaxed text-pretty md:text-lg">{pi.bio}</p>
         )}
 
-        {/* Recognition as its own ruled list — name, body, year, paper — not
+        {/* Recognition as its own ruled list - name, body, year, paper - not
             a run of joined sentences that read the same as the bio above. */}
         <AwardList awards={pi.awards} className="mt-8 max-w-prose" />
 

@@ -61,7 +61,7 @@ const OptionalImage = ({
   alt: string
   className?: string
   frameClassName?: string
-  /** Drawn in place of the photograph when it fails — usually printed art. */
+  /** Drawn in place of the photograph when it fails - usually printed art. */
   fallback?: React.ReactNode
   /**
    * Laid over the photograph, and dropped with it when it fails. Tape belongs

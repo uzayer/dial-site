@@ -28,7 +28,7 @@ export default function LabKitLogo() {
       </span>
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem' }}>
         <DialWordmark
-          title="DIAL — North South University HCI"
+          title="DIAL - North South University HCI"
           style={{ height: '1.45rem', width: 'auto', flexShrink: 0 }}
         />
         <span

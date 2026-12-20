@@ -18,7 +18,7 @@ export interface SegmentedOption<T extends string> {
  *
  * Lives in its own client module rather than in `editorial.tsx` because the
  * thumb is a motion layout animation, and `editorial.tsx` is imported by
- * server-rendered pages — marking that file `"use client"` would drag every
+ * server-rendered pages - marking that file `"use client"` would drag every
  * section header across the boundary with it.
  */
 export function SegmentedControl<T extends string>({
@@ -39,14 +39,14 @@ export function SegmentedControl<T extends string>({
   size?: 'sm' | 'md'
   /**
    * A word shared by every option, set outside the pill instead of repeated
-   * inside it — "By year / By venue / By theme" says "By" four times to say
+   * inside it - "By year / By venue / By theme" says "By" four times to say
    * one thing. Decorative: the group already has an accessible name.
    */
   prefix?: string
 }) {
   const reduceMotion = useReducedMotion()
   // The thumb is a shared element, so its layoutId has to be unique per
-  // control — two segmented controls on one page would otherwise hand the
+  // control - two segmented controls on one page would otherwise hand the
   // thumb back and forth across the screen on every click.
   const thumbId = `${useId()}-thumb`
 

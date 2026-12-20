@@ -13,7 +13,7 @@ export interface Faq {
   body: string
 }
 
-/** /publications — asked while looking at a list of papers. */
+/** /publications - asked while looking at a list of papers. */
 export const publicationFaqs: Faq[] = [
   {
     title: 'How do I cite one of these?',
@@ -29,7 +29,7 @@ export const publicationFaqs: Faq[] = [
   },
 ]
 
-/** /projects — asked while browsing the directory. */
+/** /projects - asked while browsing the directory. */
 export const projectFaqs: Faq[] = [
   {
     title: 'Why do projects have Bengali names?',
@@ -45,7 +45,7 @@ export const projectFaqs: Faq[] = [
   },
 ]
 
-/** /people — asked while reading the roster. */
+/** /people - asked while reading the roster. */
 export const peopleFaqs: Faq[] = [
   {
     title: 'Who appears on this page?',
@@ -57,7 +57,7 @@ export const peopleFaqs: Faq[] = [
   },
 ]
 
-/** /awards — asked while reading the awards table. */
+/** /awards - asked while reading the awards table. */
 export const awardFaqs: Faq[] = [
   {
     title: 'Whose award is it, the lab’s or a person’s?',
@@ -69,7 +69,7 @@ export const awardFaqs: Faq[] = [
   },
 ]
 
-/** /research/[theme] — asked while reading a single theme. */
+/** /research/[theme] - asked while reading a single theme. */
 export const themeFaqs: Faq[] = [
   {
     title: 'How is work assigned to a theme?',

@@ -43,7 +43,7 @@ interface PageHeaderProps {
    * `--header-ink`, which the marks, the rule and any wash read from.
    */
   ink?: string
-  /** A large drawn mark set against the title — a Research Theme's glyph. */
+  /** A large drawn mark set against the title - a Research Theme's glyph. */
   glyph?: React.ReactNode
   className?: string
 }
@@ -76,7 +76,7 @@ const PageHeader = ({
       {(description || facts?.length) && (
         // Lede and figures both stack down the left measure. They used to sit
         // in a second column, which put the numbers inside the composition
-        // bleeding through the right margin — a halftone field behind a figure
+        // bleeding through the right margin - a halftone field behind a figure
         // is the one thing on this page that cannot be allowed to be pretty.
         // With an aside the rule belongs to the row, so it runs over both.
         <div className={cn('flex flex-col gap-10 pt-6', !aside && 'relative mt-10')}>
@@ -163,7 +163,7 @@ const PageHeader = ({
         // The composition is trimmed on three sides at the sheet's edge: right
         // at `-right-5`, exactly where CropMarks puts the corner marks, and
         // bottom at the header's own edge. It used to run with
-        // `overflow-y: visible`, to avoid a hard top or bottom cut — but this
+        // `overflow-y: visible`, to avoid a hard top or bottom cut - but this
         // header is `relative isolate`, so it paints in the positioned phase,
         // *above* the plain sections that follow it. A 40rem composition in a
         // header shorter than that did not bleed into the margin, it printed
@@ -208,7 +208,7 @@ const PageHeader = ({
         className={cn('relative w-fit', (eyebrow || glyph) && 'mt-4', step(1).className)}
       >
         {/* No drawn underline under a page title. The squiggle is the site's
-            hover state — it means "this goes somewhere" — so a permanent one
+            hover state - it means "this goes somewhere" - so a permanent one
             under a heading said the opposite of what it says everywhere else,
             and it could never match a title that wraps. */}
         <h1 className={pageTitle}>{title}</h1>

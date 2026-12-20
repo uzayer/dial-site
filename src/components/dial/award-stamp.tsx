@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
  *
  * On a phone the awards list collapses to one column, and the body that gave
  * the award used to print in the same muted sans, at the same size, on the
- * same left edge as the paper that earned it — two grey lines nobody could
+ * same left edge as the paper that earned it - two grey lines nobody could
  * tell apart. The body is the prestige signal ("ACM CHI 2019"), so it gets the
  * voice nothing else on the row uses: the rubber stamp, not the caption.
  */

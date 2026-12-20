@@ -126,8 +126,8 @@ export function AwardsFilterTable({ awards, yearRange }: AwardsFilterTableProps)
                   className={cn('border-b', listEnter)}
                   style={listStagger(i)}
                 >
-                  {/* The awarding body is a stamp line in every layout — its own
-                      column from lg, the kicker above the award below it —
+                  {/* The awarding body is a stamp line in every layout - its own
+                      column from lg, the kicker above the award below it -
                       never another grey caption next to the paper's title. */}
                   <td className="hidden py-5 pr-6 align-top lg:table-cell">
                     <AwardStamp organization={award.organization} className="pt-1.5" />
@@ -146,7 +146,7 @@ export function AwardsFilterTable({ awards, yearRange }: AwardsFilterTableProps)
                     )}
                   </td>
                   <td className="hidden py-5 pr-6 align-top text-sm text-pretty text-muted-foreground md:table-cell">
-                    {award.linkedPublication ? <AwardedPaper award={award} /> : '—'}
+                    {award.linkedPublication ? <AwardedPaper award={award} /> : '-'}
                   </td>
                   <td className="hidden py-5 text-right align-top text-sm whitespace-nowrap text-muted-foreground lg:table-cell">
                     {categoryLabels[award.category]}

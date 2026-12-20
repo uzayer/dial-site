@@ -25,7 +25,7 @@ const WAYS_BACK = [
  * A riso press prints each ink in its own pass, and when a sheet slips between
  * passes the second ink lands beside the first rather than on it. That is the
  * page: "404" printed twice, the blue pass drifting out of register once the
- * sheet is down — the one delight on the site that a visitor only meets by
+ * sheet is down - the one delight on the site that a visitor only meets by
  * accident, so it can afford a slower beat. Reduced motion prints it already
  * slipped, with no travel.
  *
@@ -73,7 +73,7 @@ export default function NotFound() {
           </h1>
           <p className={cn(lede, 'enter mt-5')} style={enterStep(3)}>
             The link may be old, or the address mistyped. Everything the lab has printed is still
-            here — start from one of these.
+            here - start from one of these.
           </p>
 
           <ul
@@ -100,7 +100,7 @@ export default function NotFound() {
         </div>
 
         {/* The errata slip: a note taped into the margin, in the hand, with a
-            notebook grid missing its one inked square — the page that was
+            notebook grid missing its one inked square - the page that was
             meant to be here. */}
         <aside
           aria-hidden
@@ -113,7 +113,7 @@ export default function NotFound() {
           </p>
           <MissingSquare className="mt-4 w-full" />
           <p className="font-hand text-ink mt-4 text-2xl leading-snug">
-            p. 404 — left blank by mistake. Sorry about that.
+            p. 404 - left blank by mistake. Sorry about that.
           </p>
         </aside>
       </div>

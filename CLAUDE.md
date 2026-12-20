@@ -1,4 +1,4 @@
-# dial-site — agent guide
+# dial-site - agent guide
 
 `AGENTS.md` is a symlink to this file. `README.md` has setup, the LabKit bump procedure and production notes.
 

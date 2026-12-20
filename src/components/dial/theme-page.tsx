@@ -29,8 +29,8 @@ interface ThemePageProps {
 
 /**
  * The body shared by DIAL's nine explicit `/research/<slug>` routes. Each route
- * passes its own slug; everything else — the opening text, projects, publications,
- * collaborators, funders, and counts — is resolved from the records.
+ * passes its own slug; everything else - the opening text, projects, publications,
+ * collaborators, funders, and counts - is resolved from the records.
  */
 export async function ThemePage({ slug, relatedSlugs }: ThemePageProps) {
   const {
@@ -90,7 +90,7 @@ export async function ThemePage({ slug, relatedSlugs }: ThemePageProps) {
         ]}
       />
 
-      {/* §2 What this is, and why it matters — before the evidence for it. */}
+      {/* §2 What this is, and why it matters - before the evidence for it. */}
       {theme.stakes && <ThemeStakes stakes={theme.stakes} />}
 
       {/* §3 Projects */}
@@ -113,10 +113,10 @@ export async function ThemePage({ slug, relatedSlugs }: ThemePageProps) {
         </section>
       )}
 
-      {/* §5 Collaborators — only when the theme's Projects list collaborators */}
+      {/* §5 Collaborators - only when the theme's Projects list collaborators */}
       {collaboratorGroups.length > 0 && <ThemeCollaborators groups={collaboratorGroups} />}
 
-      {/* §6 Funding — funders of the theme's Grants. This is the Theme page's
+      {/* §6 Funding - funders of the theme's Grants. This is the Theme page's
           one full-bleed band, printed in the Theme's own ink: a short, factual
           sentence is exactly the length that survives being set at this size. */}
       {funders.length > 0 && (

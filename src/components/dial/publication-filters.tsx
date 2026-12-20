@@ -285,7 +285,7 @@ function SearchField({ value, onChange }: { value: string; onChange: (v: string)
 
 /**
  * The years, as a histogram you can click. Doubles as the shape of the Lab's
- * output over time, which is a thing a visitor wants to see anyway — a plain
+ * output over time, which is a thing a visitor wants to see anyway - a plain
  * row of year pills would take the same space and say nothing.
  */
 function YearStrip({
@@ -301,7 +301,7 @@ function YearStrip({
 }) {
   const reduceMotion = useReducedMotion()
   const max = Math.max(1, ...years.map((y) => counts.get(y) ?? 0))
-  // Every fifth year, plus the ends — a label under all seventeen is a smear.
+  // Every fifth year, plus the ends - a label under all seventeen is a smear.
   const labelled = (year: number, i: number) => i === 0 || i === years.length - 1 || year % 5 === 0
 
   return (
@@ -460,7 +460,7 @@ export function PublicationFilterBar<P extends Filterable>({
   entries: Entry<P>[]
   filters: PubFilters
   onChange: (next: PubFilters) => void
-  /** Every year in the corpus, ascending — the strip's x-axis stays fixed. */
+  /** Every year in the corpus, ascending - the strip's x-axis stays fixed. */
   allYears: number[]
 }) {
   const counts = useMemo(() => facetCounts(entries, filters), [entries, filters])

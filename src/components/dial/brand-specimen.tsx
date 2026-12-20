@@ -6,8 +6,8 @@ import { cn } from '@/lib/utils'
  * Pieces for the design system and guidelines page: a specimen that explains itself when
  * you look closer, a curve you can watch run, and a Do/Don't pair.
  *
- * No JavaScript. The note is in the markup from the start — the specimen's
- * accessible description — and CSS decides when to show it: on hover or
+ * No JavaScript. The note is in the markup from the start - the specimen's
+ * accessible description - and CSS decides when to show it: on hover or
  * keyboard focus where there is a pointer, and always on a touch screen,
  * which has no hover to reveal it with. So nothing on the page is a secret
  * kept from a phone.
@@ -23,7 +23,7 @@ const revealOnHover =
  * pointer arrives (200ms, the site's snappy curve), and sits printed in the
  * foot of the card on touch screens.
  *
- * The card is focusable only to reveal the note — it is not a control — so it
+ * The card is focusable only to reveal the note - it is not a control - so it
  * says so to assistive tech through `aria-describedby`, not a role.
  */
 export function Annotated({
@@ -99,7 +99,7 @@ export function Annotated({
  * An easing curve, drawn and run. The plot is the curve itself (x is time, y
  * is progress); hovering or focusing the row (a tap, on a phone) fills a track
  * with that timing, so the difference between "snappy" and "deliberate" is
- * felt, not read off four numbers. A scaleX fill — transform only — and under
+ * felt, not read off four numbers. A scaleX fill - transform only - and under
  * reduced motion it arrives without the travel.
  */
 export function EaseDemo({

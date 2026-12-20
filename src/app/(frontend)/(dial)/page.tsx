@@ -102,7 +102,7 @@ export default async function Home() {
   // is an editorial flag from the prototype and marks six of nine, which is not
   // a shortlist; counting the projects and papers actually filed against each
   // theme is both defensible ("this is where the work is", which is what the
-  // section claims) and self-maintaining — a Lab Editor never has to revisit it,
+  // section claims) and self-maintaining - a Lab Editor never has to revisit it,
   // and it cannot go stale the way a hand-picked three would.
   const rankedThemes = researchThemes
     .map((theme) => {

@@ -55,8 +55,8 @@ export function PeopleRoster({
 
   return (
     <div className={className}>
-      {/* The SectionHeader's shape — a rule that draws itself, the title on
-          the left — with the search where its link would be. */}
+      {/* The SectionHeader's shape - a rule that draws itself, the title on
+          the left - with the search where its link would be. */}
       <div data-reveal className="relative pt-6">
         <span aria-hidden className="reveal-rule absolute inset-x-0 top-0 h-px bg-border" />
         <div className="reveal-item flex flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-8">

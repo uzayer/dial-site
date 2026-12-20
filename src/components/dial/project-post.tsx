@@ -93,7 +93,7 @@ function timeline(
       ? iso
       : new Date(iso).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
   if (!startDate) return null
-  return `${fmt(startDate)} – ${endDate ? fmt(endDate) : status === 'ongoing' ? 'present' : '—'}`
+  return `${fmt(startDate)} – ${endDate ? fmt(endDate) : status === 'ongoing' ? 'present' : '-'}`
 }
 
 const slugify = (heading: string) => heading.toLowerCase().replace(/\s+/g, '-')
@@ -259,7 +259,7 @@ export function ProjectPost({ project }: { project: ProjectData }) {
             {span && <Fact term="Timeline">{span}</Fact>}
             {soleLead && (
               <Fact term="Led by">
-                {/* The role beside the pill, not in it — the same split as the
+                {/* The role beside the pill, not in it - the same split as the
                     team aside, so a person is one object and their role reads
                     as a fact about them. */}
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1">

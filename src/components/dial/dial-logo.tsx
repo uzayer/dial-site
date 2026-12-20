@@ -9,13 +9,13 @@ import { cn } from '@/lib/utils'
  * prints in whatever ink its context sets, and dark mode needs no `invert`.
  *
  * One mark, four forms:
- * - `DialLockup descriptor="lab"` — wordmark + "Design Inclusion & Access
+ * - `DialLockup descriptor="lab"` - wordmark + "Design Inclusion & Access
  *   Lab". The site header, and the default.
- * - `DialLockup descriptor="university"` — wordmark + "North South University
+ * - `DialLockup descriptor="university"` - wordmark + "North South University
  *   HCI", where the university should be named alongside the lab.
- * - `DialWordmark` — the letters alone, where the context already names the
+ * - `DialWordmark` - the letters alone, where the context already names the
  *   university (the footer).
- * - `DialMark` — the D alone, for small square spaces: favicon, avatar, icon.
+ * - `DialMark` - the D alone, for small square spaces: favicon, avatar, icon.
  */
 
 const stroke = {
@@ -115,7 +115,7 @@ export function DialLockup({
   const [first, second] = DESCRIPTORS[descriptor]
   return (
     <span className={cn('inline-flex items-center gap-3', className)}>
-      <DialWordmark className={wordmarkClassName} title={`DIAL — ${first} ${second}`} />
+      <DialWordmark className={wordmarkClassName} title={`DIAL - ${first} ${second}`} />
       <span
         aria-hidden
         className={cn(

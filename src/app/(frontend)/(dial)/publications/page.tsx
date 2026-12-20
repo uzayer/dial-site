@@ -12,7 +12,7 @@ import { label } from '@/lib/dial/typography'
 import { getDial } from '@/lib/dial/data/get'
 
 // Scholar profiles the NSU publications page links to, in its order
-// (nsu-hci-current-website/publications.md — "Google Scholar").
+// (nsu-hci-current-website/publications.md - "Google Scholar").
 // Team Member slugs.
 const SCHOLAR_ORDER = [
   'nova-ahmed',

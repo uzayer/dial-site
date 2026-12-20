@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
  * A short set of questions, placed on the page that prompts them. Deliberately
  * not one FAQ page: the answer belongs next to the thing it is about.
  *
- * All items start closed — the page's own content comes first.
+ * All items start closed - the page's own content comes first.
  */
 export function FaqSection({
   title = 'Questions',

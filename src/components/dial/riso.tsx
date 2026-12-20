@@ -141,7 +141,7 @@ const Bloom = ({ id }: { id: string }) => (
 
 /**
  * Circles strung on a dotted thread, one ringed twice: people and places
- * joined by the work. For collaboration — partners, co-authors, contact.
+ * joined by the work. For collaboration - partners, co-authors, contact.
  */
 const Thread = ({ id }: { id: string }) => (
   <>
@@ -166,7 +166,7 @@ const Thread = ({ id }: { id: string }) => (
 
 /**
  * A notebook's squared grid with one cell inked in: a single finding in a
- * field of observations. For the empty and the not-found — a page with its
+ * field of observations. For the empty and the not-found - a page with its
  * one mark missing.
  */
 const Grid = ({ id }: { id: string }) => (
@@ -218,7 +218,7 @@ const Echo = ({ id }: { id: string }) => (
 
 /**
  * A small seed with short strokes radiating from it, drawn unevenly: something
- * beginning. For invitations — joining the lab, a first project.
+ * beginning. For invitations - joining the lab, a first project.
  */
 const Seed = ({ id }: { id: string }) => (
   <>

@@ -70,7 +70,7 @@ const MemberProfile = ({ member, className }: MemberProfileProps) => {
 
       {/* The PI section's shape on the People page: the mounted portrait on
           the left, the record beside it, so the two read as one person. One
-          grid, one column of record — the wrappers that only carried an
+          grid, one column of record - the wrappers that only carried an
           entrance step are gone, each piece takes its own.
 
           On a phone the portrait spans the column exactly. Capped at 20rem it

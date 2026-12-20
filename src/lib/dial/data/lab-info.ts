@@ -5,7 +5,7 @@
  * where they are set; these fill in when they are not.
  *
  * Sources (still needing DIAL confirmation, see labs/dial/identity.md):
- * nsu-hci-current-website/home.md — "In 2020, NSUHCI established a lab named
+ * nsu-hci-current-website/home.md - "In 2020, NSUHCI established a lab named
  * DIAL"; "NSUHCI started focusing on HCI research in 2017".
  */
 export const DIAL_PROSE = {

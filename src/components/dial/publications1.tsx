@@ -53,8 +53,8 @@ export type Publication = {
   venue?: string | null
   /**
    * The venue written out, where the short form is an acronym. The list prints
-   * the acronym — "ACM CHI Conference on Human Factors in Computing Systems" on
-   * every row would bury the titles — and carries this as the expansion.
+   * the acronym - "ACM CHI Conference on Human Factors in Computing Systems" on
+   * every row would bury the titles - and carries this as the expansion.
    */
   venueFull?: string | null
   award?: string | null
@@ -100,7 +100,7 @@ function AuthorList({ authors, highlight = [] }: { authors: string; highlight?: 
 
 /**
  * Where else the paper lives: its PDF, its DOI, its project. These leave the
- * site, so they are set as links — words with an outbound arrow. Cite follows
+ * site, so they are set as links - words with an outbound arrow. Cite follows
  * them on the same line, with no arrow, because it stays.
  */
 function PubLinks({ pub }: { pub: Publication }) {
@@ -127,7 +127,7 @@ function PubLinks({ pub }: { pub: Publication }) {
 
 /**
  * Marks every occurrence of the active search term in a title, so a hit is
- * visible in place. Colour only — no change of weight or size, which would
+ * visible in place. Colour only - no change of weight or size, which would
  * reflow the title as the query is typed.
  */
 function MarkedTitle({ text, term }: { text: string; term?: string }) {
@@ -153,7 +153,7 @@ function MarkedTitle({ text, term }: { text: string; term?: string }) {
  * Short venues (CHI, TOCHI, ACM JCSS) are set in mono, like a stamp; anything
  * longer ("JMIR Preprints", or a venue with no short form, spelt out) is set
  * in the sans, where it wraps like words instead of like a code. The case is
- * the venue's own — forcing capitals turned HCIxB into HCIXB.
+ * the venue's own - forcing capitals turned HCIxB into HCIXB.
  */
 const isShortVenue = (venue: string) => venue.length <= 10
 
@@ -189,8 +189,8 @@ function VenueName({ pub, className }: { pub: Publication; className?: string })
 // One publication, as listed everywhere. This is the unit that maps to a
 // Payload Publication, so it exists exactly once.
 //
-// Where it appeared and what kind of paper it is — TOCHI, a journal; ICTD, a
-// conference — is what a visitor from the field scans a bibliography for, and
+// Where it appeared and what kind of paper it is - TOCHI, a journal; ICTD, a
+// conference - is what a visitor from the field scans a bibliography for, and
 // it used to share one grey line with "Open access" and "Collaboration". So
 // the venue now has a place of its own: a ledger column in the row's left
 // margin wherever the row has the width (sized by the row's container, not the
@@ -324,7 +324,7 @@ function PublicationRow({
 }
 
 type Group = {
-  /** The facet value this group stands for — what clicking its header filters to. */
+  /** The facet value this group stands for - what clicking its header filters to. */
   key: string
   label: string
   /** Set in the venue view: the acronym written out, under the heading. */
@@ -380,7 +380,7 @@ function buildGroups(visible: Entry<Publication>[], view: ViewMode): Group[] {
   })
 }
 
-/** Clicking a group's name narrows the list to it — grouping and filtering, one gesture. */
+/** Clicking a group's name narrows the list to it - grouping and filtering, one gesture. */
 function withGroupSelected(filters: PubFilters, group: Group): PubFilters {
   switch (filters.view) {
     case 'all':
@@ -409,7 +409,7 @@ function groupIsSelected(filters: PubFilters, group: Group): boolean {
 
 // Sticky "you are here" header for the grouped list (after skiper74): tracks
 // which group section is under the header's bottom edge.
-const ACTIVE_GROUP_LINE = 128 // px — the site nav (--nav-h) plus the bar's own h-14
+const ACTIVE_GROUP_LINE = 128 // px - the site nav (--nav-h) plus the bar's own h-14
 
 function useActiveGroup(groupKeys: string) {
   const sectionRefs = useRef(new Map<string, HTMLElement>())
@@ -454,8 +454,8 @@ function groupCountLabel(group: Group) {
  * True once `ref`'s element has scrolled up past the sticky line.
  *
  * This is what hands the arrangement control over: the filter bar's copy and
- * the sticky bar's copy are the same control — both read and write
- * `filters.view`, so they always agree — and showing both at once reads as two
+ * the sticky bar's copy are the same control - both read and write
+ * `filters.view`, so they always agree - and showing both at once reads as two
  * controls fighting. The sticky one appears only once the real one is gone.
  */
 function useScrolledPast(enabled: boolean) {
@@ -467,9 +467,9 @@ function useScrolledPast(enabled: boolean) {
 
     // Measured on scroll rather than watched with an IntersectionObserver.
     // An observer only reports threshold *crossings*, so anything that moves
-    // the page without crossing one — scroll restoration on reload, a jump
+    // the page without crossing one - scroll restoration on reload, a jump
     // straight to an anchor, a zoom or layout shift under a stationary
-    // scrollTop — leaves it reporting the position the page no longer has,
+    // scrollTop - leaves it reporting the position the page no longer has,
     // and the control never appears. Reading the rect always answers for the
     // position the page is actually at; it is one rect per animation frame,
     // and only while scrolling.
@@ -514,8 +514,8 @@ function useHasChanged<T>(value: T) {
 }
 
 /**
- * The sticky bar: where you are in the list, and — once you have scrolled past
- * the filter bar — the arrangement control that put you there. Those were two
+ * The sticky bar: where you are in the list, and - once you have scrolled past
+ * the filter bar - the arrangement control that put you there. Those were two
  * separate things, which meant that regrouping a long list began with scrolling
  * back to the top of it.
  *
@@ -548,8 +548,8 @@ function StickyBar({
           clipped. The count is three characters and always worth keeping.
 
           Set exactly as the group header below it (sans, text-xl, "/ count"),
-          not a size up in the display serif: the two are the same heading —
-          this one restates whichever group is scrolling under it — and at two
+          not a size up in the display serif: the two are the same heading -
+          this one restates whichever group is scrolling under it - and at two
           sizes the year jumped as the real header slid beneath its copy. The
           slash keeps the count reading as a count, not as part of the name. */}
       <span
@@ -918,7 +918,7 @@ function writeFilters(f: PubFilters): string {
   return sp.toString()
 }
 
-// URL-aware wrapper — use this (inside Suspense) on pages with filter UI
+// URL-aware wrapper - use this (inside Suspense) on pages with filter UI
 function PublicationsSectionWithUrl({
   yearGroups,
   ...rest

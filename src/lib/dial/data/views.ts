@@ -191,7 +191,7 @@ export function createDialViews(d: DialData) {
   /**
    * BibTeX keys, unique across the Lab's publications. Two papers that would
    * share "rony2024understanding" both take a letter, oldest first, the way
-   * Google Scholar and biblatex do — so a reader citing both gets two entries,
+   * Google Scholar and biblatex do - so a reader citing both gets two entries,
    * and neither key changes when a third, unrelated paper is added.
    */
   let citationKeys: Map<string, string> | undefined
@@ -687,7 +687,7 @@ export function createDialViews(d: DialData) {
       organization:
         award.organizationLabel ??
         (award.organization ? getOrganization(award.organization)?.name : undefined) ??
-        '—',
+        '-',
       linkedPublication: pub?.title ?? awardedPaperTitle(award) ?? undefined,
       linkedPublicationHref: pub ? `/publications/${pub.id}` : undefined,
       recipients: recipients.team,
@@ -736,7 +736,7 @@ export function createDialViews(d: DialData) {
 
   /**
    * One news entry with its neighbours in the archive. News records carry no
-   * relationships, so "what else" is the archive either side of this date — the
+   * relationships, so "what else" is the archive either side of this date - the
    * honest adjacency, not an invented topical one.
    */
   function toNewsPost(slug: string): NewsPostData | null {
@@ -855,7 +855,7 @@ export function createDialViews(d: DialData) {
           kind: 'award',
           title,
           href: linkedPublicationHref ?? '/awards',
-          detail: line(organization === '—' ? null : organization, year, linkedPublication),
+          detail: line(organization === '-' ? null : organization, year, linkedPublication),
         }
       }),
       ...newsEntries()

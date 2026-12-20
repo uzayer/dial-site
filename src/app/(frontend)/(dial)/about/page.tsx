@@ -23,9 +23,9 @@ export const metadata = {
     'DIAL is a research lab at North South University, Dhaka, focused on inclusivity and access for marginalised communities through participatory design and fieldwork.',
 }
 
-/** "DIAL—the Design Inclusion and Access Lab…—was established": the name stands out. */
+/** "DIAL - the Design Inclusion and Access Lab… - was established": the name stands out. */
 function LeadParagraph({ text }: { text: string }) {
-  const name = text.match(/^[^—]+—[^—]+—/)?.[0] ?? ''
+  const name = text.match(/^.+?(?: - |—).+?(?: - |—)/)?.[0] ?? ''
   return (
     <p>
       <span className="text-foreground">{name}</span>
@@ -131,7 +131,7 @@ export default async function AboutPage() {
         </section>
       )}
 
-      {/* The page's one full-bleed section; see InkBand — at most one. */}
+      {/* The page's one full-bleed section; see InkBand - at most one. */}
       <InkBand>
         <PullQuote>We design with communities, not around them.</PullQuote>
       </InkBand>
@@ -168,14 +168,14 @@ export default async function AboutPage() {
             digression: "we design with the people who will use it" reads as a
             slogan until it is placed in a tradition that has been argued over
             for fifty years. So the note sits in the margin beside the steps it
-            annotates, the way a reader pencils one in — not as a stray block
+            annotates, the way a reader pencils one in - not as a stray block
             after them. On a phone there is no margin, and it follows. */}
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-12">
             <NumberedSteps steps={method.items} />
             <FieldNote source="UTOPIA project, 1981–1986" className="lg:mt-5">
               Designing with the people who will use the thing began with Scandinavian trade unions.
               Typographers worked alongside researchers on the systems that were about to change
-              their trade — not as subjects, as co-designers.
+              their trade - not as subjects, as co-designers.
             </FieldNote>
           </div>
         </section>

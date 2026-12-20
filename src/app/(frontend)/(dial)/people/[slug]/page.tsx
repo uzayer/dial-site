@@ -89,7 +89,7 @@ export default async function MemberPage({ params }: Props) {
                 <span className="font-mono text-xs text-muted-foreground tabular-nums md:pt-1.5">
                   {grant.yearStart
                     ? `${grant.yearStart}${grant.yearEnd && grant.yearEnd !== grant.yearStart ? `–${grant.yearEnd}` : ''}`
-                    : '—'}
+                    : '-'}
                 </span>
                 <div>
                   <p className="font-display text-xl leading-snug">{grant.title}</p>

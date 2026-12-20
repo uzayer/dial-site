@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
  * rather than to a broken frame. No stock imagery: it would read as the Lab's
  * own work.
  *
- * `caption` describes the slot, never the picture — no invented captions about
+ * `caption` describes the slot, never the picture - no invented captions about
  * events that may not be what the photograph shows.
  */
 export function PhotoSlot({
@@ -58,7 +58,7 @@ export function PhotoSlot({
   return (
     <figure className={cn('flex flex-col gap-2', className)}>
       <span className="relative block">
-        {/* `tape` is the strip itself, absolutely placed over the corner — it
+        {/* `tape` is the strip itself, absolutely placed over the corner - it
               is not a wrapper, and using it as one collapses the frame. It is
               passed as `overlay` rather than rendered here as a sibling so that
               a photograph which fails to load takes its tape down with it:

@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 
 /**
  * An Award as a person's page lists it: what it was, who gave it, when, and for
- * which paper — each in its own place, so a column of them can be read down
+ * which paper - each in its own place, so a column of them can be read down
  * any one of those four.
  */
 export interface AwardListItem {
@@ -21,9 +21,9 @@ export interface AwardListItem {
 
 /**
  * The awarding body without the award's own year, and with a parenthetical
- * expansion split off. The records spell organizations as the source did —
+ * expansion split off. The records spell organizations as the source did -
  * "ACM COMPASS 2023 (ACM Journal on Computing and Sustainable Societies)",
- * "ACM CHI 2019" — so printing them beside the year gave "ACM CHI 2019 2019",
+ * "ACM CHI 2019" - so printing them beside the year gave "ACM CHI 2019 2019",
  * and the expansion ran the caption onto a second line. The short form is the
  * caption; the long form stays on it as an `abbr` title.
  */
@@ -39,7 +39,7 @@ export function splitOrganization(organization: string, year: number) {
  * Awards as a ruled list rather than a run of sentences: a rosette stamped in
  * the margin of each row, the award's name in the display serif, the awarding
  * body lettered small in the ink under it, the year in its own column at the
- * right edge, and the paper — the longest and least scannable part — set last
+ * right edge, and the paper - the longest and least scannable part - set last
  * and muted, so it never pushes the name out of the reader's line.
  */
 export function AwardList({ awards, className }: { awards: AwardListItem[]; className?: string }) {
