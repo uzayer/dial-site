@@ -21,7 +21,10 @@ import { cn } from '@/lib/utils'
 
 export type PublicationAuthor = {
   id: string
+  /** As the byline prints it, without a title. */
   name: string
+  /** With any title, for the Lab's own list of its authors. */
+  creditedName?: string
   /** `/people/<slug>` when the author is a Team Member the site shows. */
   href?: string | null
   /** Their standing in the Lab; absent for co-authors from outside it. */
@@ -344,7 +347,7 @@ export function PublicationPost({ pub }: { pub: PublicationPostData }) {
               {labAuthors.map((author) => (
                 <li key={author.id}>
                   <PersonChip
-                    name={author.name}
+                    name={author.creditedName ?? author.name}
                     seed={author.id}
                     photo={author.photo}
                     href={author.href ?? undefined}

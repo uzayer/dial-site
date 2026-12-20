@@ -30,5 +30,6 @@ Every query in `load.ts` names its own sort. Core's `defaultSort` is for the adm
 - The home scroll hero's root is `overflow-clip`.
 - A photo of the lab is a `Snapshot`: taped, uncropped, captioned with its News entry's own title and linked to that entry. On hover only its caption takes the squiggle; a taped photo never moves. Pages name entries by slug through `snapshots()`; no photo appears on two pages (News aside).
 - A project's photo on Home takes one of the five `PhotoFrame`s, in turn down the list, and crops to the focal point set on its Media record. The frames are DIAL's look, so they stay in this repo: no dashboard field, nothing in LabKit.
+- A person's title shows wherever the Lab speaks about them (`creditedName()`), and never in a paper's author list, byline or citation. In written content, write "Dr. Nova Ahmed" in full.
 - The reference is `/design-system`.
 - UI is shadcn `base-nova` on Base UI. cmdk, Vaul, Sonner, React Day Picker and the charts stay independent libraries.

@@ -29,8 +29,6 @@ import type { TeamMember as TeamGridMember } from '@/components/dial/team5-9'
 import type { VenueLedgerEntry } from '@/components/dial/venue-ledger'
 import type { CollaboratorGroup, RelatedTheme } from '@/components/dial/theme-page-sections'
 
-import { withHonorific } from '@labkit/core'
-
 import type { DialData } from './index'
 import type { Award, Grant, News, Project, Publication, ResearchTheme, Team } from './types'
 import {
@@ -73,6 +71,7 @@ export function createDialViews(d: DialData) {
     publicationsForProject,
     relatedPublications,
     publicTeam,
+    creditedName,
     publicationAuthorNames,
     publicationTeamIds,
     publicationThemeIds,
@@ -107,7 +106,12 @@ export function createDialViews(d: DialData) {
     return publicationTeamIds(pub)
       .map((id) => getTeamMember(id))
       .filter((m): m is Team => m !== undefined && m.displayInWebsite !== false)
-      .map((m) => ({ name: m.name, seed: m.slug, photo: m.photo, href: `/people/${m.slug}` }))
+      .map((m) => ({
+        name: creditedName(m),
+        seed: m.slug,
+        photo: m.photo,
+        href: `/people/${m.slug}`,
+      }))
   }
 
   /** Short award label for a publication badge, e.g. "Best Paper". */
@@ -266,6 +270,7 @@ export function createDialViews(d: DialData) {
         return {
           id: member?.id ?? `${pub.id}-author-${i}`,
           name: member?.name ?? author.customAuthor?.name ?? '',
+          creditedName: member ? creditedName(member) : undefined,
           href: linked ? `/people/${member.slug}` : null,
           role: linked ? teamRoleLabel(member) : null,
           photo: linked ? (member.photo ?? null) : null,
@@ -314,9 +319,6 @@ export function createDialViews(d: DialData) {
   const themeTitles = (project: Project): string[] =>
     resolveIds(project.themes, getResearchTheme).map((t) => t.title)
 
-  /** A person's name with any title. Author lists and page titles keep the bare name. */
-  const creditedName = (member: Team): string => withHonorific(member.name, member.honorific)
-
   /** The first linked Team Member, which the sources list as lead where they name one. */
   function projectLead(project: Project): Team | undefined {
     return resolveIds(project.teamMembers, getTeamMember).find((m) => m.displayInWebsite !== false)
@@ -342,7 +344,7 @@ export function createDialViews(d: DialData) {
       publicationCount: project.publications?.length ?? 0,
       team: resolveIds(project.teamMembers, getTeamMember)
         .filter((m) => m.displayInWebsite !== false)
-        .map((m) => ({ name: m.name, seed: m.slug, photo: m.photo ?? null })),
+        .map((m) => ({ name: creditedName(m), seed: m.slug, photo: m.photo ?? null })),
     }
   }
 
@@ -771,7 +773,7 @@ export function createDialViews(d: DialData) {
     for (const member of people.values()) {
       const institution = affiliationName(member) || 'Independent'
       const group = groups.get(institution) ?? { institution, collaborators: [] }
-      group.collaborators.push({ name: member.name, role: member.title })
+      group.collaborators.push({ name: creditedName(member), role: member.title })
       groups.set(institution, group)
     }
     return [...groups.values()]

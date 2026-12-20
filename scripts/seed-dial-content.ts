@@ -159,7 +159,7 @@ const joinUs = doc([
     },
     {
       title: 'A lab, not a job',
-      body: 'Small team, flat hierarchy. Nova works directly with every lab member.',
+      body: 'Small team, flat hierarchy. Dr. Nova Ahmed works directly with every lab member.',
     },
   ]),
   h('h2', 'Who we take'),

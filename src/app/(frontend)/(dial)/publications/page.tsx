@@ -35,7 +35,8 @@ export const metadata = {
 }
 
 export default async function PublicationsPage() {
-  const { team, publicationsByYear, highlightAuthors, toPublicationYears } = await getDial()
+  const { team, publicationsByYear, highlightAuthors, creditedName, toPublicationYears } =
+    await getDial()
   const yearGroups = toPublicationYears(publicationsByYear())
   const years = yearGroups.map((g) => Number(g.year)).filter(Number.isFinite)
   const firstYear = Math.min(...years)
@@ -44,7 +45,9 @@ export default async function PublicationsPage() {
   const scholarLinks = SCHOLAR_ORDER.flatMap((slug) => {
     const member = team.find((m) => m.slug === slug)
     const url = member?.socials?.find((s) => s.platform === 'google-scholar')?.url
-    return member && url ? [{ name: member.name, slug: member.slug, photo: member.photo, url }] : []
+    return member && url
+      ? [{ name: creditedName(member), slug: member.slug, photo: member.photo, url }]
+      : []
   })
   return (
     <>

@@ -57,6 +57,7 @@ export default async function Home() {
     director,
     publicTeam,
     newsEntries,
+    creditedName,
   } = await getDial()
   const stats = labStats()
   const isBestPaper = (pub: Parameters<typeof awardsForPublication>[0]) =>
@@ -90,7 +91,7 @@ export default async function Home() {
     ...members.filter((m) => m.photo),
     ...members.filter((m) => !m.photo),
   ].map((m) => ({
-    name: m.name,
+    name: creditedName(m),
     seed: m.slug,
     photo: m.photo,
   }))
@@ -258,7 +259,7 @@ export default async function Home() {
                 <>
                   Led by{' '}
                   <Link href={`/people/${pi.slug}`} className="relative text-foreground">
-                    {pi.name}
+                    {creditedName(pi)}
                     <SquiggleUnderline />
                   </Link>
                   , with{' '}

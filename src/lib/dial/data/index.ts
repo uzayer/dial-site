@@ -6,6 +6,8 @@
  * (labs/dial/frontend.md, "Derived values"). Server-only: client components
  * receive mapped view models (./views.ts) as props.
  */
+import { withHonorific } from '@labkit/core'
+
 import type { DialRecords } from './load'
 import type {
   Award,
@@ -112,6 +114,12 @@ export function createDialData(records: DialRecords) {
   function teamIdForName(name: string | null | undefined): string | undefined {
     return name ? teamIdByName.get(normalizeName(name)) : undefined
   }
+
+  /**
+   * A person's name with any title, for wherever the Lab speaks about them. A
+   * paper's author list, byline and citations print the bare name, as papers do.
+   */
+  const creditedName = (member: Team): string => withHonorific(member.name, member.honorific)
 
   // ─── Publications ───────────────────────────────────────────────────────────
 
@@ -273,8 +281,8 @@ export function createDialData(records: DialRecords) {
     const external: string[] = []
     for (const r of award.recipients ?? []) {
       const member = r.teamMember ? getTeamMember(r.teamMember) : undefined
-      if (member && !isCollaborator(member)) teamNames.push(member.name)
-      else if (member) external.push(member.name)
+      if (member && !isCollaborator(member)) teamNames.push(creditedName(member))
+      else if (member) external.push(creditedName(member))
       else if (r.customRecipient?.name) external.push(r.customRecipient.name)
     }
     return { team: teamNames, external }
@@ -438,6 +446,7 @@ export function createDialData(records: DialRecords) {
     isCollaborator,
     isCurrentResearcher,
     teamIdForName,
+    creditedName,
     publicationAuthorNames,
     publicationTeamIds,
     isCollaboration,
