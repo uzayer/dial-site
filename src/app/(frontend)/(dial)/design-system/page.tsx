@@ -1093,15 +1093,15 @@ export default async function DesignSystemPage() {
                     ],
                     [
                       'Click',
-                      'Every name on the bar is a link to its page. The panel is a shortcut past that page, opened by hover or the down arrow.',
+                      'Every name on the bar is a link to its page. The panel is a shortcut past that page, opened by hover, the down arrow or a first tap.',
                     ],
                     [
                       'Arrive',
-                      'Choosing any link or tile in a panel closes it, so the page you chose is what you see.',
+                      'Choosing any link in a panel closes it, so the page you chose is what you see.',
                     ],
                     [
                       'Phone',
-                      'Every row ends in an arrow: there is no hover to discover a link by.',
+                      'The whole site is one card on one screen: no second level and no way back to find.',
                     ],
                   ].map(([term, body]) => (
                     <li key={term} className="grid grid-cols-[5rem_1fr] gap-4 py-3">

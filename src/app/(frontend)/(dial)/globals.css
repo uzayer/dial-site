@@ -483,23 +483,6 @@ body:has([data-hero-root]) [data-site-nav] {
   }
 }
 
-/* A submenu drills in from the right, the way the row's arrow points; the
-   top-level list already re-enters with its own stagger on the way back. */
-@keyframes submenu-enter {
-  from {
-    opacity: 0;
-    transform: translateX(16px);
-  }
-}
-.submenu-enter {
-  animation: submenu-enter 250ms var(--ease-snappy);
-}
-@media (prefers-reduced-motion: reduce) {
-  .submenu-enter {
-    animation: enter-fade 150ms ease-out;
-  }
-}
-
 /* Taking the nav out of flow shortens the document by the nav's own height.
    Without this, scroll anchoring "corrects" for that by scrolling down the
    same amount, so every reload started the list one item further along. */

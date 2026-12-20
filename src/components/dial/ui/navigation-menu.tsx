@@ -33,7 +33,7 @@ function NavigationMenuList({
   return (
     <NavigationMenuPrimitive.List
       data-slot="navigation-menu-list"
-      className={cn('group flex flex-1 list-none items-center justify-center gap-0', className)}
+      className={cn('flex flex-1 list-none items-center justify-center gap-0', className)}
       {...props}
     />
   )
@@ -92,9 +92,11 @@ function NavigationMenuContent({ className, ...props }: NavigationMenuPrimitive.
 function NavigationMenuPositioner({
   className,
   side = 'bottom',
-  sideOffset = 8,
+  // From a name's foot to the foot of the bar.
+  sideOffset = 18,
   align = 'start',
-  alignOffset = 0,
+  alignOffset = -20,
+  collisionPadding = 32,
   ...props
 }: NavigationMenuPrimitive.Positioner.Props) {
   return (
@@ -104,14 +106,15 @@ function NavigationMenuPositioner({
         sideOffset={sideOffset}
         align={align}
         alignOffset={alignOffset}
+        collisionPadding={collisionPadding}
         className={cn(
           'isolate z-50 h-(--positioner-height) w-(--positioner-width) max-w-(--available-width) data-[side=bottom]:before:top-[-10px] data-[side=bottom]:before:right-0 data-[side=bottom]:before:left-0',
           className,
         )}
         {...props}
       >
-        <NavigationMenuPrimitive.Popup className="relative h-(--popup-height) w-(--popup-width) rounded-lg bg-popover text-popover-foreground shadow ring-1 ring-foreground/10 outline-none">
-          <NavigationMenuPrimitive.Viewport className="relative size-full overflow-hidden" />
+        <NavigationMenuPrimitive.Popup className="relative h-(--popup-height) w-(--popup-width) rounded-sm bg-card text-card-foreground shadow-[0_0_0_1px_var(--border),0_14px_30px_-14px_var(--print-shadow)] outline-none">
+          <NavigationMenuPrimitive.Viewport className="relative size-full" />
         </NavigationMenuPrimitive.Popup>
       </NavigationMenuPrimitive.Positioner>
     </NavigationMenuPrimitive.Portal>

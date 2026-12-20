@@ -5,13 +5,13 @@
  * source, not the component. Server-side only; pages pass the results down.
  */
 import type { Alumni } from '@/components/dial/alumni-grid'
-import { splitOrganization, type AwardListItem } from '@/components/dial/award-list'
+import type { AwardListItem } from '@/components/dial/award-list'
 import type { Award as AwardRow, AwardCategory } from '@/components/dial/awards-filter-table'
 import type { ResearchProject } from '@/components/dial/feature295'
 import type { MemberProfileData, Social } from '@/components/dial/member-profile'
 import type { NavData } from '@/components/dial/navbar4'
 import type { NewsPostData } from '@/components/dial/news-post'
-import type { NewsEntry } from '@/lib/dial/news'
+import { formatFull, isUpcoming, type NewsEntry } from '@/lib/dial/news'
 import type { Person } from '@/components/dial/person-chip'
 import type { PIProfileData } from '@/components/dial/pi-profile'
 import type { ProjectData } from '@/components/dial/project-post'
@@ -50,7 +50,6 @@ export function createDialViews(d: DialData) {
     awardsForPublication,
     awardsForTeamMember,
     director,
-    featuredProjects,
     getOrganization,
     getResearchTheme,
     getTeamMember,
@@ -74,7 +73,6 @@ export function createDialViews(d: DialData) {
     relatedPublications,
     publicTeam,
     publicationAuthorNames,
-    publicationsByYear,
     publicationTeamIds,
     publicationThemeIds,
     publications,
@@ -84,6 +82,7 @@ export function createDialViews(d: DialData) {
     venueFullName,
     venueLabel,
     venueRecords,
+    themeStats,
   } = d
 
   const PLACEHOLDER_IMAGE =
@@ -785,106 +784,23 @@ export function createDialViews(d: DialData) {
   /** Everything the (client) navbar shows, computed on the server. */
   function getNavData(): NavData {
     const stats = labStats()
-    const visible = publicTeam()
-    const pi = director()
-    const featuredLab = labAwards().filter((a) => a.featured)
-
-    const featured = featuredProjects()
-    const card = (project: Project) => {
-      const [award] = awardsForProject(project)
-      return {
-        id: project.id,
-        title: project.title,
-        description: award
-          ? `${awardName(award)} · ${award.year}`
-          : (themeTitles(project)[0] ?? ''),
-        href: `/projects/${project.slug}`,
-      }
-    }
-
-    // Current lab members, in roster order. A portrait where Media has one,
-    // otherwise the printed initial (PersonChip). The menu is an overview, not
-    // the roster: each column prints its first few and counts the rest.
-    const MENU_ROSTER_LIMIT = 4
-    const current = (section: Team['rosterSection']) =>
-      visible
-        .filter((m) => !isAlumni(m) && m.role !== 'director' && m.rosterSection === section)
-        .map((m) => ({
-          name: m.name,
-          slug: m.slug,
-          photo: m.photo ?? null,
-          role: externalAffiliation(m),
-        }))
-    const rosterGroup = (title: string, people: ReturnType<typeof current>) => ({
-      title,
-      people: people.slice(0, MENU_ROSTER_LIMIT),
-      more: Math.max(0, people.length - MENU_ROSTER_LIMIT),
-    })
-
-    const pubs = publicationsByYear()
-    const years = pubs.map((p) => p.year).filter(Number.isFinite)
+    const [latest] = newsEntries()
+      .filter((entry) => !isUpcoming(entry.date))
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
 
     return {
       researchThemes: researchThemes.map((t) => ({
         id: t.id,
         title: t.title,
         slug: t.slug,
-        description: t.shortDescription ?? '',
+        projects: themeStats(t.id).projects,
       })),
-      featuredProjects: featured.slice(0, 6).map(card),
-      projectCount: projects.length,
-
-      // Real papers, not query-param links back to the same page: the menu can
-      // show what the list contains, which the list's own filter bar cannot.
-      recentPublications: pubs.slice(0, 5).map((pub) => {
-        const [award] = awardsForPublication(pub)
-        return {
-          id: pub.id,
-          title: pub.title,
-          venue: venueLabel(pub) ?? '',
-          year: pub.year,
-          href: `/publications/${pub.id}`,
-          award: award ? awardName(award) : null,
-        }
-      }),
-      publicationCount: pubs.length,
-      publicationYears: years.length ? `${Math.min(...years)}–${Math.max(...years)}` : '',
-      publicationRecognition: featuredLab.slice(0, 4).map((a) => {
-        const pub = awardPublication(a)
-        const organization =
-          a.organizationLabel && splitOrganization(a.organizationLabel, a.year).short
-        return {
-          id: a.id,
-          title: awardName(a),
-          body: [organization, a.year].filter(Boolean).join(' · '),
-          href: pub ? `/publications/${pub.id}` : '/awards',
-        }
-      }),
-
-      pi: pi
-        ? {
-            name: pi.name,
-            title: pi.title,
-            photo: pi.photo ?? null,
-            photoAlt: pi.photoAlt ?? null,
-            href: `/people/${pi.slug}`,
-          }
-        : null,
-      rosterGroups: [
-        rosterGroup('Faculty & research staff', current('researchers')),
-        rosterGroup('Graduate researchers', current('graduate')),
-        rosterGroup('Undergraduate researchers', [
-          ...current('undergraduate'),
-          ...current('emerging'),
-        ]),
-      ].filter((group) => group.people.length > 0),
-      teamCount: visible.filter((m) => !isAlumni(m)).length,
-      alumniTeaser: visible
-        .filter((m) => isAlumni(m) && m.currentPosition)
-        .sort((a, b) => (b.alumniYear ?? 0) - (a.alumniYear ?? 0))
-        .slice(0, 4)
-        .map((m) => ({ name: m.name, placement: m.currentPosition ?? '' })),
-      alumniCount: stats.alumni,
+      projectCount: stats.projects,
+      publicationCount: stats.publications,
+      awardCount: stats.labAwards,
+      teamCount: publicTeam().filter((m) => !isAlumni(m)).length,
+      since: labInfo.hciResearchSince ?? null,
+      latestNews: latest ? formatFull(latest.date, latest.datePrecision) : null,
     }
   }
 
