@@ -1,3 +1,5 @@
+import Link from 'next/link'
+
 import { ClosingNote } from '@/components/dial/closing-note'
 import {
   InkBand,
@@ -41,11 +43,36 @@ const STORY_PHOTOS: Record<string, string> = {
 }
 
 export default async function AboutPage() {
-  const { labInfo, labStats, topVenueEntries, snapshots } = await getDial()
+  const {
+    labInfo,
+    labStats,
+    topVenueEntries,
+    snapshots,
+    grants,
+    grantFunderName,
+    grantStartYear,
+    grantEndYear,
+    projectsForGrant,
+    collaboratingOrganizations,
+  } = await getDial()
   const stats_ = labStats()
 
   // LabInfo's About text, by position: each Heading 2 is one of this page's sections.
   const [whatWeDo, values, method, story] = labInfo.about
+
+  // Each funder once, with what it funded, the newest first; the university's
+  // own grants go last.
+  const byFunder = Map.groupBy(
+    [...grants].sort((a, b) => (grantStartYear(b) ?? 0) - (grantStartYear(a) ?? 0)),
+    grantFunderName,
+  )
+  const isHome = (name: string) => name === labInfo.institution
+  const funders = [...byFunder]
+    .map(([name, funded]) => ({ name, funded }))
+    .sort((a, b) => Number(isHome(a.name)) - Number(isHome(b.name)))
+  const collaborators = collaboratingOrganizations().filter(
+    (org) => !byFunder.has(org.name) && !isHome(org.name),
+  )
 
   const facts = [
     ...(labInfo.foundedYear ? [{ value: String(labInfo.foundedYear), label: 'Founded' }] : []),
@@ -179,6 +206,63 @@ export default async function AboutPage() {
           </ol>
         </section>
       )}
+
+      <section id="collaborators" className={cn('container scroll-mt-16', sectionSpacing)}>
+        <SectionHeader
+          label="Funders and collaborators"
+          title="Who the work is done with"
+          link={{ text: 'Papers with collaborators', href: '/publications?collab=1' }}
+          className="mb-2"
+        />
+        <ul className="divide-y divide-border border-b border-border">
+          {funders.map(({ name, funded }) => (
+            <li
+              key={name}
+              className="grid gap-x-10 gap-y-3 py-6 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]"
+            >
+              <h3 className="font-display text-xl leading-snug text-balance">{name}</h3>
+              <ul className="space-y-2 text-muted-foreground">
+                {funded.map((grant) => {
+                  const [project] = projectsForGrant(grant.id)
+                  const start = grantStartYear(grant)
+                  const end = grantEndYear(grant)
+                  return (
+                    <li key={grant.id} className="flex items-baseline justify-between gap-6">
+                      {project ? (
+                        <Link
+                          href={`/projects/${project.slug}`}
+                          className="text-pretty text-foreground underline decoration-border underline-offset-4 hover:decoration-ink"
+                        >
+                          {grant.title}
+                        </Link>
+                      ) : (
+                        <span className="text-pretty">{grant.title}</span>
+                      )}
+                      {start && (
+                        <span className="shrink-0 font-mono text-xs tabular-nums">
+                          {end && end !== start ? `${start}–${end}` : start}
+                        </span>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            </li>
+          ))}
+        </ul>
+        {collaborators.length > 0 && (
+          <div className="grid gap-x-10 gap-y-3 pt-6 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+            <h3 className="font-display text-xl leading-snug">Collaborators</h3>
+            <ul className="gap-x-10 space-y-2 text-muted-foreground sm:columns-2">
+              {collaborators.map((org) => (
+                <li key={org.id} className="break-inside-avoid text-pretty">
+                  {org.name}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
 
       <ClosingNote
         heading="Curious about the work?"

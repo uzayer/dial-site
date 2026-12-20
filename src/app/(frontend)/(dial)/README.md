@@ -14,7 +14,8 @@ Every query in `load.ts` names its own sort. Core's `defaultSort` is for the adm
 
 - **About and Join Us** (Lab Info): each Heading 2 is a section, in the page's order, and each Heading 3 an item in it. Milestones are written `2017 · Title`. The application's subject is the paragraph starting `Subject line:`.
 - **Research theme text**: paragraph 1 is the header's description, 2 the question in plain words, 3 onwards why it matters. A last paragraph ending `— source` is the margin note.
-- **Home**: Lab Info's headline and intro. The circle goes round the headline's last word.
+- **Home**: Lab Info's headline and intro. The circle goes round the headline's last word. The sentence about partners is written in `partner-sentence.tsx`; Lab Info's home partners supply only its logos.
+- **About's funders and collaborators** come from the Grant records and Lab Info's collaborators.
 
 ## Design rules
 

@@ -1,7 +1,7 @@
+import Link from 'next/link'
+
 import {
-  InkBand,
   PrimaryLink,
-  PullQuote,
   SectionHeader,
   TextLink,
   ThemeSpotlight,
@@ -9,9 +9,10 @@ import {
 } from '@/components/dial/editorial'
 
 import { FieldNote } from '@/components/dial/field-note'
-import { CircleMark, MarginNote } from '@/components/dial/marks'
+import { CircleMark, MarginNote, SquiggleText, SquiggleUnderline } from '@/components/dial/marks'
 import { PageHeader } from '@/components/dial/page-header'
-import { PartnerStrip } from '@/components/dial/partner-strip'
+import { PartnerSentence } from '@/components/dial/partner-sentence'
+import { PersonFaces } from '@/components/dial/person-chip'
 import { ProjectIndex } from '@/components/dial/project-index'
 import { FlatPublicationList } from '@/components/dial/publications1'
 import { ResearchScrollHero } from '@/components/dial/research-scroll-hero'
@@ -19,6 +20,7 @@ import { Snapshot, SnapshotStrip } from '@/components/dial/snapshot'
 import { displaySectionTitle, label } from '@/lib/dial/typography'
 import { cn } from '@/lib/utils'
 import { getDial } from '@/lib/dial/data/get'
+import { formatFull, isUpcoming } from '@/lib/dial/news'
 
 const AUDIENCES = [
   {
@@ -27,7 +29,12 @@ const AUDIENCES = [
   },
   {
     label: 'Collaborators',
-    text: 'Researchers who want co-authored, co-designed work.',
+    text: (
+      <>
+        Researchers who want co-authored, <span className="whitespace-nowrap">co-designed</span>{' '}
+        work.
+      </>
+    ),
   },
   {
     label: 'Partners',
@@ -60,15 +67,47 @@ export default async function Home() {
     toPublicationYears,
     toProjectEntry,
     snapshots,
+    awardsForProject,
+    awardsForPublication,
+    director,
+    publicTeam,
+    newsEntries,
   } = await getDial()
   const stats = labStats()
+  const isBestPaper = (pub: Parameters<typeof awardsForPublication>[0]) =>
+    awardsForPublication(pub).some((award) => award.category === 'best-paper')
   const [labPhoto] = snapshots('dial-hci-research-symposium-2023')
   const headline = (labInfo.headline ?? labInfo.name).trim()
   // The pencilled circle goes round the last word.
   const lastWord = headline.lastIndexOf(' ') + 1
+  const allPublications = publicationsByYear()
   const featured = featuredPublications()
-  // Featured publications, or the most recent five when none are marked.
-  const selected = featured.length > 0 ? featured : publicationsByYear().slice(0, 5)
+  // Three papers: the featured ones, or when none are marked, the best papers
+  // and then the most recent.
+  const selected = (
+    featured.length > 0
+      ? featured
+      : [...new Set([...allPublications.filter(isBestPaper).slice(0, 2), ...allPublications])]
+  ).slice(0, 3)
+  // The first featured project with an award leads; the rest keep record order.
+  const featuredWork = featuredProjects()
+  const awarded = featuredWork.find((project) => awardsForProject(project).length > 0)
+  const leadProjects = [...new Set(awarded ? [awarded, ...featuredWork] : featuredWork)].slice(0, 3)
+  const pi = director()
+  const members = publicTeam().filter((m) => m.role !== 'alumni' && m.role !== 'director')
+  // Photographs first: a row of initials introduces nobody.
+  const faces = [
+    ...(pi ? [pi] : []),
+    ...members.filter((m) => m.photo),
+    ...members.filter((m) => !m.photo),
+  ].map((m) => ({
+    name: m.name,
+    seed: m.slug,
+    photo: m.photo,
+  }))
+  const latestNews = newsEntries()
+    .filter((entry) => !isUpcoming(entry.date))
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0]
 
   // Which three themes lead is derived, not curated. `featured` on the records
   // is an editorial flag from the prototype and marks six of nine, which is not
@@ -109,9 +148,12 @@ export default async function Home() {
           title={
             <>
               {headline.slice(0, lastWord)}
-              <span className="relative inline-block">
+              {/* The circle is drawn close, so it clears the word before it and
+                  the line above. From md the word is also nudged right; on a
+                  phone that would push it onto a line of its own. */}
+              <span className="relative inline-block md:ml-[0.2em]">
                 {headline.slice(lastWord)}
-                <CircleMark />
+                <CircleMark className="-top-1.5 left-[-0.22em] h-[calc(100%+1.25rem)] w-[calc(100%+0.75em)] md:left-[-0.32em] md:h-[calc(100%+1.5rem)] md:w-[calc(100%+1.1em)]" />
               </span>
             </>
           }
@@ -119,11 +161,9 @@ export default async function Home() {
           facts={[
             { value: String(stats.publications), label: 'Publications' },
             { value: String(stats.labAwards), label: 'Awards' },
-            ...(stats.yearsOfResearch
-              ? [{ value: String(stats.yearsOfResearch), label: 'Years of research' }]
-              : []),
           ]}
-          art="bloom"
+          plain
+          aside={labPhoto && <Snapshot photo={labPhoto} sizes="(max-width: 512px) 80vw, 26.5rem" />}
           animateIn={false}
           className="py-0 md:py-0"
         >
@@ -133,28 +173,68 @@ export default async function Home() {
               Join the lab
             </TextLink>
           </div>
-          <PartnerStrip
-            label="In collaboration with"
-            partners={homePartnerOrganizations()}
-            className="mt-12 border-t border-border pt-6"
-          />
         </PageHeader>
+        <div className="container">
+          <div className="mt-12 border-t border-border pt-8">
+            <PartnerSentence partners={homePartnerOrganizations()} />
+            <TextLink href="/about#collaborators" className="mt-6">
+              All funders and collaborators
+            </TextLink>
+          </div>
+        </div>
       </ResearchScrollHero>
 
+      {/* The work comes before the categories it is filed under: one project
+          says more about the lab than a list of nine fields. */}
+      <section className={cn('container', sectionSpacing)}>
+        <SectionHeader
+          label="Projects"
+          title="What the work looks like on the ground"
+          link={{ text: `All ${stats.projects} projects`, href: '/projects' }}
+          className="mb-6"
+        />
+        <ProjectIndex projects={leadProjects.map(toProjectEntry)} />
+      </section>
+
+      <section className={cn('container', sectionSpacing, 'relative')}>
+        <SectionHeader
+          label="Research"
+          title="Where social need and technical systems meet"
+          description="Nine areas, all asking how technology can work for the people it usually leaves out."
+          link={{ text: 'All nine areas', href: '/research' }}
+          className="mb-8"
+        />
+        <ThemeSpotlight lead={leadThemes} rest={restThemes} />
+      </section>
+
+      <section className={cn('container', sectionSpacing)}>
+        <SectionHeader
+          label="Publications"
+          title="Selected work"
+          link={{ text: 'All publications', href: '/publications' }}
+          className="mb-6"
+        />
+        <FlatPublicationList
+          yearGroups={toPublicationYears(selected)}
+          highlightAuthors={highlightAuthors()}
+          showYear
+        />
+      </section>
+
       {/* About DIAL, as a notebook page rather than two columns of type: the
-          heading with a sourced note pencilled under it, the prose, and a
-          photograph of the lab taped into the margin. */}
+          heading with a sourced note pencilled under it, and the prose. */}
       <section className={cn('container', sectionSpacing)}>
         <div
           data-reveal
-          className="relative grid gap-10 pt-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)_16rem] lg:gap-16"
+          className="relative grid gap-10 pt-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-16"
         >
           <span aria-hidden className="reveal-rule absolute inset-x-0 top-0 h-px bg-border" />
           <div className="reveal-item flex flex-col gap-8">
             <div>
               <p className={cn(label, 'mb-3')}>About DIAL</p>
               <h2 className={cn(displaySectionTitle, 'text-balance')}>
-                Locally appropriate, low-cost, explainable.
+                Locally appropriate, <span className="whitespace-nowrap">low-cost</span>,
+                explainable.
               </h2>
             </div>
             <FieldNote
@@ -181,59 +261,49 @@ export default async function Home() {
               About the lab
             </TextLink>
           </div>
-          {labPhoto && (
-            <Snapshot
-              photo={labPhoto}
-              sizes="(max-width: 1023px) 18rem, 14rem"
-              className="reveal-item w-full max-w-80 self-start"
-            />
+        </div>
+
+        {/* Who is here, and what they did last: names and a date say the lab is
+            alive better than the older photographs can. */}
+        <div className="mt-12 grid gap-10 border-t border-border pt-6 md:grid-cols-2 md:gap-16">
+          <div>
+            <p className={cn(label, 'mb-4')}>People</p>
+            <PersonFaces people={faces} size="lg" max={6} />
+            <p className="mt-4 text-pretty text-muted-foreground">
+              {pi && (
+                <>
+                  Led by{' '}
+                  <Link href={`/people/${pi.slug}`} className="relative text-foreground">
+                    {pi.name}
+                    <SquiggleUnderline />
+                  </Link>
+                  , with{' '}
+                </>
+              )}
+              {members.length} researchers, students and collaborators.
+            </p>
+            <TextLink href="/people" className="mt-4">
+              Meet the team
+            </TextLink>
+          </div>
+          {latestNews && (
+            <div>
+              <p className={cn(label, 'mb-4')}>Latest news</p>
+              <Link href={`/news/${latestNews.slug}`} className="group block">
+                <SquiggleText className="font-display text-xl leading-snug text-balance">
+                  {latestNews.title}
+                </SquiggleText>
+              </Link>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {formatFull(latestNews.date, latestNews.datePrecision)}
+              </p>
+              <TextLink href="/news" className="mt-4">
+                All news
+              </TextLink>
+            </div>
           )}
         </div>
       </section>
-
-      <section className={cn('container', sectionSpacing, 'relative')}>
-        <SectionHeader
-          label="Research"
-          title="Where social need and technical systems meet"
-          description="Nine areas, ranked here by how much of the lab's work sits in each. The three with the most projects and papers behind them lead."
-          link={{ text: 'All nine areas', href: '/research' }}
-          className="mb-8"
-        />
-        <ThemeSpotlight lead={leadThemes} rest={restThemes} />
-      </section>
-
-      {/* The themes say what DIAL studies; the projects are what that looks
-          like on the ground, and the directory had no way in from Home. */}
-      <section className={cn('container', sectionSpacing)}>
-        <SectionHeader
-          label="Projects"
-          title="What the work looks like on the ground"
-          link={{ text: `All ${stats.projects} projects`, href: '/projects' }}
-          className="mb-6"
-        />
-        <ProjectIndex projects={featuredProjects().slice(0, 3).map(toProjectEntry)} />
-      </section>
-
-      <section className={cn('container', sectionSpacing)}>
-        <SectionHeader
-          label="Publications"
-          title="Selected work"
-          link={{ text: 'All publications', href: '/publications' }}
-          className="mb-6"
-        />
-        <FlatPublicationList
-          yearGroups={toPublicationYears(selected)}
-          highlightAuthors={highlightAuthors()}
-          showYear
-        />
-      </section>
-
-      {/* The page's one full-bleed section. Everything around it is hairlines
-          and open paper, which is the only reason this reads as an interruption
-          rather than as the rhythm. */}
-      <InkBand>
-        <PullQuote>Technology that is locally appropriate, low-cost, and explainable.</PullQuote>
-      </InkBand>
 
       <section className={cn('container', sectionSpacing)}>
         <SectionHeader

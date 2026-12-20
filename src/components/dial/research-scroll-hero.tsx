@@ -40,17 +40,14 @@ import { cn } from '@/lib/utils'
  * tier requires attribution.
  */
 
-// Drawn from the lab's participatory approach and the nine research themes.
+// Drawn from the lab's participatory approach and its research themes. Seven, not
+// one per theme: every word is another stretch of scroll before the headline.
 const focusAreas = [
   'listening',
   'lived experience',
-  'marginalised communities',
   'feminist futures',
-  'women in tech',
   'low-literacy users',
   'digital safety',
-  'rural health',
-  'computing education',
   'mental wellbeing',
   'the next researcher',
 ]
@@ -113,8 +110,7 @@ const Ring = ({ radius, transform }: { radius: number; transform: MotionValue<st
 )
 
 // Short words stay with their neighbour when a phrase breaks over two lines.
-const phraseLines = (text: string) =>
-  text.replace('in tech', 'in\u00a0tech').replace('the next', 'the\u00a0next').split(' ')
+const phraseLines = (text: string) => text.replace('the next', 'the\u00a0next').split(' ')
 
 const Spoke = ({
   position,
