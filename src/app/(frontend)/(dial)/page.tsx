@@ -9,37 +9,23 @@ import {
 } from '@/components/dial/editorial'
 
 import { FieldNote } from '@/components/dial/field-note'
-import { CircleMark, MarginNote, SquiggleText, SquiggleUnderline } from '@/components/dial/marks'
+import { CircleMark, SquiggleText, SquiggleUnderline } from '@/components/dial/marks'
 import { PageHeader } from '@/components/dial/page-header'
 import { PartnerSentence } from '@/components/dial/partner-sentence'
 import { PersonFaces } from '@/components/dial/person-chip'
 import { ProjectSheet } from '@/components/dial/project-sheet'
-import { FlatPublicationList } from '@/components/dial/publications1'
+import { PublicationBriefs } from '@/components/dial/publication-briefs'
 import { ResearchScrollHero } from '@/components/dial/research-scroll-hero'
 import { Snapshot, SnapshotStrip } from '@/components/dial/snapshot'
-import { displaySectionTitle, label } from '@/lib/dial/typography'
+import { label } from '@/lib/dial/typography'
 import { cn } from '@/lib/utils'
 import { getDial } from '@/lib/dial/data/get'
 import { formatFull, isUpcoming } from '@/lib/dial/news'
 
 const AUDIENCES = [
-  {
-    label: 'Students',
-    text: 'Undergraduate and graduate researchers learning to build with care.',
-  },
-  {
-    label: 'Collaborators',
-    text: (
-      <>
-        Researchers who want co-authored, <span className="whitespace-nowrap">co-designed</span>{' '}
-        work.
-      </>
-    ),
-  },
-  {
-    label: 'Partners',
-    text: 'Universities, NGOs, funders, and community groups.',
-  },
+  { label: 'Students', text: 'Undergraduate and graduate. No prerequisites.' },
+  { label: 'Collaborators', text: 'Researchers who want to write or build together.' },
+  { label: 'Partners', text: 'Universities, NGOs, funders and community groups.' },
 ]
 
 /**
@@ -63,8 +49,7 @@ export default async function Home() {
     homePartnerOrganizations,
     labStats,
     themeStats,
-    highlightAuthors,
-    toPublicationYears,
+    toPublicationView,
     toProjectSheetEntry,
     snapshots,
     awardsForProject,
@@ -77,6 +62,7 @@ export default async function Home() {
   const isBestPaper = (pub: Parameters<typeof awardsForPublication>[0]) =>
     awardsForPublication(pub).some((award) => award.category === 'best-paper')
   const [labPhoto] = snapshots('dial-hci-research-symposium-2023')
+  const [aboutPhoto] = snapshots('hci-workshop-nsu-2018')
   const headline = (labInfo.headline ?? labInfo.name).trim()
   // The pencilled circle goes round the last word.
   const lastWord = headline.lastIndexOf(' ') + 1
@@ -88,7 +74,9 @@ export default async function Home() {
     featured.length > 0
       ? featured
       : [...new Set([...allPublications.filter(isBestPaper).slice(0, 2), ...allPublications])]
-  ).slice(0, 3)
+  )
+    .slice(0, 3)
+    .sort((a, b) => b.year - a.year)
   // Every project switched on as "On the home page" in the dashboard. The first
   // with an award leads; the rest keep record order.
   const featuredWork = featuredProjects()
@@ -189,8 +177,7 @@ export default async function Home() {
           says more about the lab than a list of nine fields. */}
       <section className={cn('container', sectionSpacing)}>
         <SectionHeader
-          label="Projects"
-          title="What the work looks like on the ground"
+          title="Projects"
           link={{ text: `All ${stats.projects} projects`, href: '/projects' }}
           className="mb-10"
         />
@@ -199,10 +186,8 @@ export default async function Home() {
 
       <section className={cn('container', sectionSpacing, 'relative')}>
         <SectionHeader
-          label="Research"
-          title="Where social need and technical systems meet"
-          description="Nine areas, all asking how technology can work for the people it usually leaves out."
-          link={{ text: 'All nine areas', href: '/research' }}
+          title="Research"
+          link={{ text: `All ${researchThemes.length} themes`, href: '/research' }}
           className="mb-8"
         />
         <ThemeSpotlight lead={leadThemes} rest={restThemes} />
@@ -210,34 +195,41 @@ export default async function Home() {
 
       <section className={cn('container', sectionSpacing)}>
         <SectionHeader
-          label="Publications"
-          title="Selected work"
-          link={{ text: 'All publications', href: '/publications' }}
-          className="mb-6"
+          title="Publications"
+          link={{ text: `All ${stats.publications} publications`, href: '/publications' }}
+          className="mb-8"
         />
-        <FlatPublicationList
-          yearGroups={toPublicationYears(selected)}
-          highlightAuthors={highlightAuthors()}
-          showYear
+        <PublicationBriefs
+          publications={selected.map((pub) => {
+            const { venue, award } = toPublicationView(pub)
+            return {
+              id: pub.id,
+              title: pub.title,
+              year: pub.year,
+              venue: venue ?? null,
+              award: award ?? null,
+            }
+          })}
         />
       </section>
 
-      {/* About DIAL, as a notebook page rather than two columns of type: the
-          heading with a sourced note pencilled under it, and the prose. */}
+      {/* What DIAL is, in two plain sentences, beside a picture of it. The
+          headline above already says why. */}
       <section className={cn('container', sectionSpacing)}>
-        <div
-          data-reveal
-          className="relative grid gap-10 pt-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-16"
-        >
-          <span aria-hidden className="reveal-rule absolute inset-x-0 top-0 h-px bg-border" />
-          <div className="reveal-item flex flex-col gap-8">
-            <div>
-              <p className={cn(label, 'mb-3')}>About DIAL</p>
-              <h2 className={cn(displaySectionTitle, 'text-balance')}>
-                Locally appropriate, <span className="whitespace-nowrap">low-cost</span>,
-                explainable.
-              </h2>
-            </div>
+        <SectionHeader
+          title="About"
+          link={{ text: 'About the lab', href: '/about' }}
+          className="mb-8"
+        />
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_28rem] lg:gap-16">
+          <div className="flex flex-col gap-8">
+            <p className="max-w-prose leading-relaxed text-pretty text-muted-foreground md:text-lg">
+              <span className="text-foreground">
+                DIAL is the {labInfo.name} at {labInfo.institution}, Dhaka.
+              </span>{' '}
+              We work through field visits, interviews, design sessions with communities, and
+              prototypes.
+            </p>
             <FieldNote
               source={`${labInfo.institution}, ${labInfo.hciResearchSince}`}
               className="max-lg:hidden"
@@ -246,22 +238,13 @@ export default async function Home() {
               research with Google, in {labInfo.hciResearchSince}.
             </FieldNote>
           </div>
-          <div className="reveal-item max-w-prose space-y-5 leading-relaxed text-pretty text-muted-foreground md:text-lg">
-            <p>
-              <span className="text-foreground">
-                DIAL—the Design Inclusion and Access Lab at North South University—
-              </span>
-              builds technology for inclusion and access in Dhaka.
-            </p>
-            <p>
-              We do research with communities, through field visits, interviews, participatory
-              design, and iterative prototyping, then translate findings into tools people can
-              actually use.
-            </p>
-            <TextLink href="/about" className="pt-2 text-base">
-              About the lab
-            </TextLink>
-          </div>
+          {aboutPhoto && (
+            <Snapshot
+              photo={aboutPhoto}
+              sizes="(max-width: 512px) 80vw, 26.5rem"
+              className="max-w-md"
+            />
+          )}
         </div>
 
         {/* Who is here, and what they did last: names and a date say the lab is
@@ -307,21 +290,11 @@ export default async function Home() {
       </section>
 
       <section className={cn('container', sectionSpacing)}>
-        <SectionHeader
-          label="Work with us"
-          title="Research with purpose. Join the lab."
-          description="DIAL welcomes people who want rigorous technology work to stay accountable to real human needs."
-          className="mb-2"
-        />
+        <SectionHeader title="Work with us" className="mb-2" />
         <dl className="grid gap-x-12 md:grid-cols-3">
           {AUDIENCES.map((audience) => (
             <div key={audience.label} className="border-b border-border py-6">
-              <dt className="font-display flex items-end gap-2 text-2xl">
-                {audience.label}
-                {/* Restates what /join-us says in full; the note never carries
-                    anything the site does not state as real text. */}
-                {audience.label === 'Students' && <MarginNote>no prerequisites</MarginNote>}
-              </dt>
+              <dt className="font-display text-xl">{audience.label}</dt>
               <dd className="mt-2 text-pretty text-muted-foreground">{audience.text}</dd>
             </div>
           ))}
@@ -330,9 +303,8 @@ export default async function Home() {
           photos={snapshots(
             'sigchi-summer-school-2019-bangladesh',
             'bangla-computational-linguistics-2018',
-            'hci-workshop-nsu-2018',
           )}
-          className="mt-8"
+          className="mt-8 md:max-w-3xl md:grid-cols-2"
         />
         <div className={cn(heroActions, 'mt-10')}>
           <PrimaryLink href="/join-us">Join the lab</PrimaryLink>

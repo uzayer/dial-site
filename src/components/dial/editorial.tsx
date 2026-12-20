@@ -298,10 +298,7 @@ export const ThemeSpotlight = ({
               <span className="mark-lift w-fit shrink-0">
                 <ThemeGlyph slug={theme.slug} className="size-12 sm:size-16" />
               </span>
-              <SquiggleText
-                arrow
-                className="font-display text-xl leading-snug text-balance sm:text-2xl"
-              >
+              <SquiggleText arrow className="font-display text-xl leading-snug text-balance">
                 {theme.title}
               </SquiggleText>
               {theme.description && (

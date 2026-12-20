@@ -93,7 +93,7 @@ const ProjectPhoto = ({
 const besideOnly = 'hidden [@media(hover:hover)_and_(min-width:64rem)]:flex'
 const aboveOnly = '[@media(hover:hover)_and_(min-width:64rem)]:hidden'
 
-/** Home's projects: big names down one side, their photos stuck in down the other. */
+/** Home's projects: names down one side, their photos stuck in down the other. */
 export const ProjectSheet = ({ projects }: { projects: ProjectSheetEntry[] }) => {
   const [active, setActive] = useState<number | null>(null)
   return (
@@ -116,16 +116,17 @@ export const ProjectSheet = ({ projects }: { projects: ProjectSheetEntry[] }) =>
                 <ProjectPhoto project={project} frame={frame} />
               </div>
               {/* Level with the name on its right; on a phone, above it, where a
-                  name this size leaves no room beside it. */}
+                  long name leaves no room beside it. */}
               <div className="flex flex-col items-start gap-1 md:flex-row-reverse md:justify-between md:gap-3">
-                <span className="shrink-0 text-sm md:mt-4">
+                <span className="shrink-0 text-sm md:mt-2">
                   <StatusLabel status={project.status} />
                 </span>
-                {/* No squiggle: at this size it reads as a correction, and the
-                    photo is already the answer to the pointer. */}
+                {/* No squiggle: the photo is already the answer to the pointer.
+                    Smaller than the section's own heading, so the page's order
+                    of sizes is also its order of importance. */}
                 <h3
                   lang={project.localName ? 'bn' : undefined}
-                  className="font-display text-3xl leading-tight text-balance md:text-5xl"
+                  className="font-display text-2xl leading-tight text-balance md:text-3xl"
                 >
                   {project.localName ?? project.title}
                 </h3>

@@ -24,6 +24,7 @@ Every query in `load.ts` names its own sort. Core's `defaultSort` is for the adm
 - Hover backgrounds never darken. Hover styles apply only under `(hover: hover) and (pointer: fine)`, which also stops an iOS long-press painting the squiggle solid.
 - The squiggle marks links only, never page titles.
 - The megamenu opens instantly: a 75ms intent delay and no animation.
+- Home's section headings are plain names (Projects, Research), never slogans: the headline and intro are the only place it states the mission. Below the headline its serif has three sizes, and an item's title is never larger than its section's heading.
 - `sectionSpacing` (`py-12 md:py-16`) is the only section rhythm. The first section under a header uses `pt-0`.
 - The home scroll hero's root is `overflow-clip`.
 - A photo of the lab is a `Snapshot`: taped, uncropped, captioned with its News entry's own title and linked to that entry. On hover only its caption takes the squiggle; a taped photo never moves. Pages name entries by slug through `snapshots()`; no photo appears on two pages (News aside).
