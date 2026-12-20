@@ -55,8 +55,7 @@ const Footer18 = async ({ className }: Footer18Props) => {
   ].filter((column) => column.links.length > 0)
 
   return (
-    // `dark` holds the footer dark in both themes.
-    <footer className={cn('dark overflow-hidden bg-background text-foreground', className)}>
+    <footer className={cn('overflow-hidden bg-background text-foreground', className)}>
       <div className="container pt-10 pb-12">
         <div className="border-t border-border pt-12 md:px-12 md:pt-20">
           <div className="flex flex-col gap-12 lg:flex-row lg:justify-between">
