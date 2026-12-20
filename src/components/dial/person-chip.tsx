@@ -1,6 +1,6 @@
 import Link from 'next/link'
 
-import { personInk } from '@/components/dial/initial-tile'
+import { initialOf, personInk } from '@/components/dial/initial-tile'
 import { OptionalImage } from '@/components/dial/optional-image'
 import { cn } from '@/lib/utils'
 
@@ -100,7 +100,7 @@ export function PersonFace({
       )}
     >
       <span className="halftone absolute inset-0 opacity-25" />
-      <span className="relative">{[...name.trim()][0] ?? ''}</span>
+      <span className="relative">{initialOf(name)}</span>
     </span>
   )
 

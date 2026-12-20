@@ -4,11 +4,11 @@ import { useMemo, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { flushSync } from 'react-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, BookOpen, Trophy } from 'lucide-react'
 
 import { SegmentedControl } from '@/components/dial/segmented-control'
 import { FadeScroller } from '@/components/dial/fade-scroller'
-import { AsteriskMark, EmptySketch, SquiggleText } from '@/components/dial/marks'
+import { EmptySketch, SquiggleText } from '@/components/dial/marks'
 import { PersonFaces, type Person } from '@/components/dial/person-chip'
 import { listEnter, listStagger } from '@/lib/dial/motion'
 import { cn } from '@/lib/utils'
@@ -269,7 +269,25 @@ const StatusLabel = ({ status }: { status: ProjectEntry['status'] }) =>
     </span>
   ) : null
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+const AwardPill = ({ title, className }: { title: string; className?: string }) => (
+  <p
+    className={cn(
+      'border-ink/35 bg-ink/8 text-ink inline-flex items-center gap-1.5 rounded-[0.8rem] border px-2.5 py-1 text-xs',
+      className,
+    )}
+  >
+    <Trophy aria-hidden className="size-3 shrink-0" />
+    <span className="sr-only">Award: </span>
+    {title}
+  </p>
+)
+
+const PublicationCount = ({ count }: { count: number }) => (
+  <span className="inline-flex items-center gap-1.5 whitespace-nowrap tabular-nums">
+    <BookOpen aria-hidden className="size-4" />
+    {count} publication{count === 1 ? '' : 's'}
+  </span>
+)
 
 /**
  * The name, its state and the mark are one lockup; the abstract follows at the
@@ -326,13 +344,7 @@ const ProjectRow = ({ project, index }: { project: ProjectEntry; index: number }
       <p className="line-clamp-3 max-w-prose text-pretty text-muted-foreground md:line-clamp-2">
         {project.abstract}
       </p>
-      {project.award && (
-        <p className="border-ink/35 bg-ink/8 text-ink mt-4 inline-flex items-center gap-1.5 rounded-[0.8rem] border px-2.5 py-1 text-xs">
-          <AsteriskMark className="size-3 shrink-0" />
-          <span className="sr-only">Award: </span>
-          {project.award.title}
-        </p>
-      )}
+      {project.award && <AwardPill title={project.award.title} className="mt-4" />}
     </div>
 
     <dl className="col-span-full mt-5 flex flex-col gap-3 text-sm text-muted-foreground md:col-span-1 md:col-start-4 md:row-span-2 md:row-start-1 md:mt-0 md:pt-1.5">
@@ -362,7 +374,9 @@ const ProjectRow = ({ project, index }: { project: ProjectEntry; index: number }
         {project.publicationCount > 0 && (
           <div>
             <dt className="sr-only">Output</dt>
-            <dd className="tabular-nums">{plural(project.publicationCount, 'publication')}</dd>
+            <dd>
+              <PublicationCount count={project.publicationCount} />
+            </dd>
           </div>
         )}
       </div>
@@ -404,4 +418,4 @@ const ProjectDirectory = (
   )
 }
 
-export { ProjectDirectory, ProjectIndex, ProjectRow }
+export { AwardPill, ProjectDirectory, ProjectIndex, ProjectRow, PublicationCount, StatusLabel }

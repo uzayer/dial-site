@@ -273,6 +273,10 @@
   --ink-yellow-text: oklch(0.535 0.12 82);
   /* Ruled-paper line, lighter than a border. */
   --paper-line: oklch(0.9 0.012 75);
+  /* Photographic paper, and the shadow it throws on the page. */
+  --print: oklch(0.995 0.003 85);
+  --print-shadow: oklch(0.3 0.03 65 / 28%);
+  --photo-corner: color-mix(in oklab, var(--ink) 45%, var(--foreground));
   /* The paper's grain: its colour, and in the alpha how strongly it shows. */
   --paper-grain: oklch(0.5 0.06 65 / 4%);
 }
@@ -326,6 +330,9 @@
   --ink-violet: oklch(0.74 0.14 340);
   --ink-yellow-text: var(--ink-yellow);
   --paper-line: oklch(1 0.02 85 / 12%);
+  --print: oklch(0.86 0.014 80);
+  --print-shadow: oklch(0 0 0 / 55%);
+  --photo-corner: color-mix(in oklab, var(--ink) 40%, var(--background));
   --paper-grain: oklch(0.85 0.04 75 / 3.5%);
 }
 
@@ -667,6 +674,35 @@ body::after,
   bottom: 0;
   translate: 50% 50%;
   rotate: -48deg;
+}
+
+/* The other ways a photo is stuck in (see `PhotoFrame`). */
+@utility print-paper {
+  background: var(--print);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--print-shadow) 45%, transparent),
+    0 10px 22px -14px var(--print-shadow);
+}
+/* The scalloped edge of an old print: a row of discs round a solid middle. A
+   mask cuts off a box-shadow, so the shadow is a filter on the parent. */
+@utility print-scalloped {
+  --scallop: 4px;
+  background: var(--print);
+  mask:
+    linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 2 * var(--scallop))
+      calc(100% - 2 * var(--scallop)),
+    radial-gradient(farthest-side, #000 97%, #0000) 0 0 / calc(2 * var(--scallop))
+      calc(2 * var(--scallop)) round;
+}
+/* An album corner: a paper triangle over the top left, turned for the others. */
+@utility photo-corner {
+  position: absolute;
+  z-index: 10;
+  width: 1.9rem;
+  height: 1.9rem;
+  background: var(--photo-corner);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  pointer-events: none;
 }
 
 /* A page prints in one ink. `--header-ink` is the second ink everywhere by

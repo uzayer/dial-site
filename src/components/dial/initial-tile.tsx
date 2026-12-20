@@ -22,6 +22,12 @@ const TINTS = [
   'bg-brand/10',
 ] as const
 
+/** A name without "Dr." or "Prof.", so a title changes neither the initial nor the ink. */
+const bareName = (name: string) => name.trim().replace(/^(Dr|Prof)\.\s+/, '')
+
+/** The letter a person prints as. */
+export const initialOf = (name: string) => [...bareName(name)][0] ?? ''
+
 function inkFor(seed: string) {
   let n = 0
   for (const ch of seed) n = (n + ch.charCodeAt(0)) % 997
@@ -36,7 +42,7 @@ function inkFor(seed: string) {
  * in different inks.
  */
 export function personInk(seed: string): { ink: string; tint: string } {
-  const i = inkFor(seed)
+  const i = inkFor(bareName(seed))
   return { ink: INKS[i], tint: TINTS[i] }
 }
 
@@ -65,7 +71,7 @@ export function InitialTile({
       )}
     >
       <span className="halftone absolute inset-0 opacity-25" />
-      <span className="relative">{[...name.trim()][0] ?? ''}</span>
+      <span className="relative">{initialOf(name)}</span>
     </span>
   )
   if (!photo) return letter

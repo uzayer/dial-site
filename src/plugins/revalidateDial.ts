@@ -14,6 +14,7 @@ const DIAL_COLLECTIONS = new Set([
   'publications',
   'research-themes',
   'team',
+  'team-roles',
   'venues',
 ])
 const DIAL_GLOBALS = new Set(['lab-info'])

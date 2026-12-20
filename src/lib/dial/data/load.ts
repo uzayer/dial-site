@@ -14,6 +14,7 @@ import type {
   Publication as PayloadPublication,
   ResearchTheme as PayloadResearchTheme,
   Team as PayloadTeam,
+  TeamRole as PayloadTeamRole,
   Venue as PayloadVenue,
 } from '@/payload-types'
 
@@ -120,6 +121,12 @@ const mediaWidth = (value: string | Media | null | undefined, media: MediaById) 
 const mediaHeight = (value: string | Media | null | undefined, media: MediaById) =>
   mediaDoc(value, media)?.height ?? null
 
+/** The focal point an editor set, which a crop keeps in view. */
+const mediaFocus = (value: string | Media | null | undefined, media: MediaById) => {
+  const doc = mediaDoc(value, media)
+  return doc ? `${doc.focalX ?? 50}% ${doc.focalY ?? 50}%` : null
+}
+
 /** The Media record's alt text; components fall back to the record's title. */
 const mediaAlt = (value: string | Media | null | undefined, media: MediaById): string | null =>
   mediaDoc(value, media)?.alt || null
@@ -163,26 +170,30 @@ function dialPublicationType(type: string | null | undefined): Publication['type
   return type && DIAL_PUBLICATION_TYPES.has(type) ? (type as Publication['type']) : null
 }
 
+type RoleByKey = Map<PayloadTeamRole['key'], PayloadTeamRole>
+
 /**
  * The People page section a Team Member is listed under. The prototype stored
- * this by hand; LabKit derives it from `role` and `emerging`. Members on leave
+ * this by hand; LabKit derives it from the role's group and `emerging`. Members on leave
  * stay in their section: `onLeave` does not make someone alumni.
  */
-function rosterSection(doc: PayloadTeam): Team['rosterSection'] {
-  switch (doc.role) {
-    case 'faculty':
-    case 'research-staff':
+function rosterSection(doc: PayloadTeam, group?: PayloadTeamRole['group']): Team['rosterSection'] {
+  switch (group) {
+    // The PI has a section of their own; anyone else who leads is listed here.
+    case 'lead':
+    case 'faculty-staff':
       return 'researchers'
-    case 'graduate-ra':
+    case 'graduate':
       return 'graduate'
-    case 'undergraduate-ra':
+    case 'undergraduate':
       return doc.emerging ? 'emerging' : 'undergraduate'
     default:
       return null
   }
 }
 
-function toTeam(doc: PayloadTeam, media: MediaById): Team {
+function toTeam(doc: PayloadTeam, media: MediaById, roles: RoleByKey): Team {
+  const role = roles.get(doc.role)
   return {
     id: doc.id,
     name: doc.name ?? [doc.firstName, doc.middleName, doc.lastName].filter(Boolean).join(' '),
@@ -191,7 +202,10 @@ function toTeam(doc: PayloadTeam, media: MediaById): Team {
     firstName: doc.firstName,
     middleName: doc.middleName ?? null,
     lastName: doc.lastName,
+    honorific: doc.honorific ?? null,
     role: doc.role,
+    roleName: role?.name ?? doc.role,
+    roleGroup: role?.group ?? null,
     affiliation: refId(doc.affiliation),
     affiliationLabel: doc.affiliationLabel ?? null,
     photo: mediaUrl(doc.photo, media),
@@ -205,7 +219,7 @@ function toTeam(doc: PayloadTeam, media: MediaById): Team {
     alumniYear: doc.alumniYear ?? null,
     currentPosition: doc.currentPosition ?? null,
     nameVariants: doc.alternateNames ?? null,
-    rosterSection: rosterSection(doc),
+    rosterSection: rosterSection(doc, role?.group),
   }
 }
 
@@ -254,6 +268,9 @@ function toProject(doc: PayloadProject, media: MediaById): Project {
     abstract: doc.abstract ?? null,
     heroImage: mediaUrl(doc.heroImage, media),
     heroImageAlt: mediaAlt(doc.heroImage, media),
+    heroImageWidth: mediaWidth(doc.heroImage, media),
+    heroImageHeight: mediaHeight(doc.heroImage, media),
+    heroImageFocus: mediaFocus(doc.heroImage, media),
     startDate: doc.startDate ?? null,
     endDate: doc.endDate ?? null,
     externalUrl: doc.externalUrl ?? null,
@@ -446,6 +463,7 @@ export async function loadDialRecords(): Promise<DialRecords> {
     publications,
     researchThemes,
     team,
+    teamRoles,
     venues,
     labInfo,
     mediaDocs,
@@ -468,12 +486,14 @@ export async function loadDialRecords(): Promise<DialRecords> {
     }),
     // The People page keeps this order within each group.
     payload.find({ collection: 'team', ...read, sort: '-createdAt' }),
+    payload.find({ collection: 'team-roles', ...read }),
     payload.find({ collection: 'venues', ...read, sort: '-createdAt' }),
     payload.findGlobal({ slug: 'lab-info', depth: 0, overrideAccess: false }),
     payload.find({ collection: 'media', ...read }),
   ])
 
   const media: MediaById = new Map(mediaDocs.docs.map((doc) => [doc.id, doc]))
+  const roles: RoleByKey = new Map(teamRoles.docs.map((role) => [role.key, role]))
 
   return {
     awards: awards.docs.map(toAward),
@@ -484,7 +504,7 @@ export async function loadDialRecords(): Promise<DialRecords> {
     projects: projects.docs.map((doc) => toProject(doc, media)),
     publications: publications.docs.map((doc) => toPublication(doc, media)),
     researchThemes: researchThemes.docs.map(toResearchTheme),
-    team: team.docs.map((doc) => toTeam(doc, media)),
+    team: team.docs.map((doc) => toTeam(doc, media, roles)),
     venues: venues.docs.map(toVenue),
     homePartnerOrganizationIds: refIds(labInfo.homePartners),
     collaboratingOrganizationIds: refIds(labInfo.collaborators),

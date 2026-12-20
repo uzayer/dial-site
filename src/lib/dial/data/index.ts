@@ -80,13 +80,13 @@ export function createDialData(records: DialRecords) {
 
   const director = (): Team | undefined => team.find((m) => m.role === 'director')
 
-  const isAlumni = (m: Team) => m.role === 'alumni'
+  const isAlumni = (m: Team) => m.roleGroup === 'alumni'
 
-  const COLLABORATOR_ROLES = new Set(['external-collaborator', 'interdisciplinary-collaborator'])
-  const isCollaborator = (m: Team) => COLLABORATOR_ROLES.has(m.role)
+  const isCollaborator = (m: Team) => m.roleGroup === 'collaborators'
 
   /** Current student and research-staff members, i.e. people the Lab mentors. */
-  const isCurrentResearcher = (m: Team) => m.role === 'graduate-ra' || m.role === 'undergraduate-ra'
+  const isCurrentResearcher = (m: Team) =>
+    m.roleGroup === 'graduate' || m.roleGroup === 'undergraduate'
 
   function normalizeName(name: string): string {
     return name

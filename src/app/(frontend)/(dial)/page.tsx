@@ -13,7 +13,7 @@ import { CircleMark, MarginNote, SquiggleText, SquiggleUnderline } from '@/compo
 import { PageHeader } from '@/components/dial/page-header'
 import { PartnerSentence } from '@/components/dial/partner-sentence'
 import { PersonFaces } from '@/components/dial/person-chip'
-import { ProjectIndex } from '@/components/dial/project-index'
+import { ProjectSheet } from '@/components/dial/project-sheet'
 import { FlatPublicationList } from '@/components/dial/publications1'
 import { ResearchScrollHero } from '@/components/dial/research-scroll-hero'
 import { Snapshot, SnapshotStrip } from '@/components/dial/snapshot'
@@ -65,7 +65,7 @@ export default async function Home() {
     themeStats,
     highlightAuthors,
     toPublicationYears,
-    toProjectEntry,
+    toProjectSheetEntry,
     snapshots,
     awardsForProject,
     awardsForPublication,
@@ -89,12 +89,13 @@ export default async function Home() {
       ? featured
       : [...new Set([...allPublications.filter(isBestPaper).slice(0, 2), ...allPublications])]
   ).slice(0, 3)
-  // The first featured project with an award leads; the rest keep record order.
+  // Every project switched on as "On the home page" in the dashboard. The first
+  // with an award leads; the rest keep record order.
   const featuredWork = featuredProjects()
   const awarded = featuredWork.find((project) => awardsForProject(project).length > 0)
-  const leadProjects = [...new Set(awarded ? [awarded, ...featuredWork] : featuredWork)].slice(0, 3)
+  const leadProjects = [...new Set(awarded ? [awarded, ...featuredWork] : featuredWork)]
   const pi = director()
-  const members = publicTeam().filter((m) => m.role !== 'alumni' && m.role !== 'director')
+  const members = publicTeam().filter((m) => m.roleGroup !== 'alumni' && m.role !== 'director')
   // Photographs first: a row of initials introduces nobody.
   const faces = [
     ...(pi ? [pi] : []),
@@ -142,7 +143,7 @@ export default async function Home() {
 
   return (
     <>
-      {/* Children render inside the section that rises over the dial. */}
+      {/* Children render inside the panel that rises over the list. */}
       <ResearchScrollHero>
         <PageHeader
           title={
@@ -191,9 +192,9 @@ export default async function Home() {
           label="Projects"
           title="What the work looks like on the ground"
           link={{ text: `All ${stats.projects} projects`, href: '/projects' }}
-          className="mb-6"
+          className="mb-10"
         />
-        <ProjectIndex projects={leadProjects.map(toProjectEntry)} />
+        <ProjectSheet projects={leadProjects.map(toProjectSheetEntry)} />
       </section>
 
       <section className={cn('container', sectionSpacing, 'relative')}>

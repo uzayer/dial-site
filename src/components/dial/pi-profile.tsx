@@ -25,16 +25,11 @@ interface PIProfileProps {
 const PIProfile = ({ pi, className }: PIProfileProps) => (
   <section className={cn('container', className)}>
     <div className="grid gap-10 border-t border-border pt-6 md:grid-cols-[minmax(0,20rem)_1fr] md:gap-16">
-      <MountedPortrait
-        src={pi.photo}
-        name={pi.name}
-        alt={pi.photoAlt ?? `Dr. ${pi.name}`}
-        priority
-      />
+      <MountedPortrait src={pi.photo} name={pi.name} alt={pi.photoAlt ?? pi.name} priority />
 
       <div className="flex flex-col">
         <p className={label}>Principal Investigator</p>
-        <h2 className="font-display mt-3 text-4xl leading-tight md:text-5xl">Dr. {pi.name}</h2>
+        <h2 className="font-display mt-3 text-4xl leading-tight md:text-5xl">{pi.name}</h2>
         <p className="mt-2 text-muted-foreground">{pi.title}</p>
 
         {pi.bio && (

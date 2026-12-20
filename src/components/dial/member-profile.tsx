@@ -16,7 +16,8 @@ export type MemberAward = AwardListItem
 export interface MemberProfileData {
   name: string
   title: string
-  role: 'director' | 'faculty' | 'research-staff' | 'graduate-ra' | 'undergrad-ra' | 'alumni'
+  /** The role's name, as the dashboard has it. */
+  role: string
   affiliation: { name: string; url?: string }
   photo?: string
   bio: string
@@ -30,15 +31,6 @@ export interface MemberProfileData {
 interface MemberProfileProps {
   member: MemberProfileData
   className?: string
-}
-
-const ROLE_LABELS: Record<string, string> = {
-  director: 'Principal Investigator',
-  faculty: 'Faculty',
-  'research-staff': 'Research staff',
-  'graduate-ra': 'Graduate research assistant',
-  'undergrad-ra': 'Undergraduate research assistant',
-  alumni: 'Alumni',
 }
 
 const SOCIAL_LABELS: Record<Social['platform'], string> = {
@@ -95,7 +87,7 @@ const MemberProfile = ({ member, className }: MemberProfileProps) => {
 
         <div className="max-w-prose min-w-0">
           <p className={cn(label, 'enter')} style={enterStep(0)}>
-            {ROLE_LABELS[member.role] ?? member.role}
+            {member.role}
           </p>
           <h1
             className="enter font-display mt-3 text-4xl leading-tight tracking-tight text-balance md:text-5xl"

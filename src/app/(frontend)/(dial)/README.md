@@ -15,6 +15,7 @@ Every query in `load.ts` names its own sort. Core's `defaultSort` is for the adm
 - **About and Join Us** (Lab Info): each Heading 2 is a section, in the page's order, and each Heading 3 an item in it. Milestones are written `2017 · Title`. The application's subject is the paragraph starting `Subject line:`.
 - **Research theme text**: paragraph 1 is the header's description, 2 the question in plain words, 3 onwards why it matters. A last paragraph ending `— source` is the margin note.
 - **Home**: Lab Info's headline and intro. The circle goes round the headline's last word. The sentence about partners is written in `partner-sentence.tsx`; Lab Info's home partners supply only its logos.
+- **Home's projects** are every project switched to "On the home page" in the dashboard; one with an award comes first.
 - **About's funders and collaborators** come from the Grant records and Lab Info's collaborators.
 
 ## Design rules
@@ -26,5 +27,6 @@ Every query in `load.ts` names its own sort. Core's `defaultSort` is for the adm
 - `sectionSpacing` (`py-12 md:py-16`) is the only section rhythm. The first section under a header uses `pt-0`.
 - The home scroll hero's root is `overflow-clip`.
 - A photo of the lab is a `Snapshot`: taped, uncropped, captioned with its News entry's own title and linked to that entry. On hover only its caption takes the squiggle; a taped photo never moves. Pages name entries by slug through `snapshots()`; no photo appears on two pages (News aside).
+- A project's photo on Home takes one of the five `PhotoFrame`s, in turn down the list, and crops to the focal point set on its Media record. The frames are DIAL's look, so they stay in this repo: no dashboard field, nothing in LabKit.
 - The reference is `/design-system`.
 - UI is shadcn `base-nova` on Base UI. cmdk, Vaul, Sonner, React Day Picker and the charts stay independent libraries.

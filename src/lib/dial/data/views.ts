@@ -16,6 +16,7 @@ import type { Person } from '@/components/dial/person-chip'
 import type { PIProfileData } from '@/components/dial/pi-profile'
 import type { ProjectData } from '@/components/dial/project-post'
 import type { ProjectEntry } from '@/components/dial/project-index'
+import type { ProjectSheetEntry } from '@/components/dial/project-sheet'
 import type { PublicationPostData } from '@/components/dial/publication-post'
 import type {
   Publication as PublicationView,
@@ -26,6 +27,8 @@ import type { SnapshotPhoto } from '@/components/dial/snapshot'
 import type { TeamMember as TeamGridMember } from '@/components/dial/team5-9'
 import type { VenueLedgerEntry } from '@/components/dial/venue-ledger'
 import type { CollaboratorGroup, RelatedTheme } from '@/components/dial/theme-page-sections'
+
+import { withHonorific } from '@labkit/core'
 
 import type { DialData } from './index'
 import type { Award, Grant, News, Project, Publication, ResearchTheme, Team } from './types'
@@ -310,6 +313,9 @@ export function createDialViews(d: DialData) {
   const themeTitles = (project: Project): string[] =>
     resolveIds(project.themes, getResearchTheme).map((t) => t.title)
 
+  /** A person's name with any title. Author lists and page titles keep the bare name. */
+  const creditedName = (member: Team): string => withHonorific(member.name, member.honorific)
+
   /** The first linked Team Member, which the sources list as lead where they name one. */
   function projectLead(project: Project): Team | undefined {
     return resolveIds(project.teamMembers, getTeamMember).find((m) => m.displayInWebsite !== false)
@@ -321,6 +327,7 @@ export function createDialViews(d: DialData) {
   }
 
   function toProjectEntry(project: Project): ProjectEntry {
+    const lead = projectLead(project)
     return {
       id: project.id,
       slug: project.slug,
@@ -329,12 +336,27 @@ export function createDialViews(d: DialData) {
       abstract: project.abstract ?? '',
       themes: themeTitles(project),
       status: project.status ?? null,
-      leadResearcher: projectLead(project)?.name ?? null,
+      leadResearcher: lead ? creditedName(lead) : null,
       award: projectAwardBadge(project),
       publicationCount: project.publications?.length ?? 0,
       team: resolveIds(project.teamMembers, getTeamMember)
         .filter((m) => m.displayInWebsite !== false)
         .map((m) => ({ name: m.name, seed: m.slug, photo: m.photo ?? null })),
+    }
+  }
+
+  /** Home's version of the entry, with the photo its row sticks in. */
+  function toProjectSheetEntry(project: Project): ProjectSheetEntry {
+    const { heroImage, heroImageWidth, heroImageHeight, heroImageFocus } = project
+    return {
+      ...toProjectEntry(project),
+      photo: heroImage
+        ? {
+            src: heroImage,
+            ratio: heroImageWidth && heroImageHeight ? heroImageWidth / heroImageHeight : null,
+            focus: heroImageFocus ?? '50% 50%',
+          }
+        : null,
     }
   }
 
@@ -427,7 +449,7 @@ export function createDialViews(d: DialData) {
         .sort((a, b) => TEAM_GROUPS.indexOf(teamGroup(a)) - TEAM_GROUPS.indexOf(teamGroup(b)))
         .map((m) => ({
           id: m.id,
-          name: m.name,
+          name: creditedName(m),
           role: teamRoleLabel(m),
           group: teamGroup(m),
           avatarUrl: m.photo ?? undefined,
@@ -515,7 +537,7 @@ export function createDialViews(d: DialData) {
 
   function toTeamGridMember(member: Team): TeamGridMember {
     return {
-      name: member.name,
+      name: creditedName(member),
       slug: member.slug,
       title: member.title,
       affiliation: externalAffiliation(member) ?? '',
@@ -545,7 +567,7 @@ export function createDialViews(d: DialData) {
 
   function toAlumni(member: Team): Alumni {
     return {
-      name: member.name,
+      name: creditedName(member),
       slug: member.slug,
       photo: member.photo ?? undefined,
       currentPosition: member.currentPosition ?? undefined,
@@ -554,23 +576,6 @@ export function createDialViews(d: DialData) {
   }
 
   const alumniList = (): Alumni[] => publicTeam().filter(isAlumni).map(toAlumni)
-
-  const MEMBER_ROLE: Record<Team['role'], MemberProfileData['role']> = {
-    director: 'director',
-    faculty: 'faculty',
-    'research-staff': 'research-staff',
-    'graduate-ra': 'graduate-ra',
-    'undergraduate-ra': 'undergrad-ra',
-    alumni: 'alumni',
-    'interdisciplinary-collaborator': 'research-staff',
-    'external-collaborator': 'research-staff',
-    // Core's generic roles. DIAL uses none of them; these only satisfy the type.
-    postdoc: 'research-staff',
-    'phd-student': 'graduate-ra',
-    'masters-student': 'graduate-ra',
-    visiting: 'research-staff',
-    staff: 'research-staff',
-  }
 
   const SOCIAL_PLATFORM: Record<string, Social['platform']> = {
     'google-scholar': 'google-scholar',
@@ -587,12 +592,9 @@ export function createDialViews(d: DialData) {
         ? `${member.currentPosition} · formerly ${member.title}`
         : member.title
     return {
-      name: member.name,
+      name: creditedName(member),
       title,
-      role:
-        member.rosterSection === 'researchers' && member.role === 'graduate-ra'
-          ? 'research-staff'
-          : MEMBER_ROLE[member.role],
+      role: member.roleName,
       affiliation: { name: affiliationName(member), url: org?.url ?? undefined },
       photo: member.photo ?? undefined,
       bio: member.bio ?? '',
@@ -644,7 +646,7 @@ export function createDialViews(d: DialData) {
     const pi = director()
     if (!pi) return null
     return {
-      name: pi.name,
+      name: creditedName(pi),
       title: pi.title,
       photo: pi.photo ?? null,
       photoAlt: pi.photoAlt ?? null,
@@ -917,6 +919,7 @@ export function createDialViews(d: DialData) {
     toPublicationYears,
     toPublicationPost,
     toProjectEntry,
+    toProjectSheetEntry,
     toResearchProject,
     toProjectPost,
     toSpotlightProject,

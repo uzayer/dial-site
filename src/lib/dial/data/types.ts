@@ -22,6 +22,8 @@
  * prototype-only.
  */
 
+import type { TeamRoleGroup } from '@labkit/core'
+
 import type { TextSection } from './rich-text'
 
 export type Provenance = {
@@ -89,22 +91,6 @@ export type Venue = {
   url?: string | null
 }
 
-export type TeamRole =
-  | 'director'
-  | 'faculty'
-  | 'research-staff'
-  | 'graduate-ra'
-  | 'undergraduate-ra'
-  | 'alumni'
-  | 'interdisciplinary-collaborator'
-  | 'external-collaborator'
-  // Core's generic roles; DIAL has none of these, so its People page ignores them.
-  | 'postdoc'
-  | 'phd-student'
-  | 'masters-student'
-  | 'visiting'
-  | 'staff'
-
 export type Team = {
   id: string
   name: string
@@ -113,7 +99,12 @@ export type Team = {
   firstName: string
   middleName?: string | null
   lastName: string
-  role: TeamRole
+  /** Printed before the name in credits and profiles, never in author lists. */
+  honorific?: string | null
+  /** The role's permanent key, its name, and the group the dashboard files it under. */
+  role: string
+  roleName: string
+  roleGroup: TeamRoleGroup | null
   affiliation?: string | null
   affiliationLabel?: string | null
   photo?: string | null
@@ -201,6 +192,10 @@ export type Project = {
   abstract?: string | null
   heroImage?: string | null
   heroImageAlt?: string | null
+  heroImageWidth?: number | null
+  heroImageHeight?: number | null
+  /** The focal point set on the Media record, as a CSS `object-position`. */
+  heroImageFocus?: string | null
   startDate?: string | null
   endDate?: string | null
   externalUrl?: string | null
