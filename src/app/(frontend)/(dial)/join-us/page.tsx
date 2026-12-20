@@ -93,7 +93,7 @@ const MOMENTS: { title: string; caption: string; art: RisoVariant }[] = [
   },
   {
     title: 'Research presentations',
-    caption: 'Every lab member presents at NSU, from their first semester.',
+    caption: 'Every lab member presents at North South University, from their first semester.',
     art: 'strata',
   },
 ]

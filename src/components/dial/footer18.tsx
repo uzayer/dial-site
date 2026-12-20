@@ -94,6 +94,8 @@ const Footer18 = async ({ className }: Footer18Props) => {
               <DialWordmark className="w-40 max-w-none" />
             </Link>
             <p className="text-sm leading-relaxed text-muted-foreground">
+              <span className="text-foreground">{labInfo.name}</span>
+              <br />
               HCI research from Bangladesh.
               <br />
               North South University, Dhaka.

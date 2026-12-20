@@ -164,16 +164,16 @@ const INK_NAMES: Record<string, string> = {
 
 const LOGOS: { name: string; code: string; use: string; specimen: React.ReactNode }[] = [
   {
-    name: 'Lockup · university',
-    code: '<DialLockup descriptor="university" />',
-    use: 'The primary logo. The site header, and anywhere NSU should be named alongside the lab.',
-    specimen: <DialLockup descriptor="university" wordmarkClassName="w-36 sm:w-44" />,
-  },
-  {
     name: 'Lockup · lab name',
     code: '<DialLockup descriptor="lab" />',
-    use: 'Spells out what the letters stand for. For slides, posters and partner pages, where a reader may meet DIAL for the first time.',
+    use: 'The primary logo. Spells out what the letters stand for. The site header, slides and posters, where a reader may meet DIAL for the first time.',
     specimen: <DialLockup descriptor="lab" wordmarkClassName="w-36 sm:w-44" />,
+  },
+  {
+    name: 'Lockup · university',
+    code: '<DialLockup descriptor="university" />',
+    use: 'Where North South University should be named alongside the lab.',
+    specimen: <DialLockup descriptor="university" wordmarkClassName="w-36 sm:w-44" />,
   },
   {
     name: 'Wordmark',

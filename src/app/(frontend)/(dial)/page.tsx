@@ -157,9 +157,12 @@ export default async function Home() {
                 Locally appropriate, low-cost, explainable.
               </h2>
             </div>
-            <FieldNote source={`NSUHCI, ${labInfo.hciResearchSince}`} className="max-lg:hidden">
-              Before it had a name, DIAL was a few people at NSU starting HCI research with Google,
-              in {labInfo.hciResearchSince}.
+            <FieldNote
+              source={`${labInfo.institution}, ${labInfo.hciResearchSince}`}
+              className="max-lg:hidden"
+            >
+              Before it had a name, DIAL was a few people at {labInfo.institution} starting HCI
+              research with Google, in {labInfo.hciResearchSince}.
             </FieldNote>
           </div>
           <div className="reveal-item max-w-prose space-y-5 leading-relaxed text-pretty text-muted-foreground md:text-lg">

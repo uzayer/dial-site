@@ -37,6 +37,7 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
 } from '@/components/dial/ui/navigation-menu'
+import { label } from '@/lib/dial/typography'
 import { cn } from '@/lib/utils'
 
 // ── Navigation data ────────────────────────────────────────────────────────
@@ -835,11 +836,12 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
           <div ref={barRef} className="flex w-full justify-between gap-2 py-4">
             {/* Logo. The wordmark used to carry "NSU HCI" as part of the
                 drawing, which made the DIAL letters themselves small; the
-                mark now stands alone and the university is named quietly
-                beside it. */}
+                mark now stands alone and the lab's full name sits quietly
+                beside it. On a phone there is no room for that, so the menu
+                opens with the name instead. */}
             <Link href="/" className="flex items-center">
               <DialLockup
-                descriptor="university"
+                descriptor="lab"
                 wordmarkClassName="w-28 max-w-none sm:w-32"
                 textClassName="hidden sm:block"
               />
@@ -954,6 +956,14 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
               )}
               {submenu === null && (
                 <div>
+                  <p
+                    className={cn(
+                      label,
+                      'enter border-b border-border py-5 text-balance sm:hidden',
+                    )}
+                  >
+                    Design Inclusion and Access Lab
+                  </p>
                   {navigationMenuItems.map((item, i) => (
                     <button
                       key={item.key}

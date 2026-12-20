@@ -9,10 +9,10 @@ import { cn } from '@/lib/utils'
  * prints in whatever ink its context sets, and dark mode needs no `invert`.
  *
  * One mark, four forms:
- * - `DialLockup descriptor="university"` — wordmark + "North South University
- *   HCI". The site header.
  * - `DialLockup descriptor="lab"` — wordmark + "Design Inclusion & Access
- *   Lab", for places the reader may not know what the letters stand for.
+ *   Lab". The site header, and the default.
+ * - `DialLockup descriptor="university"` — wordmark + "North South University
+ *   HCI", where the university should be named alongside the lab.
  * - `DialWordmark` — the letters alone, where the context already names the
  *   university (the footer).
  * - `DialMark` — the D alone, for small square spaces: favicon, avatar, icon.
@@ -102,7 +102,7 @@ export type LockupDescriptor = keyof typeof DESCRIPTORS
  * is set beside the mark rather than under it: under it, it shrank the letters.
  */
 export function DialLockup({
-  descriptor = 'university',
+  descriptor = 'lab',
   className,
   wordmarkClassName,
   textClassName,

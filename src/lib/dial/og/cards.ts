@@ -179,7 +179,7 @@ export function joinCard(): OgCard {
     eyebrow: 'Join the lab · Open year-round',
     title: 'No prerequisites. Just curiosity.',
     description:
-      'Graduate and undergraduate students at NSU: write to the lab about what draws you to HCI research.',
+      'North South University students: write to the lab about what draws you to HCI research.',
     art: 'signal',
   }
 }
