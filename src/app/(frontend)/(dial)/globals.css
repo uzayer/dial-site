@@ -891,7 +891,8 @@ a:focus-visible .ink-squiggle-text {
 .mark-lift {
   transition: transform 150ms var(--ease-snappy);
 }
-.group:focus-visible .mark-lift {
+.group:focus-visible .mark-lift,
+.group[data-selected='true'] .mark-lift {
   transform: translateY(-2px) rotate(var(--lift-tilt, -4deg)) scale(var(--lift-scale, 1.06));
   transition-duration: 250ms;
 }
@@ -904,7 +905,8 @@ a:focus-visible .ink-squiggle-text {
 @media (prefers-reduced-motion: reduce) {
   .mark-lift,
   .group:hover .mark-lift,
-  .group:focus-visible .mark-lift {
+  .group:focus-visible .mark-lift,
+  .group[data-selected='true'] .mark-lift {
     transform: none;
   }
 }

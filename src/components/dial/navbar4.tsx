@@ -1,12 +1,14 @@
 'use client'
 
-import { Menu, Moon, Sun, X } from 'lucide-react'
+import { ArrowRight, Menu, Moon, Search, Sun, X } from 'lucide-react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
   createContext,
   useContext,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   useSyncExternalStore,
@@ -256,7 +258,10 @@ const CardHeading = ({ section }: { section: Section }) => {
         <SquiggleUnderline />
       </span>
       <Dots />
-      <span className="text-sm text-muted-foreground tabular-nums">{section.value}</span>
+      <ArrowRight
+        aria-hidden
+        className="arrow-ne size-4 shrink-0 self-center text-muted-foreground"
+      />
     </NavigationMenuLink>
   )
 }
@@ -368,6 +373,15 @@ function subscribeToThemeClass(onChange: () => void) {
 
 const readIsDark = () => document.documentElement.classList.contains('dark')
 
+// ── Search ─────────────────────────────────────────────────────────────────
+
+// Loaded the first time someone searches, so cmdk isn't on every page.
+const loadSearchDialog = () => import('@/components/dial/search-dialog')
+const SearchDialog = dynamic(() => loadSearchDialog().then((m) => m.SearchDialog), { ssr: false })
+
+const noSubscription = () => () => {}
+const readIsApple = () => /Mac|iPhone|iPad/.test(navigator.platform)
+
 // ── Component ──────────────────────────────────────────────────────────────
 
 interface Navbar4Props {
@@ -382,6 +396,10 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
   const [leaving, setLeaving] = useState(false)
   // The desktop panel, controlled so that following a link closes it. Base UI uses null for the closed state.
   const [panel, setPanel] = useState<string | null>(null)
+  const [searching, setSearching] = useState(false)
+  // Once opened, the dialog stays mounted, so closing it can hand focus back.
+  const [searchLoaded, setSearchLoaded] = useState(false)
+  const isApple = useSyncExternalStore(noSubscription, readIsApple, () => true)
   const barRef = useRef<HTMLDivElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   /** How the last press on a name was made: a tap opens its card first. */
@@ -412,6 +430,29 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
       document.removeEventListener('keydown', onKeyDown)
     }
   }, [open])
+
+  const openSearch = () => {
+    setOpen(false)
+    setLeaving(false)
+    setPanel(null)
+    setSearchLoaded(true)
+    setSearching(true)
+  }
+
+  // ⌘K, or Ctrl K off Apple. On a Mac, Ctrl K is a text-editing key.
+  const onShortcut = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key.toLowerCase() !== 'k' || event.shiftKey || event.altKey) return
+    if (isApple ? !event.metaKey || event.ctrlKey : !event.ctrlKey || event.metaKey) return
+    event.preventDefault()
+    if (event.repeat) return
+    if (searching) setSearching(false)
+    else openSearch()
+  })
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => onShortcut(event)
+    document.addEventListener('keydown', listener)
+    return () => document.removeEventListener('keydown', listener)
+  }, [])
 
   // Arriving on a new page closes whatever panel led there, so the page you
   // chose is what you see, not the menu still hanging over it. Links close the
@@ -531,7 +572,7 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
               </NavigationMenuList>
             </div>
 
-            {/* CTA + dark toggle + mobile toggle */}
+            {/* CTA + search + dark toggle + mobile toggle */}
             <div className="flex items-center gap-2">
               <Link
                 href="/contact"
@@ -542,6 +583,22 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
               >
                 Contact
               </Link>
+              <Button
+                variant="ghost"
+                aria-label="Search"
+                aria-haspopup="dialog"
+                aria-keyshortcuts={isApple ? 'Meta+K' : 'Control+K'}
+                // A field where the bar has room for one, else its icon.
+                className="min-w-8 px-2 xl:w-44 xl:justify-start xl:gap-2 xl:border-border xl:pr-1.5 xl:pl-2.5 xl:hover:border-foreground/40"
+                onPointerEnter={() => void loadSearchDialog().catch(() => {})}
+                onClick={openSearch}
+              >
+                <Search className="size-4" />
+                <span className="hidden flex-1 text-left font-normal xl:inline">Search…</span>
+                <kbd className="hidden rounded-sm border border-border px-1 py-0.5 font-sans text-xs leading-none xl:inline">
+                  {isApple ? '⌘K' : 'Ctrl K'}
+                </kbd>
+              </Button>
               <Button
                 variant="ghost"
                 size="icon"
@@ -608,6 +665,7 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
           ) : null}
         </NavigationMenu>
       </div>
+      {searchLoaded && <SearchDialog open={searching} onOpenChange={setSearching} />}
     </header>
   )
 }

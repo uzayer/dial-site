@@ -45,6 +45,7 @@
     "@vercel/blob": "^2.8.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "cmdk": "^1.1.1",
     "graphql": "^16.14.2",
     "lucide-react": "^1.65.0",
     "motion": "^13.5.1",

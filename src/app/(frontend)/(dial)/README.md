@@ -24,6 +24,7 @@ Every query in `load.ts` names its own sort. Core's `defaultSort` is for the adm
 - Hover backgrounds never darken. Hover styles apply only under `(hover: hover) and (pointer: fine)`, which also stops an iOS long-press painting the squiggle solid.
 - The squiggle marks links only, never page titles.
 - The megamenu opens instantly: a 75ms intent delay and no animation. Each name on the bar links to its page, and a section that is one page (Projects, People) has no panel. A panel is an index card: a stamp on each line, a dotted line to its count, a postmark on the page you are on. Every page sits under one name only, and the footer uses the same groups.
+- Search (⌘K, Ctrl K off Apple) is cmdk in a centred index card and opens instantly, like the megamenu. Every result carries a mark: a stamp, or a person's face. Its records come from `searchRecords()` through `/search-index.json`, fetched when it first opens; its pages are listed in `search-dialog.tsx`, so a new page is added there too.
 - Home's section headings are plain names (Projects, Research), never slogans: the headline and intro are the only place it states the mission. Below the headline its serif has three sizes, and an item's title is never larger than its section's heading.
 - `sectionSpacing` (`py-12 md:py-16`) is the only section rhythm. The first section under a header uses `pt-0`.
 - The home scroll hero's root is `overflow-clip`.

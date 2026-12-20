@@ -12,6 +12,7 @@ import type { MemberProfileData, Social } from '@/components/dial/member-profile
 import type { NavData } from '@/components/dial/navbar4'
 import type { NewsPostData } from '@/components/dial/news-post'
 import { formatFull, isUpcoming, type NewsEntry } from '@/lib/dial/news'
+import type { SearchRecord } from '@/lib/dial/search'
 import type { Person } from '@/components/dial/person-chip'
 import type { PIProfileData } from '@/components/dial/pi-profile'
 import type { ProjectData } from '@/components/dial/project-post'
@@ -76,6 +77,7 @@ export function createDialViews(d: DialData) {
     publicationTeamIds,
     publicationThemeIds,
     publications,
+    publicationsByYear,
     researchThemes,
     resolveIds,
     teamIdForName,
@@ -804,6 +806,70 @@ export function createDialViews(d: DialData) {
     }
   }
 
+  // ─── Search ─────────────────────────────────────────────────────────────────
+
+  /** Every record with a page to land on, for the search dialog. */
+  function searchRecords(): SearchRecord[] {
+    const themeSlug = (ids: string[] | null | undefined) =>
+      resolveIds(ids, getResearchTheme)[0]?.slug
+    const line = (...parts: (string | number | null | undefined)[]) =>
+      parts.filter(Boolean).join(' · ')
+
+    return [
+      ...researchThemes.map((theme): SearchRecord => ({
+        kind: 'theme',
+        title: theme.title,
+        href: `/research/${theme.slug}`,
+        detail: theme.shortDescription ?? '',
+        theme: theme.slug,
+      })),
+      ...publicTeam().map((member): SearchRecord => ({
+        kind: 'person',
+        title: creditedName(member),
+        href: `/people/${member.slug}`,
+        detail: line(teamRoleLabel(member), externalAffiliation(member)),
+        terms: [...(member.nameVariants ?? []), ...(member.researchInterests ?? [])].join(' '),
+        seed: member.slug,
+        photo: member.photo,
+      })),
+      ...projects.map((project): SearchRecord => ({
+        kind: 'project',
+        title: project.title,
+        href: `/projects/${project.slug}`,
+        detail: line(project.localName, themeTitles(project).join(', ')),
+        theme: themeSlug(project.themes),
+      })),
+      ...publicationsByYear().map((pub): SearchRecord => ({
+        kind: 'publication',
+        title: pub.title,
+        href: `/publications/${pub.id}`,
+        detail: line(venueLabel(pub), pub.year, publicationAuthorNames(pub).join(', ')),
+        terms: venueFullName(pub) ?? undefined,
+        theme: themeSlug(publicationThemeIds(pub)),
+      })),
+      // An Award has no page of its own: it lands on its paper, or the list.
+      ...labAwards().map((award): SearchRecord => {
+        const { title, year, organization, linkedPublication, linkedPublicationHref } =
+          toAwardRow(award)
+        return {
+          kind: 'award',
+          title,
+          href: linkedPublicationHref ?? '/awards',
+          detail: line(organization === '—' ? null : organization, year, linkedPublication),
+        }
+      }),
+      ...newsEntries()
+        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+        .map((entry): SearchRecord => ({
+          kind: 'news',
+          title: entry.title,
+          href: `/news/${entry.slug}`,
+          detail: formatFull(entry.date, entry.datePrecision),
+          newsType: entry.type,
+        })),
+    ]
+  }
+
   // ─── Venues ─────────────────────────────────────────────────────────────────
 
   /**
@@ -851,6 +917,7 @@ export function createDialViews(d: DialData) {
     themeCollaboratorGroups,
     toRelatedTheme,
     getNavData,
+    searchRecords,
     topVenueEntries,
   }
 }
