@@ -25,6 +25,7 @@ export interface NewsEntry {
   photoAlt?: string
   /** The photo's natural width in pixels, which caps its width in the archive. */
   photoWidth?: number
+  photoHeight?: number
   /** An external record of the same thing — an announcement, a programme. */
   url?: string
 }
@@ -76,12 +77,15 @@ export function formatFull(dateStr: string, precision: NewsEntry['datePrecision'
   })
 }
 
-/** Date without its year, for rows already grouped under a year heading. */
+/**
+ * Date without its year, for rows already grouped under a year heading. When
+ * the year is all that is known, the year.
+ */
 export function formatInYear(
   dateStr: string,
   precision: NewsEntry['datePrecision'] = 'day',
 ): string {
-  if (precision === 'year') return 'Date not recorded'
+  if (precision === 'year') return String(getYear(dateStr))
   return new Date(dateStr).toLocaleDateString('en-US', {
     month: 'long',
     ...(precision === 'day' ? { day: 'numeric' as const } : {}),

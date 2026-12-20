@@ -28,32 +28,33 @@ export type { NewsEntry, NewsType }
 
 /**
  * An entry's title, linking to its own page. An entry that also has an external
- * record carries that as a separate mark beside the title rather than on it —
+ * record carries that as its own link (`SourceLink`) rather than on the title:
  * one title, one destination, so a click is never a guess about where it goes.
  */
 function EntryTitle({ entry, className }: { entry: NewsEntry; className?: string }) {
   return (
-    <h3
-      className={cn(
-        'font-display flex items-baseline gap-1.5 text-2xl leading-snug text-balance',
-        className,
-      )}
-    >
-      <Link href={`/news/${entry.slug}`} className="group min-w-0">
+    <h3 className={cn('font-display text-2xl leading-snug text-balance', className)}>
+      <Link href={`/news/${entry.slug}`} className="group block w-fit">
         <SquiggleText>{entry.title}</SquiggleText>
       </Link>
-      {entry.url && (
-        <a
-          href={entry.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${entry.title} — external announcement`}
-          className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowUpRight className="inline size-4" />
-        </a>
-      )}
     </h3>
+  )
+}
+
+/** The entry's external record, named: a bare arrow beside the title said nothing. */
+function SourceLink({ entry }: { entry: NewsEntry }) {
+  if (!entry.url) return null
+  return (
+    <a
+      href={entry.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Source for ${entry.title}`}
+      className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+    >
+      Source
+      <ArrowUpRight className="size-4" />
+    </a>
   )
 }
 
@@ -99,7 +100,8 @@ export function NewsFeed({ entries }: { entries: NewsEntry[] }) {
                   {formatFull(entry.date, entry.datePrecision)} · {TYPE_LABELS[entry.type]}
                 </p>
                 <EntryTitle entry={entry} className="mt-2" />
-                <p className="mt-2 text-pretty text-muted-foreground">{entry.description}</p>
+                <p className="mt-2 mb-4 text-pretty text-muted-foreground">{entry.description}</p>
+                <SourceLink entry={entry} />
               </li>
             ))}
           </ul>
@@ -158,7 +160,8 @@ export function NewsFeed({ entries }: { entries: NewsEntry[] }) {
                           // fixed `width` would widen the column on a phone.)
                           style={entry.photoWidth ? { maxWidth: entry.photoWidth } : undefined}
                           className={cn(
-                            'group relative mt-6 block',
+                            // Room above for the tape, which else lies on the text.
+                            'group relative mt-10 block',
                             entry.photoWidth ? 'w-full' : 'w-fit',
                           )}
                         >
@@ -177,17 +180,26 @@ export function NewsFeed({ entries }: { entries: NewsEntry[] }) {
                                 ? `(max-width: 767px) 85vw, ${Math.min(entry.photoWidth, 690)}px`
                                 : undefined
                             }
-                            className="aspect-video"
+                            // Uncropped, so nobody is cut out of a group photo.
+                            className={entry.photoHeight ? 'h-auto' : 'aspect-video'}
+                            aspectRatio={
+                              entry.photoWidth && entry.photoHeight
+                                ? entry.photoWidth / entry.photoHeight
+                                : undefined
+                            }
                           />
                         </Link>
                       )}
-                      <Link
-                        href={`/news/${entry.slug}`}
-                        className="group mt-4 inline-flex items-center gap-1.5 text-sm font-medium"
-                      >
-                        Read the entry
-                        <ArrowRight className="arrow-ne size-4" />
-                      </Link>
+                      <div className="mt-4 flex items-center gap-x-6">
+                        <Link
+                          href={`/news/${entry.slug}`}
+                          className="group inline-flex items-center gap-1.5 text-sm font-medium"
+                        >
+                          Read the entry
+                          <ArrowRight className="arrow-ne size-4" />
+                        </Link>
+                        <SourceLink entry={entry} />
+                      </div>
                     </div>
                   </li>
                 ))}

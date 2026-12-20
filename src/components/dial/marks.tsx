@@ -88,35 +88,51 @@ export const SquiggleText = ({
   highlight?: string
   /** Ends the text with a `PencilArrow`, held to the last word. */
   arrow?: boolean
-}) => (
-  <span className={cn('relative block', !arrow && 'w-fit', className)}>
-    {highlight ? <MarkedText text={children} term={highlight} /> : children}
-    {/* A no-break space glues the arrow to the last word, so it wraps with the
-        words instead of hanging alone at the edge. */}
-    {arrow && (
-      <>
-        {'\u00A0'}
-        <PencilArrow className="inline-block h-[0.45em] w-[0.9em] align-middle text-[var(--squiggle-ink,var(--ink))]" />
-      </>
-    )}
-    {/* The stroke copy keeps the bare string: it only has to wrap identically,
+}) => {
+  const split = children.lastIndexOf(' ') + 1
+  const lead = children.slice(0, split)
+  const last = children.slice(split)
+  return (
+    <span className={cn('relative block', !arrow && 'w-fit', className)}>
+      {/* The last word and the arrow are one unbreakable run, so the arrow wraps
+        with the word. A no-break space alone did not hold them: browsers may
+        break a line on either side of an inline block. */}
+      {arrow ? (
+        <>
+          {lead}
+          <span className="whitespace-nowrap">
+            {last}{' '}
+            <PencilArrow className="inline-block h-[0.45em] w-[0.9em] align-middle text-[var(--squiggle-ink,var(--ink))]" />
+          </span>
+        </>
+      ) : highlight ? (
+        <MarkedText text={children} term={highlight} />
+      ) : (
+        children
+      )}
+      {/* The stroke copy keeps the bare string: it only has to wrap identically,
         and a <mark> in here would be stroked as well as marked. With an arrow,
         a blank box its width stands in for it, so the stroke stops at the
         words. `--squiggle-ink` re-inks the stroke, for a Theme's own ink. */}
-    <span
-      aria-hidden
-      className="pointer-events-none absolute inset-0 text-[var(--squiggle-ink,var(--ink))]"
-    >
-      <span className="ink-squiggle-text">{children}</span>
-      {arrow && (
-        <>
-          {'\u00A0'}
-          <span className="inline-block w-[0.9em]" />
-        </>
-      )}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 text-[var(--squiggle-ink,var(--ink))]"
+      >
+        {arrow ? (
+          <>
+            <span className="ink-squiggle-text">{lead}</span>
+            <span className="whitespace-nowrap">
+              <span className="ink-squiggle-text">{last}</span>{' '}
+              <span className="inline-block w-[0.9em]" />
+            </span>
+          </>
+        ) : (
+          <span className="ink-squiggle-text">{children}</span>
+        )}
+      </span>
     </span>
-  </span>
-)
+  )
+}
 
 /**
  * A pen-drawn arrow: wobbly shaft, uneven head. The hand-drawn counterpart of

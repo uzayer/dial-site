@@ -296,7 +296,8 @@ const ProjectRow = ({ project, index }: { project: ProjectEntry; index: number }
 
     <ProjectMark
       project={project}
-      className="size-14 text-4xl md:row-span-2 md:size-28 md:text-8xl"
+      // Level with the first line of a name that wraps, not its middle.
+      className="size-14 self-start text-4xl md:row-span-2 md:size-28 md:text-8xl"
     />
 
     <div className="min-w-0">

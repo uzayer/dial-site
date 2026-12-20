@@ -195,14 +195,16 @@ export const ThemeIndex = ({
           <Link
             href={`/research/${theme.slug}`}
             className={cn(
-              'group -mx-4 grid grid-cols-[2.75rem_1fr_auto] items-center gap-x-4 gap-y-1 rounded-lg px-4 py-5',
+              // On a phone the glyph and the title are one line and the rest runs
+              // the row's full width, as in a project row.
+              'group -mx-4 grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 rounded-lg px-4 py-6',
               'md:grid-cols-[6.5rem_minmax(0,19rem)_1fr_auto_1.25rem] md:gap-x-10 md:py-9',
               'ease-snappy transition-[scale,background-color] duration-150 active:scale-[0.99] active:bg-muted/60',
             )}
           >
             <span
               className={cn(
-                'row-span-2 flex items-center gap-4 self-start font-mono text-xs tabular-nums md:row-span-1 md:self-center',
+                'flex items-center gap-4 font-mono text-xs tabular-nums',
                 themeTextInk(theme.slug),
               )}
             >
@@ -217,17 +219,17 @@ export const ThemeIndex = ({
             </SquiggleText>
             <ArrowRight className="arrow-ne size-4 self-center text-muted-foreground group-hover:text-foreground md:hidden" />
             {(theme.description || theme.examples?.length) && (
-              <span className="col-start-2 flex flex-col gap-1.5 text-sm text-pretty text-muted-foreground md:col-start-auto">
+              <span className="col-span-full flex flex-col gap-1.5 text-pretty text-muted-foreground md:col-span-1 md:text-sm">
                 {theme.description}
                 {theme.examples && theme.examples.length > 0 && (
-                  <span className="text-xs">
+                  <span className="text-sm md:text-xs">
                     <span className="font-hand text-ink text-base">e.g.</span>{' '}
                     <span className="text-foreground/80">{theme.examples.join(', ')}</span>
                   </span>
                 )}
               </span>
             )}
-            <span className="col-start-2 text-sm whitespace-nowrap text-muted-foreground tabular-nums md:col-start-auto md:text-right">
+            <span className="col-span-full text-sm whitespace-nowrap text-muted-foreground tabular-nums md:col-span-1 md:text-right">
               {counts.join(' · ')}
             </span>
             <ArrowRight className="arrow-ne hidden size-4 self-center text-muted-foreground group-hover:text-foreground md:block" />

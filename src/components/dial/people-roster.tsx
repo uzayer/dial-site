@@ -128,6 +128,8 @@ export function PeopleRoster({
 }
 
 function RosterEntry({ member }: { member: TeamMember }) {
+  // Many titles already end in the institution; it is not printed twice.
+  const affiliation = member.title?.includes(member.affiliation) ? '' : member.affiliation
   // The whole entry is the `group`, so pointing anywhere at a person lifts
   // their printed initial and draws the squiggle under their name. The tile
   // used to carry a group-hover tilt while `group` sat only on the name link,
@@ -150,9 +152,9 @@ function RosterEntry({ member }: { member: TeamMember }) {
         )}
         {/* The affiliation only for someone from elsewhere; DIAL's own people
             are NSU by being here. */}
-        {(member.affiliation || member.badge) && (
+        {(affiliation || member.badge) && (
           <p className="text-xs text-muted-foreground">
-            {[member.affiliation, member.badge].filter(Boolean).join(' · ')}
+            {[affiliation, member.badge].filter(Boolean).join(' · ')}
           </p>
         )}
         {(member.scholar || member.site) && (

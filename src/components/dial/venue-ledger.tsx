@@ -79,7 +79,7 @@ export function VenueLedger({
                     'font-display tracking-tight',
                     venue.shortName.length <= 10
                       ? 'text-[1.35rem] leading-none sm:text-3xl md:text-4xl'
-                      : 'text-xl leading-snug hyphens-auto [overflow-wrap:break-word]',
+                      : 'line-clamp-4 text-base leading-snug [overflow-wrap:break-word] sm:text-xl',
                   )}
                 >
                   {venue.shortName}
@@ -91,9 +91,13 @@ export function VenueLedger({
                 )}
               </div>
               <div className="mt-auto flex flex-col gap-1">
-                <p className="font-mono text-xs text-muted-foreground tabular-nums">
-                  {plural(venue.publicationCount, 'paper')}
-                  {venue.years && <> · {venue.years}</>}
+                {/* On a phone the years take their own line: beside the count
+                    they broke in the middle of the range. */}
+                <p className="flex flex-col font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums sm:flex-row">
+                  <span>{plural(venue.publicationCount, 'paper')}</span>
+                  {venue.years && (
+                    <span className="sm:before:mx-2 sm:before:content-['·']">{venue.years}</span>
+                  )}
                 </p>
                 {awarded && (
                   <p className="text-ink text-xs text-pretty">{venue.awards!.join(', ')}</p>

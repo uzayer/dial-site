@@ -706,6 +706,7 @@ export function createDialViews(d: DialData) {
       photo: item.photo ?? undefined,
       photoAlt: item.photoAlt ?? undefined,
       photoWidth: item.photoWidth ?? undefined,
+      photoHeight: item.photoHeight ?? undefined,
       url: item.url ?? undefined,
     }
   }

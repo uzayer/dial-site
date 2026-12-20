@@ -211,6 +211,7 @@ function PublicationRow({
   query?: string
 }) {
   const typeLabel = pub.type ? (TYPE_LABELS[pub.type] ?? pub.type) : null
+  const stackVenue = (pub.venue?.length ?? 0) > 30
   const title = (
     <span className="pub-row-title">
       <MarkedTitle text={pub.title} term={query} />
@@ -229,16 +230,25 @@ function PublicationRow({
 
         {/* The ledger: venue over type, in the margin. */}
         <div className="hidden flex-col gap-1 pt-1.5 @2xl:flex">
-          <VenueName pub={pub} className="leading-tight break-words hyphens-auto" />
+          {/* Three lines at most: a proceedings' full title is longer than the
+              paper's own, and the paper's page has it whole. */}
+          <VenueName pub={pub} className="line-clamp-3 leading-tight break-words" />
           {typeLabel && <span className="text-xs text-muted-foreground">{typeLabel}</span>}
         </div>
 
         <div className="flex min-w-0 flex-col gap-3">
           {/* The same two facts as a kicker, where there is no margin. */}
           {(pub.venue || typeLabel) && (
-            <p className="flex flex-wrap items-baseline gap-x-2 text-xs @2xl:hidden">
+            // A venue spelt out takes the line to itself, and the type goes
+            // under it: sharing one line left the dot stranded on the next.
+            <p
+              className={cn(
+                'flex gap-x-2 text-xs @2xl:hidden',
+                stackVenue ? 'flex-col gap-y-0.5' : 'items-baseline',
+              )}
+            >
               <VenueName pub={pub} className="text-xs" />
-              {pub.venue && typeLabel && (
+              {pub.venue && typeLabel && !stackVenue && (
                 <span aria-hidden className="text-muted-foreground/60">
                   ·
                 </span>
@@ -261,17 +271,18 @@ function PublicationRow({
             )}
             {/* A div, not a p: the portraits carry their own frame element, which
                 is not valid inside a paragraph and breaks hydration there. */}
-            <div className="text-sm text-muted-foreground">
+            <div className="flex items-start gap-2.5 text-sm text-muted-foreground">
               {/* Faces lead the author line where the Lab has people on the paper:
                   a publication list is otherwise a wall of names, and these are
-                  the names a visitor is looking for. Set inside the paragraph, so
-                  a long author list wraps under them instead of pushing every
-                  name onto a line of its own. */}
+                  the names a visitor is looking for. The names keep a column of
+                  their own, so a long list never runs back under the faces. */}
               {pub.authorFaces && pub.authorFaces.length > 0 && (
-                <PersonFaces people={pub.authorFaces} size="sm" className="mr-2 align-middle" />
+                <PersonFaces people={pub.authorFaces} size="sm" />
               )}
-              <AuthorList authors={pub.authors} highlight={highlightAuthors} />
-              {showYear && <span className="before:mx-2 before:content-['·']">{year}</span>}
+              <div className="min-w-0 pt-0.5">
+                <AuthorList authors={pub.authors} highlight={highlightAuthors} />
+                {showYear && <span className="before:mx-2 before:content-['·']">{year}</span>}
+              </div>
             </div>
           </div>
 
