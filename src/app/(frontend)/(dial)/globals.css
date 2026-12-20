@@ -219,7 +219,7 @@
   /* The site nav's height, for whatever sticks under it or fills the rest. */
   --nav-h: 4.1875rem;
   /* Paper, not screen white: a warm off-white with warm greys on top of it. */
-  --background: oklch(0.982 0.006 85);
+  --background: oklch(0.979 0.01 82);
   --foreground: oklch(0.19 0.012 60);
   --card: oklch(0.994 0.004 85);
   --card-foreground: oklch(0.19 0.012 60);
@@ -270,9 +270,11 @@
   /* Yellow is too light to set words in (2.2:1 on paper), so a Theme printed
      in yellow takes this deeper ochre for its title; its drawings keep the
      yellow. 4.6:1 on paper. */
-  --ink-yellow-text: oklch(0.55 0.12 82);
+  --ink-yellow-text: oklch(0.535 0.12 82);
   /* Ruled-paper line, lighter than a border. */
   --paper-line: oklch(0.9 0.012 75);
+  /* The paper's grain: its colour, and in the alpha how strongly it shows. */
+  --paper-grain: oklch(0.5 0.06 65 / 4%);
 }
 
 @media (width >= 64rem) {
@@ -284,7 +286,7 @@
 
 .dark {
   /* Ink on dark paper: the same warmth, inverted. */
-  --background: oklch(0.16 0.008 70);
+  --background: oklch(0.187 0.011 65);
   --foreground: oklch(0.965 0.006 85);
   --card: oklch(0.215 0.01 70);
   --card-foreground: oklch(0.965 0.006 85);
@@ -324,6 +326,7 @@
   --ink-violet: oklch(0.74 0.14 340);
   --ink-yellow-text: var(--ink-yellow);
   --paper-line: oklch(1 0.02 85 / 12%);
+  --paper-grain: oklch(0.85 0.04 75 / 3.5%);
 }
 
 @utility container {
@@ -593,8 +596,8 @@ body:has([data-hero-root]) {
    fills behind letter marks, and tape/sticker treatments for anything that
    should look stuck on rather than laid out. */
 
-/* Grain. Fixed, so it reads as the surface rather than as page content, and
-   multiply/screen so it darkens paper and lightens ink without tinting. Under
+/* Grain. Fixed, so it reads as the surface rather than as page content. The
+   noise is only a mask: the colour and strength are `--paper-grain`. Under
    the nav (z-40): iOS Safari colours the status bar from whatever is topmost at
    the edge, which has to be the bar. So the bar carries the same grain itself,
    or it would show as a lighter strip. */
@@ -608,7 +611,7 @@ body::after {
   inset: -8rem 0 0;
   z-index: 1;
   /* Lines the texture up with the page's, past the paper above the bar. */
-  background-position: 0 8rem;
+  mask-position: 0 8rem;
 }
 /* The open phone menu hangs from the bar, so the grain reaches down over it. */
 [data-site-nav]:has(.mobile-menu:not([data-leaving]))::after {
@@ -618,14 +621,8 @@ body::after,
 [data-site-nav]::after {
   content: '';
   pointer-events: none;
-  opacity: 0.055;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-.dark body::after,
-.dark [data-site-nav]::after {
-  opacity: 0.09;
-  mix-blend-mode: screen;
+  background-color: var(--paper-grain);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4 0 0 0 -1.6'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Halftone dots, for letter marks and stamps. */
@@ -870,17 +867,18 @@ a:focus-visible .ink-squiggle-text {
 
    The mark lift: a printed mark (a project's letter, a Theme's glyph, a
    person's initial) rises, tips and swells a little, like a sticker lifted at
-   one corner. Out at 250ms, back at 150ms. */
+   one corner. Out at 250ms, back at 150ms. A wide mark set among words takes a
+   smaller `--lift-tilt` and `--lift-scale`, or its ends hit its neighbours. */
 .mark-lift {
   transition: transform 150ms var(--ease-snappy);
 }
 .group:focus-visible .mark-lift {
-  transform: translateY(-2px) rotate(-4deg) scale(1.06);
+  transform: translateY(-2px) rotate(var(--lift-tilt, -4deg)) scale(var(--lift-scale, 1.06));
   transition-duration: 250ms;
 }
 @media (hover: hover) and (pointer: fine) {
   .group:hover .mark-lift {
-    transform: translateY(-2px) rotate(-4deg) scale(1.06);
+    transform: translateY(-2px) rotate(var(--lift-tilt, -4deg)) scale(var(--lift-scale, 1.06));
     transition-duration: 250ms;
   }
 }
