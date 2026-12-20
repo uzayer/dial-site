@@ -51,8 +51,9 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   // @labkit/core ships TypeScript source, not a build.
   transpilePackages: ['@labkit/core'],
-  // Lets the dev server accept HMR and dev-resource requests from this Mac's LAN hostname.
-  allowedDevOrigins: ['m4-pro.local'],
+  // Lets the dev server accept HMR and dev-resource requests from this Mac's LAN hostname,
+  // and from the LAN and Tailscale URLs portless serves it at.
+  allowedDevOrigins: ['m4-pro.local', 'dial-site.local', 'm4-pro.tail954526.ts.net'],
   experimental: {
     agentUpgrade: 'security',
     staticGenerationRetryCount: 1,
