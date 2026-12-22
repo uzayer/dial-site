@@ -9,6 +9,7 @@ import {
 } from '@/components/dial/editorial'
 
 import { FieldNote } from '@/components/dial/field-note'
+import { JsonLd } from '@/components/dial/json-ld'
 import { CircleMark, SquiggleText, SquiggleUnderline } from '@/components/dial/marks'
 import { PageHeader } from '@/components/dial/page-header'
 import { PartnerSentence } from '@/components/dial/partner-sentence'
@@ -17,6 +18,7 @@ import { ProjectSheet } from '@/components/dial/project-sheet'
 import { PublicationBriefs } from '@/components/dial/publication-briefs'
 import { ResearchScrollHero } from '@/components/dial/research-scroll-hero'
 import { Snapshot, SnapshotStrip } from '@/components/dial/snapshot'
+import { labJsonLd } from '@/lib/dial/json-ld'
 import { label } from '@/lib/dial/typography'
 import { cn } from '@/lib/utils'
 import { getDial } from '@/lib/dial/data/get'
@@ -132,6 +134,7 @@ export default async function Home() {
 
   return (
     <>
+      <JsonLd data={labJsonLd(labInfo)} />
       {/* Children render inside the panel that rises over the list. */}
       <ResearchScrollHero>
         <PageHeader

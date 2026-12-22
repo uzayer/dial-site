@@ -2,12 +2,14 @@ import { notFound } from 'next/navigation'
 
 import { ClosingNote } from '@/components/dial/closing-note'
 import { SectionHeader, sectionSpacing } from '@/components/dial/editorial'
+import { JsonLd } from '@/components/dial/json-ld'
 import { MemberProfile } from '@/components/dial/member-profile'
 import { ProjectIndex } from '@/components/dial/project-index'
 import { FlatPublicationList } from '@/components/dial/publications1'
 import { ScrollRuler } from '@/components/dial/scroll-ruler'
 import { cn } from '@/lib/utils'
 import { getDial } from '@/lib/dial/data/get'
+import { personJsonLd } from '@/lib/dial/json-ld'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -26,6 +28,7 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function MemberPage({ params }: Props) {
   const {
+    labInfo,
     getTeamMemberBySlug,
     publicationsByTeamMember,
     projectsByTeamMember,
@@ -55,6 +58,7 @@ export default async function MemberPage({ params }: Props) {
 
   return (
     <>
+      <JsonLd data={personJsonLd(member, labInfo)} />
       <ScrollRuler />
       <MemberProfile member={profile} />
 
