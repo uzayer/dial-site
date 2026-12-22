@@ -89,6 +89,7 @@ export type Venue = {
   shortName?: string | null
   type?: 'conference' | 'journal' | 'workshop' | 'book-series' | 'other' | null
   url?: string | null
+  issn?: string[] | null
 }
 
 export type Team = {

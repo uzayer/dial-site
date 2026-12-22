@@ -381,6 +381,7 @@ const toVenue = (doc: PayloadVenue): Venue => ({
   shortName: doc.shortName ?? null,
   type: doc.type ?? null,
   url: doc.url ?? null,
+  issn: doc.issn ?? null,
 })
 
 /**

@@ -9,7 +9,7 @@ import { FlatPublicationList } from '@/components/dial/publications1'
 import { ScrollRuler } from '@/components/dial/scroll-ruler'
 import { cn } from '@/lib/utils'
 import { getDial } from '@/lib/dial/data/get'
-import { personJsonLd } from '@/lib/dial/json-ld'
+import { personStructuredData } from '@/lib/dial/seo'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -27,8 +27,8 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function MemberPage({ params }: Props) {
+  const dial = await getDial()
   const {
-    labInfo,
     getTeamMemberBySlug,
     publicationsByTeamMember,
     projectsByTeamMember,
@@ -37,7 +37,7 @@ export default async function MemberPage({ params }: Props) {
     toProjectEntry,
     toMemberProfile,
     toMemberGrant,
-  } = await getDial()
+  } = dial
   const { slug } = await params
   const member = getTeamMemberBySlug(slug)
   if (!member || member.displayInWebsite === false) notFound()
@@ -58,7 +58,7 @@ export default async function MemberPage({ params }: Props) {
 
   return (
     <>
-      <JsonLd data={personJsonLd(member, labInfo)} />
+      <JsonLd data={personStructuredData(member, dial)} />
       <ScrollRuler />
       <MemberProfile member={profile} />
 

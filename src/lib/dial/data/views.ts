@@ -253,41 +253,6 @@ export function createDialViews(d: DialData) {
     return formatCitations(input)
   }
 
-  /**
-   * The tags Google Scholar and Zotero read from a paper's page. The PDF isn't
-   * among them: Scholar accepts only one served from this site.
-   * https://scholar.google.com/intl/en/scholar/inclusion.html#indexing
-   */
-  function scholarTags(pub: Publication): Record<string, string | string[]> {
-    const venue = pub.venue ? getVenue(pub.venue) : undefined
-    const type = pub.type ?? venue?.type
-    const container = venue?.name ?? pub.venueLabel
-    const containerTag =
-      type === 'journal' || type === 'study-protocol'
-        ? 'citation_journal_title'
-        : type === 'conference' || type === 'workshop' || type === 'extended-abstract'
-          ? 'citation_conference_title'
-          : null
-    // Where the date and the year disagree, the year wins, as in the citations.
-    const day = pub.publicationDate?.match(/^\d{4}-\d{2}-\d{2}/)?.[0]
-    const date = day?.startsWith(String(pub.year)) ? day.replaceAll('-', '/') : String(pub.year)
-    const tags = {
-      citation_title: pub.title,
-      citation_author: publicationAuthorNames(pub),
-      citation_publication_date: date,
-      ...(containerTag && { [containerTag]: container }),
-      citation_volume: pub.volume,
-      citation_issue: pub.issue,
-      citation_firstpage: pub.pageStart,
-      citation_lastpage: pub.pageEnd,
-      citation_publisher: pub.publisher,
-      citation_doi: pub.doi,
-    }
-    return Object.fromEntries(
-      Object.entries(tags).filter((tag): tag is [string, string | string[]] => Boolean(tag[1])),
-    )
-  }
-
   /** One paper's own page: the record, plus the links out of it. */
   function toPublicationPost(pub: Publication): PublicationPostData {
     const venue = pub.venue ? getVenue(pub.venue) : undefined
@@ -932,7 +897,6 @@ export function createDialViews(d: DialData) {
   return {
     highlightAuthors,
     citationsFor,
-    scholarTags,
     toPublicationView,
     toPublicationYears,
     toPublicationPost,

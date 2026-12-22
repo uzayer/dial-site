@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 
 import { PublicationPost } from '@/components/dial/publication-post'
 import { getDial } from '@/lib/dial/data/get'
+import { scholarTags } from '@/lib/dial/seo'
 
 type Props = { params: Promise<{ id: string }> }
 
@@ -12,7 +13,8 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props) {
-  const { getPublication, citationsFor, scholarTags } = await getDial()
+  const dial = await getDial()
+  const { getPublication, citationsFor } = dial
   const { id } = await params
   const pub = getPublication(id)
   if (!pub) return {}
@@ -21,7 +23,7 @@ export async function generateMetadata({ params }: Props) {
     // The abstract is the paper's own summary; nothing is written for SEO.
     // Without one, the reference itself says who, where, and when.
     description: pub.abstract ?? citationsFor(pub).acm,
-    other: scholarTags(pub),
+    other: scholarTags(pub, dial),
   }
 }
 

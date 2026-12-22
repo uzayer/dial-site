@@ -18,7 +18,7 @@ import { ProjectSheet } from '@/components/dial/project-sheet'
 import { PublicationBriefs } from '@/components/dial/publication-briefs'
 import { ResearchScrollHero } from '@/components/dial/research-scroll-hero'
 import { Snapshot, SnapshotStrip } from '@/components/dial/snapshot'
-import { labJsonLd } from '@/lib/dial/json-ld'
+import { labStructuredData } from '@/lib/dial/seo'
 import { label } from '@/lib/dial/typography'
 import { cn } from '@/lib/utils'
 import { getDial } from '@/lib/dial/data/get'
@@ -134,7 +134,7 @@ export default async function Home() {
 
   return (
     <>
-      <JsonLd data={labJsonLd(labInfo)} />
+      <JsonLd data={labStructuredData(labInfo)} />
       {/* Children render inside the panel that rises over the list. */}
       <ResearchScrollHero>
         <PageHeader
