@@ -322,7 +322,7 @@ function YearStrip({
             aria-pressed={on}
             disabled={count === 0 && !on}
             onClick={() => onToggle(year)}
-            className="group/year flex min-w-6 flex-1 cursor-pointer flex-col items-center gap-1 disabled:cursor-default"
+            className="group/year relative flex min-w-6 flex-1 cursor-pointer flex-col items-center gap-1 disabled:cursor-default"
             title={`${year} · ${count}`}
           >
             {/* The full year is the name. The two-digit label under the bar

@@ -348,9 +348,13 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  main {
     /* Marks that deliberately hang past the sheet (crop marks, bleeding
-       compositions) must never turn into a sideways scroll on a phone. `clip`,
-       not `hidden`: it makes no scroll container, so sticky elements stick. */
+       compositions) must never widen the page. `clip`, not `hidden`: it makes
+       no scroll container, so sticky elements stick. Not on body: the browser
+       passes body's overflow to the viewport, where `clip` becomes `hidden` and
+       the page can still be scrolled sideways by script or focus. */
     overflow-x: clip;
   }
   html {
