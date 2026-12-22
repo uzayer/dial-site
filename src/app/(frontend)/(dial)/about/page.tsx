@@ -86,7 +86,7 @@ export default async function AboutPage() {
       <PageHeader
         eyebrow="North South University · Dhaka"
         art="orbit"
-        title="HCI research from the margins, built with the people it serves."
+        title={labInfo.headline ?? labInfo.name}
         description="DIAL studies access, inclusion, safety, wellbeing, and development in real-world Bangladeshi contexts where constraints shape the work."
         facts={facts}
       />

@@ -84,7 +84,7 @@ export async function aboutCard(): Promise<OgCard> {
   const d = await getDial()
   return {
     eyebrow: 'About DIAL',
-    title: 'HCI research from the margins, built with the people it serves.',
+    title: d.labInfo.headline ?? d.labInfo.name,
     description: `An HCI lab at ${d.labInfo.institution}, Dhaka, founded in ${d.labInfo.foundedYear}.`,
     art: 'orbit',
   }
