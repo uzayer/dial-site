@@ -17,8 +17,8 @@ import { cn } from '@/lib/utils'
 /**
  * Scroll-driven manifesto hero.
  *
- * A sticky "It starts with" holds still while DIAL's research
- * commitments scroll past it in normal flow, moved by the page's own scroll.
+ * A sticky "We research technology for" holds still while the people DIAL
+ * works with scroll past it in normal flow, moved by the page's own scroll.
  * Veils ghost every line except the one in the slot, so the rest of the list
  * reads as a faint column above and below (below only, under xl). Once the last line reaches the
  * slot, the whole stage sticks and the panel rises over it like a sheet
@@ -32,12 +32,12 @@ import { cn } from '@/lib/utils'
  * scroll progress.
  *
  * Side by side from xl, as in the original, with the join between the headline
- * and the list on the page's centre line: the headline is about as wide as a
- * typical line, so the phrase reads as centred without the headline moving as
- * the words change. Narrower, the list runs underneath
+ * and the list on the page's centre line, so the headline never moves as the
+ * words change. The type scales with the viewport there, so that the headline
+ * fits the left half. Narrower, the list runs underneath
  * the headline and the slot is the line directly below it. On phones the type
- * scales with the viewport so that no line wraps: the longest is 11em wide and
- * fills the width between the page's 2rem gutters.
+ * scales with the viewport so that no line wraps: the headline is the longest,
+ * 12em wide, and fills the width between the page's 2rem gutters.
  *
  * With reduced motion the scale, blur and scrim are dropped; the list still
  * scrolls, because that is ordinary page scroll. CSS drops them, not
@@ -49,19 +49,17 @@ import { cn } from '@/lib/utils'
  * nextjs.org and devouringdetails.com. Free tier requires attribution.
  */
 
-// Drawn from the lab's participatory approach and the nine research themes.
-const focusAreas = [
-  'listening',
-  'lived experience',
-  'marginalised communities',
-  'feminist futures',
-  'women in tech',
-  'low-literacy users',
-  'digital safety',
-  'rural health',
-  'computing education',
-  'mental wellbeing',
-  'the next researcher',
+// Who the lab researches technology for. Each group has a project behind it:
+// Tech for RMG Workers, Next Billion Users, Shondhi, Shonabondhu, Jyoti,
+// Shonchalon and Bap re Bap, in that order.
+const people = [
+  'garment workers',
+  'women sharing a phone',
+  'children with autism',
+  'families facing floods',
+  'visually impaired people',
+  'stroke survivors',
+  'drivers in heavy traffic',
 ]
 
 // Where the headline rests, and so where the slot is. The top padding matches
@@ -71,7 +69,7 @@ const restAt = '42vh'
 // The stage sticks once the last line has reached the slot: its top then sits
 // that many lines above the headline. Using `em` keeps this right at every
 // breakpoint's font size, since lines are 1.4em tall.
-const stageStickTop = `calc(${restAt} - ${focusAreas.length - 1} * 1.4em)`
+const stageStickTop = `calc(${restAt} - ${people.length - 1} * 1.4em)`
 
 // A veil wide enough to cover the viewport from wherever the headline sits.
 const veil = 'pointer-events-none absolute z-10 h-[60vh] w-screen bg-background/90'
@@ -83,7 +81,7 @@ interface ResearchScrollHeroProps {
 }
 
 const ResearchScrollHero = ({ className, children }: ResearchScrollHeroProps) => {
-  // The focus areas below are the site's only Fraunces italic, and they are in
+  // The list below is the site's only Fraunces italic, and they are in
   // the first paint, so the hero preloads the italic file itself. Called here,
   // in a client component, it reaches <head> in the server render but runs in
   // the browser only when the hero renders. From a server component (the
@@ -174,10 +172,13 @@ const ResearchScrollHero = ({ className, children }: ResearchScrollHeroProps) =>
           top: stageStickTop,
           transform: stageTransform,
         }}
-        className="font-display sticky motion-reduce:transform-none! flex flex-col px-6 pb-10 text-[length:min(2.25rem,calc((100vw-4rem)/11))] leading-[1.4] tracking-tight md:text-6xl xl:grid xl:w-full xl:grid-cols-2 xl:gap-4"
+        className="font-display sticky motion-reduce:transform-none! flex flex-col px-6 pb-10 text-[length:min(2.25rem,calc((100vw-4rem)/12.1))] leading-[1.4] tracking-tight md:text-6xl xl:grid xl:text-[length:min(3.75rem,3.6vw)] xl:w-full xl:grid-cols-2 xl:gap-4"
       >
         <div className="sticky h-fit xl:justify-self-end" style={{ top: restAt }}>
-          <p className="relative z-20 whitespace-nowrap">It starts with</p>
+          <p className="absolute bottom-full z-20 mb-3 font-sans text-sm tracking-normal whitespace-nowrap text-muted-foreground md:mb-4 md:text-base">
+            HCI research at North South University
+          </p>
+          <p className="relative z-20 whitespace-nowrap">We research technology for</p>
           {/* Below xl the list passes underneath the headline; a solid band
               hides it there, so ghost lines never show through the words. */}
           <div
@@ -208,9 +209,9 @@ const ResearchScrollHero = ({ className, children }: ResearchScrollHeroProps) =>
           />
         </div>
         <ul className="h-fit font-light italic">
-          {focusAreas.map((area) => (
-            <li key={area} className="whitespace-nowrap">
-              {area}
+          {people.map((group) => (
+            <li key={group} className="whitespace-nowrap">
+              {group}
             </li>
           ))}
         </ul>

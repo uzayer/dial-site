@@ -64,9 +64,9 @@ export default async function Home() {
     awardsForPublication(pub).some((award) => award.category === 'best-paper')
   const [labPhoto] = snapshots('dial-hci-research-symposium-2023')
   const [aboutPhoto] = snapshots('hci-workshop-nsu-2018')
-  const headline = (labInfo.headline ?? labInfo.name).trim()
+  const labName = labInfo.name.trim()
   // The pencilled circle goes round the last word.
-  const lastWord = headline.lastIndexOf(' ') + 1
+  const lastWord = labName.lastIndexOf(' ') + 1
   const allPublications = publicationsByYear()
   const featured = featuredPublications()
   // Three papers: the featured ones, or when none are marked, the best papers
@@ -137,12 +137,12 @@ export default async function Home() {
         <PageHeader
           title={
             <>
-              {headline.slice(0, lastWord)}
+              {labName.slice(0, lastWord)}
               {/* The circle is drawn close, so it clears the word before it and
                   the line above. From md the word is also nudged right; on a
                   phone that would push it onto a line of its own. */}
               <span className="relative inline-block md:ml-[0.2em]">
-                {headline.slice(lastWord)}
+                {labName.slice(lastWord)}
                 <CircleMark className="-top-1.5 left-[-0.22em] h-[calc(100%+1.25rem)] w-[calc(100%+0.75em)] md:left-[-0.32em] md:h-[calc(100%+1.5rem)] md:w-[calc(100%+1.1em)]" />
               </span>
             </>
@@ -214,8 +214,7 @@ export default async function Home() {
         />
       </section>
 
-      {/* What DIAL is, in two plain sentences, beside a picture of it. The
-          headline above already says why. */}
+      {/* How DIAL works, in two plain sentences, beside a picture of it. */}
       <section className={cn('container', sectionSpacing)}>
         <SectionHeader
           title="About"
