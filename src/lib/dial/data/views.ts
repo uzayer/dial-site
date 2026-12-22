@@ -637,7 +637,8 @@ export function createDialViews(d: DialData) {
       photo: member.photo ?? undefined,
       bio: member.bio ?? '',
       researchInterests: member.researchInterests ?? [],
-      email: member.email ?? undefined,
+      // Alumni have left: their address stays in the dashboard, off the site.
+      email: isAlumni(member) ? undefined : (member.email ?? undefined),
       orcid: member.orcid ?? undefined,
       socials: (member.socials ?? []).flatMap((s) =>
         SOCIAL_PLATFORM[s.platform] ? [{ platform: SOCIAL_PLATFORM[s.platform], url: s.url }] : [],
