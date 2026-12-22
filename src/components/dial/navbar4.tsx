@@ -16,7 +16,7 @@ import {
 } from 'react'
 
 import { DialLockup } from '@/components/dial/dial-logo'
-import { FactMark, RegistrationMark, SquiggleUnderline } from '@/components/dial/marks'
+import { FactMark, SquiggleUnderline } from '@/components/dial/marks'
 import { Stamp } from '@/components/dial/stamp'
 import { ThemeGlyph, themeInkVar } from '@/components/dial/theme-marks'
 import { Button, buttonVariants } from '@/components/dial/ui/button'
@@ -59,7 +59,7 @@ interface Entry {
   mark: ReactNode
 }
 
-type SectionKey = 'research' | 'projects' | 'publications' | 'people' | 'about'
+type SectionKey = 'research' | 'projects' | 'publications' | 'people' | 'about' | 'join'
 
 interface Section {
   key: SectionKey
@@ -149,20 +149,14 @@ const navSections = (nav: NavData): Section[] => {
           ink: INK,
           mark: factMark('Years of research'),
         },
-        {
-          href: '/join-us',
-          title: 'Join the lab',
-          value: 'no prerequisites',
-          ink: INK,
-          mark: factMark('Alumni placed'),
-        },
-        {
-          href: '/design-system',
-          title: 'Design system and guidelines',
-          ink: INK,
-          mark: <RegistrationMark className="size-6.5" />,
-        },
       ],
+    },
+    {
+      key: 'join',
+      label: 'Join us',
+      href: '/join-us',
+      value: 'no prerequisites',
+      entries: [],
     },
   ]
 }
@@ -521,6 +515,7 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
                     return (
                       <NavigationMenuItem key={section.key}>
                         <NavigationMenuLink
+                          active={pathname === section.href}
                           render={<Link href={section.href} />}
                           className={cn(
                             navigationMenuTriggerStyle(),
