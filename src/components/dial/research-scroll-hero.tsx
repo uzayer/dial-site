@@ -207,7 +207,7 @@ const ResearchScrollHero = ({ className, children }: ResearchScrollHeroProps) =>
           // finishes. Forcing a screen's height centred the header in it and
           // left most of a screen of empty paper under the partner strip. pt
           // clears the fixed nav, so the sheet does not arrive tight under it.
-          'relative z-20 mt-[20vh] flex w-full flex-col overflow-hidden rounded-t-4xl border-t border-border bg-background pt-28 pb-4 text-foreground md:pt-32 md:pb-6',
+          'relative z-20 mt-[20vh] flex w-full flex-col overflow-clip rounded-t-4xl border-t border-border bg-background pt-28 pb-4 text-foreground md:pt-32 md:pb-6',
           // Only the top is rounded: the bottom runs straight into the page,
           // and rounded corners there showed the dimmed stage in the notches.
           // Lifts off the page: a shadow thrown upward onto the stage.

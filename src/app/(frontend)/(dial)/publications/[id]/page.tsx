@@ -1,8 +1,9 @@
 import { notFound } from 'next/navigation'
 
+import { JsonLd } from '@/components/dial/json-ld'
 import { PublicationPost } from '@/components/dial/publication-post'
 import { getDial } from '@/lib/dial/data/get'
-import { scholarTags } from '@/lib/dial/seo'
+import { publicationStructuredData, scholarTags } from '@/lib/dial/seo'
 
 type Props = { params: Promise<{ id: string }> }
 
@@ -28,9 +29,15 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function PublicationDetailPage({ params }: Props) {
-  const { getPublication, toPublicationPost } = await getDial()
+  const dial = await getDial()
+  const { getPublication, toPublicationPost } = dial
   const { id } = await params
   const pub = getPublication(id)
   if (!pub) notFound()
-  return <PublicationPost pub={toPublicationPost(pub)} />
+  return (
+    <>
+      <JsonLd data={publicationStructuredData(pub, dial)} />
+      <PublicationPost pub={toPublicationPost(pub)} />
+    </>
+  )
 }

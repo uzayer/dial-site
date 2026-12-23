@@ -91,8 +91,10 @@ export const LabName = ({ name }: { name: string }) => {
   useLayoutEffect(() => {
     const root = ref.current
     if (!root) return
+    let active = true
     // Offsets, not client rects: they ignore the transforms being animated.
     const measure = () => {
+      if (!active) return
       const words = [...root.querySelectorAll<HTMLElement>('[data-word]')]
       setMeasured({
         words: words.map((el) => ({
@@ -110,8 +112,11 @@ export const LabName = ({ name }: { name: string }) => {
     const observer = new ResizeObserver(measure)
     observer.observe(root)
     void document.fonts.ready.then(measure)
-    return () => observer.disconnect()
-  }, [])
+    return () => {
+      active = false
+      observer.disconnect()
+    }
+  }, [name])
 
   /**
    * Plays once the title's foot has risen past 60% of the window, and resets
@@ -122,17 +127,23 @@ export const LabName = ({ name }: { name: string }) => {
   useEffect(() => {
     const root = ref.current
     if (!root) return
+    let raf = 0
     const check = () => {
+      raf = 0
       const { top, bottom } = root.getBoundingClientRect()
       if (bottom <= innerHeight * 0.6) root.setAttribute('data-play', '')
       else if (top >= innerHeight) root.removeAttribute('data-play')
     }
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(check)
+    }
     check()
-    addEventListener('scroll', check, { passive: true })
-    addEventListener('resize', check)
+    addEventListener('scroll', schedule, { passive: true })
+    addEventListener('resize', schedule)
     return () => {
-      removeEventListener('scroll', check)
-      removeEventListener('resize', check)
+      if (raf) cancelAnimationFrame(raf)
+      removeEventListener('scroll', schedule)
+      removeEventListener('resize', schedule)
     }
   }, [])
 
@@ -161,53 +172,50 @@ export const LabName = ({ name }: { name: string }) => {
   })
 
   return (
-    // One label for the whole: the letters are split into boxes, which a screen
-    // reader would otherwise read out as "D esign".
-    <span
-      ref={ref}
-      role="img"
-      aria-label={name}
-      className="lab-name"
-      data-wrapped={wrapped ? '' : undefined}
-    >
-      {lines.map(({ box, marked }, i) => (
-        <span key={i}>
-          {/* The same stroke twice: the first marks the initials, the second
-              takes over from exactly there and pulls. */}
-          {['lab-name-mark', 'lab-name-pull'].map((className) => (
-            <MarkerStroke
-              key={className}
-              line={box}
-              seed={i}
-              className={className}
-              style={{ '--marked': `${marked}px` }}
-            />
-          ))}
-        </span>
-      ))}
-      {words.map((word, i) => {
-        const place = places[i] ?? { carry: 0, dropX: 0, dropY: 0 }
-        const initial = hasInitial(word)
-        return (
+    // Keep the real text intact for screen readers while the visual letters
+    // are split into animated boxes.
+    <span ref={ref} className="lab-name" data-wrapped={wrapped ? '' : undefined}>
+      <span className="sr-only">{name}</span>
+      <span aria-hidden="true">
+        {lines.map(({ box, marked }, i) => (
           <span key={i}>
-            {i > 0 && ' '}
-            <span
-              data-word
-              className="lab-name-drop"
-              style={{ '--x': `${place.dropX}px`, '--y': `${place.dropY}px` } as Vars}
-            >
-              <span className="lab-name-carry" style={{ '--x': `${place.carry}px` } as Vars}>
-                {initial && (
-                  <span data-initial className="inline-block">
-                    {word[0]}
-                  </span>
-                )}
-                <span className="lab-name-unroll">{initial ? word.slice(1) : word}</span>
+            {/* The same stroke twice: the first marks the initials, the second
+                takes over from exactly there and pulls. */}
+            {['lab-name-mark', 'lab-name-pull'].map((className) => (
+              <MarkerStroke
+                key={className}
+                line={box}
+                seed={i}
+                className={className}
+                style={{ '--marked': `${marked}px` }}
+              />
+            ))}
+          </span>
+        ))}
+        {words.map((word, i) => {
+          const place = places[i] ?? { carry: 0, dropX: 0, dropY: 0 }
+          const initial = hasInitial(word)
+          return (
+            <span key={i}>
+              {i > 0 && ' '}
+              <span
+                data-word
+                className="lab-name-drop"
+                style={{ '--x': `${place.dropX}px`, '--y': `${place.dropY}px` } as Vars}
+              >
+                <span className="lab-name-carry" style={{ '--x': `${place.carry}px` } as Vars}>
+                  {initial && (
+                    <span data-initial className="inline-block">
+                      {word[0]}
+                    </span>
+                  )}
+                  <span className="lab-name-unroll">{initial ? word.slice(1) : word}</span>
+                </span>
               </span>
             </span>
-          </span>
-        )
-      })}
+          )
+        })}
+      </span>
     </span>
   )
 }

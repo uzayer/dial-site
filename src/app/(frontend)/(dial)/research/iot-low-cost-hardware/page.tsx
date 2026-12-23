@@ -1,6 +1,8 @@
 import { ThemePage } from '@/components/dial/theme-page'
+import { themeMetadata } from '@/lib/dial/seo'
 
-export const metadata = { title: 'IoT & Low-cost Hardware' }
+export const generateMetadata = () =>
+  themeMetadata('iot-low-cost-hardware', 'IoT & Low-cost Hardware')
 
 // One of DIAL's nine explicit Research Theme routes (labs/dial/frontend.md).
 // Its text and records come from Payload.

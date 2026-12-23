@@ -63,15 +63,17 @@ export async function ThemePage({ slug, relatedSlugs }: ThemePageProps) {
     <>
       <ScrollRuler />
       {/* Breadcrumb */}
-      <div className="border-b border-border">
+      <nav aria-label="Breadcrumb" className="border-b border-border">
         <div className="container flex items-center gap-1.5 py-3 text-sm text-muted-foreground">
           <Link href="/research" className="transition-colors hover:text-foreground">
             Research
           </Link>
-          <ChevronRight className="size-3.5" />
-          <span className="text-foreground">{theme.title}</span>
+          <ChevronRight aria-hidden className="size-3.5" />
+          <span aria-current="page" className="text-foreground">
+            {theme.title}
+          </span>
         </div>
-      </div>
+      </nav>
 
       {/* §1 Header, printed in the Theme's own ink and composition. The glyph,
           the colour and the drawing are all fixed per slug, so each of the nine
@@ -97,7 +99,7 @@ export async function ThemePage({ slug, relatedSlugs }: ThemePageProps) {
       {projects.length > 0 && (
         <section className={cn('container', sectionSpacing)}>
           <SectionHeader title="Projects" className="mb-6" />
-          <ProjectIndex projects={projects.map(toProjectEntry)} />
+          <ProjectIndex projects={projects.map(toProjectEntry)} headingLevel={3} />
         </section>
       )}
 

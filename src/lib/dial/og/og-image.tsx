@@ -382,18 +382,43 @@ function Card({
   )
 }
 
+type OgAssets = {
+  fraunces: Buffer
+  geist: Buffer
+  geistMono: Buffer
+  mina: Buffer
+  wordmark: string
+}
+
+let cachedAssets: Promise<OgAssets> | undefined
+
+function loadOgAssets(): Promise<OgAssets> {
+  if (!cachedAssets) {
+    cachedAssets = Promise.all([
+      font('fraunces-display.ttf'),
+      font('geist-regular.ttf'),
+      font('geist-mono-medium.ttf'),
+      font('mina-regular.ttf'),
+      readFile(join(process.cwd(), 'public/dial-logo.svg'), 'utf8'),
+    ]).then(([fraunces, geist, geistMono, mina, logo]) => ({
+      fraunces,
+      geist,
+      geistMono,
+      mina,
+      wordmark: `data:image/svg+xml;base64,${Buffer.from(logo.replace(/#000/g, INK_BLACK)).toString('base64')}`,
+    }))
+    cachedAssets.catch(() => {
+      cachedAssets = undefined
+    })
+  }
+  return cachedAssets
+}
+
 /** Renders a card as WebP; no card is a 404. */
 export async function ogImage(card: OgCard | undefined): Promise<Response> {
   if (!card) return new Response(null, { status: 404 })
 
-  const [fraunces, geist, geistMono, mina, logo] = await Promise.all([
-    font('fraunces-display.ttf'),
-    font('geist-regular.ttf'),
-    font('geist-mono-medium.ttf'),
-    font('mina-regular.ttf'),
-    readFile(join(process.cwd(), 'public/dial-logo.svg'), 'utf8'),
-  ])
-  const wordmark = `data:image/svg+xml;base64,${Buffer.from(logo.replace(/#000/g, INK_BLACK)).toString('base64')}`
+  const { fraunces, geist, geistMono, mina, wordmark } = await loadOgAssets()
 
   const png = new ImageResponse(<Card {...card} wordmark={wordmark} />, {
     ...size,

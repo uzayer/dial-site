@@ -57,6 +57,8 @@ interface ProjectIndexProps {
   initialTheme?: string | null
   initialStatus?: StatusFilter
   onFiltersChange?: (filters: { theme: string | null; status: StatusFilter }) => void
+  /** Heading level for project rows (2 on directory page, 3 under a section heading). */
+  headingLevel?: 2 | 3
   className?: string
 }
 
@@ -66,6 +68,7 @@ const ProjectIndex = ({
   initialTheme = null,
   initialStatus = 'all',
   onFiltersChange,
+  headingLevel = 2,
   className,
 }: ProjectIndexProps) => {
   const [theme, setTheme] = useState<string | null>(initialTheme)
@@ -140,6 +143,9 @@ const ProjectIndex = ({
               ))}
             </FadeScroller>
           )}
+          <p aria-live="polite" className="sr-only">
+            Showing {sorted.length} {sorted.length === 1 ? 'project' : 'projects'}
+          </p>
         </div>
       )}
 
@@ -148,7 +154,7 @@ const ProjectIndex = ({
           {visible.map((project, i) => (
             // Rows a filter brings in rise into place; rows that stay are untouched.
             <li key={project.id} className={listEnter} style={listStagger(i)}>
-              <ProjectRow project={project} index={i + 1} />
+              <ProjectRow project={project} index={i + 1} headingLevel={headingLevel} />
             </li>
           ))}
         </ol>
@@ -297,92 +303,102 @@ const PublicationCount = ({ count }: { count: number }) => (
  * The team is drawn, not counted: the faces say how many, and the words are
  * left for who leads.
  */
-const ProjectRow = ({ project, index }: { project: ProjectEntry; index: number }) => (
-  <Link
-    href={`/projects/${project.slug}`}
-    className={cn(
-      'group -mx-4 grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-x-4 rounded-lg px-4 py-7',
-      'md:grid-cols-[2rem_7rem_minmax(0,1fr)_16rem] md:grid-rows-[auto_1fr] md:items-start md:gap-x-8 md:py-10',
-      // No hover wash: the letter and the title's squiggle are the row's
-      // answer. Pressing still gives, which is feedback rather than hover.
-      'ease-snappy transition-[scale,background-color] duration-150 active:scale-[0.99] active:bg-muted/60',
-    )}
-  >
-    <span className="hidden pt-1 font-mono text-xs text-muted-foreground tabular-nums md:row-span-2 md:block">
-      {String(index).padStart(2, '0')}
-    </span>
-
-    <ProjectMark
-      project={project}
-      // Level with the first line of a name that wraps, not its middle.
-      className="size-14 self-start text-4xl md:row-span-2 md:size-28 md:text-8xl"
-    />
-
-    <div className="min-w-0">
-      {/* h2: the rows sit directly under the page's h1. */}
-      {/* The local name is Bengali: `lang` so it is voiced, not spelled. */}
-      <h2
-        lang={project.localName ? 'bn' : undefined}
-        className="font-display text-2xl leading-tight md:text-3xl"
-      >
-        <SquiggleText>{project.localName ?? project.title}</SquiggleText>
-      </h2>
-      {(project.localName || project.status) && (
-        <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
-          {project.localName && <span>{project.title}</span>}
-          <StatusLabel status={project.status} />
-        </p>
+const ProjectRow = ({
+  project,
+  index,
+  headingLevel = 2,
+}: {
+  project: ProjectEntry
+  index: number
+  headingLevel?: 2 | 3
+}) => {
+  const Heading = headingLevel === 3 ? 'h3' : 'h2'
+  return (
+    <Link
+      href={`/projects/${project.slug}`}
+      className={cn(
+        'group -mx-4 grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-x-4 rounded-lg px-4 py-7',
+        'md:grid-cols-[2rem_7rem_minmax(0,1fr)_16rem] md:grid-rows-[auto_1fr] md:items-start md:gap-x-8 md:py-10',
+        // No hover wash: the letter and the title's squiggle are the row's
+        // answer. Pressing still gives, which is feedback rather than hover.
+        'ease-snappy transition-[scale,background-color] duration-150 active:scale-[0.99] active:bg-muted/60',
       )}
-    </div>
+    >
+      <span className="hidden pt-1 font-mono text-xs text-muted-foreground tabular-nums md:row-span-2 md:block">
+        {String(index).padStart(2, '0')}
+      </span>
 
-    {/* The arrow is for a phone, which has no hover to reveal a link by. On
-        a pointer device the letter's lift is the row's answer; a turning
-        arrow beside it made three responses to one hover. */}
-    <ArrowRight className="size-4 text-muted-foreground md:hidden" />
+      <ProjectMark
+        project={project}
+        // Level with the first line of a name that wraps, not its middle.
+        className="size-14 self-start text-4xl md:row-span-2 md:size-28 md:text-8xl"
+      />
 
-    <div className="col-span-full mt-4 md:col-span-1 md:col-start-3 md:row-start-2 md:mt-3">
-      <p className="line-clamp-3 max-w-prose text-pretty text-muted-foreground md:line-clamp-2">
-        {project.abstract}
-      </p>
-      {project.award && <AwardPill title={project.award.title} className="mt-4" />}
-    </div>
-
-    <dl className="col-span-full mt-5 flex flex-col gap-3 text-sm text-muted-foreground md:col-span-1 md:col-start-4 md:row-span-2 md:row-start-1 md:mt-0 md:pt-1.5">
-      {project.themes.length > 0 && (
-        <div>
-          <dt className="sr-only">Research Themes</dt>
-          <dd className="text-pretty">{project.themes.join(', ')}</dd>
-        </div>
-      )}
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 md:flex-col md:items-start md:gap-y-3">
-        {project.team.length > 0 && (
-          <div>
-            <dt className="sr-only">Team</dt>
-            <dd className="flex items-center gap-2.5">
-              <PersonFaces people={project.team} max={3} />
-              {project.leadResearcher && (
-                <span>
-                  Led by <span className="text-foreground">{project.leadResearcher}</span>
-                </span>
-              )}
-              {project.team.length > 1 && (
-                <span className="sr-only">, {project.team.length} people</span>
-              )}
-            </dd>
-          </div>
-        )}
-        {project.publicationCount > 0 && (
-          <div>
-            <dt className="sr-only">Output</dt>
-            <dd>
-              <PublicationCount count={project.publicationCount} />
-            </dd>
-          </div>
+      <div className="min-w-0">
+        {/* The local name is Bengali: `lang` so it is voiced, not spelled. */}
+        <Heading
+          lang={project.localName ? 'bn' : undefined}
+          className="font-display text-2xl leading-tight md:text-3xl"
+        >
+          <SquiggleText>{project.localName ?? project.title}</SquiggleText>
+        </Heading>
+        {(project.localName || project.status) && (
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
+            {project.localName && <span>{project.title}</span>}
+            <StatusLabel status={project.status} />
+          </p>
         )}
       </div>
-    </dl>
-  </Link>
-)
+
+      {/* The arrow is for a phone, which has no hover to reveal a link by. On
+        a pointer device the letter's lift is the row's answer; a turning
+        arrow beside it made three responses to one hover. */}
+      <ArrowRight className="size-4 text-muted-foreground md:hidden" />
+
+      <div className="col-span-full mt-4 md:col-span-1 md:col-start-3 md:row-start-2 md:mt-3">
+        <p className="line-clamp-3 max-w-prose text-pretty text-muted-foreground md:line-clamp-2">
+          {project.abstract}
+        </p>
+        {project.award && <AwardPill title={project.award.title} className="mt-4" />}
+      </div>
+
+      <dl className="col-span-full mt-5 flex flex-col gap-3 text-sm text-muted-foreground md:col-span-1 md:col-start-4 md:row-span-2 md:row-start-1 md:mt-0 md:pt-1.5">
+        {project.themes.length > 0 && (
+          <div>
+            <dt className="sr-only">Research Themes</dt>
+            <dd className="text-pretty">{project.themes.join(', ')}</dd>
+          </div>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 md:flex-col md:items-start md:gap-y-3">
+          {project.team.length > 0 && (
+            <div>
+              <dt className="sr-only">Team</dt>
+              <dd className="flex items-center gap-2.5">
+                <PersonFaces people={project.team} max={3} />
+                {project.leadResearcher && (
+                  <span>
+                    Led by <span className="text-foreground">{project.leadResearcher}</span>
+                  </span>
+                )}
+                {project.team.length > 1 && (
+                  <span className="sr-only">, {project.team.length} people</span>
+                )}
+              </dd>
+            </div>
+          )}
+          {project.publicationCount > 0 && (
+            <div>
+              <dt className="sr-only">Output</dt>
+              <dd>
+                <PublicationCount count={project.publicationCount} />
+              </dd>
+            </div>
+          )}
+        </div>
+      </dl>
+    </Link>
+  )
+}
 
 // ─── Directory (URL-backed) ──────────────────────────────────────────────────
 
@@ -402,10 +418,14 @@ const ProjectDirectory = (
   const initialStatus: StatusFilter =
     rawStatus === 'ongoing' || rawStatus === 'completed' ? rawStatus : 'all'
 
+  const themeParam = searchParams.get('theme')
+  const urlKey = `${themeParam ?? ''}|${initialStatus}`
+
   return (
     <ProjectIndex
+      key={urlKey}
       {...props}
-      initialTheme={searchParams.get('theme')}
+      initialTheme={themeParam}
       initialStatus={initialStatus}
       onFiltersChange={({ theme, status }) => {
         const sp = new URLSearchParams()

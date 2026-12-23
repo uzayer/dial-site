@@ -228,7 +228,7 @@ function toPublication(doc: PayloadPublication, media: MediaById): Publication {
     id: doc.id,
     title: doc.title,
     abstract: doc.abstract ?? null,
-    authors: doc.authors
+    authors: (doc.authors ?? [])
       .toSorted((a, b) => (a.authorPosition ?? 0) - (b.authorPosition ?? 0))
       .map((author) => ({
         teamMember: refId(author.teamMember),
@@ -419,7 +419,8 @@ function toLabInfo(doc: PayloadLabInfo): LabInfo {
   const address = [doc.location?.address, doc.location?.city, doc.location?.country]
     .filter(Boolean)
     .join(', ')
-  const foundedYear = doc.foundingDate ? Number(doc.foundingDate.slice(0, 4)) : null
+  const parsedYear = doc.foundingDate ? Number(doc.foundingDate.slice(0, 4)) : NaN
+  const foundedYear = Number.isFinite(parsedYear) ? parsedYear : null
   return {
     name: doc.name || DIAL_PROSE.name,
     shortName: doc.shortName || DIAL_PROSE.shortName,

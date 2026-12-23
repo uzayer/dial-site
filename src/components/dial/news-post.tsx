@@ -53,8 +53,10 @@ export function NewsPost({ entry, newer, older }: NewsPostData) {
           <Link href="/news" className="transition-colors hover:text-foreground">
             News
           </Link>
-          <ChevronRight className="size-3.5 shrink-0" />
-          <span className="min-w-0 truncate text-foreground">{entry.title}</span>
+          <ChevronRight aria-hidden className="size-3.5 shrink-0" />
+          <span aria-current="page" className="min-w-0 truncate text-foreground">
+            {entry.title}
+          </span>
         </nav>
       </div>
 

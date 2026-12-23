@@ -3,12 +3,13 @@ import {
   labJsonLd,
   personJsonLd,
   publicationCitationMeta,
+  publicationJsonLd,
   type JsonLd,
 } from '@labkit/core/seo'
 
 import { serverUrl } from '@/config/server'
+import { getDial, type Dial } from '@/lib/dial/data/get'
 import type { LabInfo, Publication, Team } from '@/lib/dial/data'
-import type { Dial } from '@/lib/dial/data/get'
 
 /**
  * What search engines read about DIAL's pages. LabKit's builders decide what is
@@ -17,12 +18,12 @@ import type { Dial } from '@/lib/dial/data/get'
  */
 
 type PublicationDoc = Parameters<typeof publicationCitationMeta>[0]
+type PublicationJsonLdDoc = Parameters<typeof publicationJsonLd>[0]
 type TeamDoc = Parameters<typeof personJsonLd>[0]
 type LabInfoDoc = Parameters<typeof labJsonLd>[0]
 
-/** The tags Google Scholar and Zotero read from a paper's page, for `Metadata.other`. */
-export function scholarTags(pub: Publication, { getTeamMember, getVenue }: Dial) {
-  const doc = {
+function toPublicationDoc(pub: Publication, { getTeamMember, getVenue }: Dial) {
+  return {
     ...pub,
     authors: pub.authors.map(({ teamMember, customAuthor }) => ({
       teamMember: teamMember ? getTeamMember(teamMember) : null,
@@ -31,9 +32,33 @@ export function scholarTags(pub: Publication, { getTeamMember, getVenue }: Dial)
     venue: pub.venue ? getVenue(pub.venue) : null,
     pdf: { type: 'link', link: pub.pdf?.link },
   }
+}
+
+/** The tags Google Scholar and Zotero read from a paper's page, for `Metadata.other`. */
+export function scholarTags(pub: Publication, dial: Dial) {
+  const doc = toPublicationDoc(pub, dial)
   return citationMetaToOther(
     publicationCitationMeta(doc as unknown as PublicationDoc, { siteUrl: serverUrl }),
   )
+}
+
+/** ScholarlyArticle JSON-LD for a paper's page. */
+export function publicationStructuredData(pub: Publication, dial: Dial): JsonLd {
+  const doc = toPublicationDoc(pub, dial)
+  return publicationJsonLd(doc as unknown as PublicationJsonLdDoc, {
+    siteUrl: serverUrl,
+    url: `${serverUrl}/publications/${pub.id}`,
+  })
+}
+
+/** Page title + description from a Research Theme's Payload record. */
+export async function themeMetadata(slug: string, fallbackTitle: string) {
+  const { getResearchThemeBySlug } = await getDial()
+  const theme = getResearchThemeBySlug(slug)
+  return {
+    title: theme?.title ?? fallbackTitle,
+    ...(theme?.shortDescription ? { description: theme.shortDescription } : {}),
+  }
 }
 
 /** One person's page. Core leaves the email out unless asked. */

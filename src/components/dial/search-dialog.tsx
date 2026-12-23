@@ -249,14 +249,14 @@ function Palette({
           <kbd className="hidden rounded-sm border border-border px-1 py-0.5 font-sans text-xs leading-none pointer-fine:inline">
             Esc
           </kbd>
-          <X className="size-4 pointer-fine:hidden" />
+          <X aria-hidden className="size-4 pointer-fine:hidden" />
         </DialogClose>
       </div>
       <div className="mx-4 border-t-[1.5px] border-ink/55 sm:mx-6">
         <Command.List
           ref={listRef}
           label="Results"
-          className="scroll-fade-y max-h-[min(30rem,calc(100dvh-10rem))] overflow-y-auto overscroll-contain pb-3 outline-none"
+          className="max-h-[min(30rem,calc(100dvh-10rem))] overflow-y-auto overscroll-contain pb-3 outline-none"
         >
           {status === 'ready' && (
             <Command.Empty className="py-10 text-center text-sm text-muted-foreground">

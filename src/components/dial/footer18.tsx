@@ -75,16 +75,31 @@ const Footer18 = async ({ className }: Footer18Props) => {
                 <div key={column.title}>
                   <p className="text-sm font-semibold">{column.title}</p>
                   <ul className="mt-4 flex flex-col gap-4">
-                    {column.links.map((link) => (
-                      <li key={link.name}>
-                        <Link
-                          href={link.href}
-                          className="block text-sm leading-normal text-foreground/80 transition-colors hover:text-foreground"
-                        >
-                          {link.name}
-                        </Link>
-                      </li>
-                    ))}
+                    {column.links.map((link) => {
+                      const external = /^https?:\/\//.test(link.href)
+                      return (
+                        <li key={link.name}>
+                          {external ? (
+                            <a
+                              href={link.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="block text-sm leading-normal text-foreground/80 transition-colors hover:text-foreground"
+                            >
+                              {link.name}
+                              <span className="sr-only"> (opens in a new tab)</span>
+                            </a>
+                          ) : (
+                            <Link
+                              href={link.href}
+                              className="block text-sm leading-normal text-foreground/80 transition-colors hover:text-foreground"
+                            >
+                              {link.name}
+                            </Link>
+                          )}
+                        </li>
+                      )
+                    })}
                   </ul>
                 </div>
               ))}
@@ -104,12 +119,19 @@ const Footer18 = async ({ className }: Footer18Props) => {
             &copy; 2026 {labInfo.name}, {labInfo.institution}. All rights reserved.
           </p>
           <p className="shrink-0">
-            made with ❤️ by{' '}
+            made with{' '}
+            <span role="img" aria-label="love">
+              ❤️
+            </span>{' '}
+            by{' '}
             <a
               href="https://autana.works"
+              target="_blank"
+              rel="noopener noreferrer"
               className="text-foreground/80 transition-colors hover:text-foreground"
             >
               autana.works
+              <span className="sr-only"> (opens in a new tab)</span>
             </a>
           </p>
         </div>

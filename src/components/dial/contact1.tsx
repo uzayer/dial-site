@@ -128,6 +128,7 @@ const Contact1 = ({
 }: Contact1Props) => {
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [turnstileToken, setTurnstileToken] = useState('')
+  const [turnstileKey, setTurnstileKey] = useState(0)
   // Bot honeypot: people never see or fill it (docs/guides/forms.md).
   const [website, setWebsite] = useState('')
 
@@ -174,8 +175,12 @@ const Contact1 = ({
         }
       }
       setIsSubmitted(true)
+      setTurnstileToken('')
+      setTurnstileKey((k) => k + 1)
       form.reset()
     } catch {
+      setTurnstileToken('')
+      setTurnstileKey((k) => k + 1)
       form.setError('root', {
         message: email
           ? `Something went wrong. Please try again, or email ${email}.`
@@ -395,6 +400,7 @@ const Contact1 = ({
 
               {TURNSTILE_SITE_KEY && (
                 <Turnstile
+                  key={turnstileKey}
                   sitekey={TURNSTILE_SITE_KEY}
                   refreshExpired="auto"
                   onVerify={setTurnstileToken}

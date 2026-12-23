@@ -35,15 +35,16 @@ export const metadata = {
 }
 
 export default async function PublicationsPage() {
-  const { team, publicationsByYear, highlightAuthors, creditedName, toPublicationYears } =
+  const { publicTeam, publicationsByYear, highlightAuthors, creditedName, toPublicationYears } =
     await getDial()
+  const visibleTeam = publicTeam()
   const yearGroups = toPublicationYears(publicationsByYear())
   const years = yearGroups.map((g) => Number(g.year)).filter(Number.isFinite)
   const firstYear = Math.min(...years)
   const lastYear = Math.max(...years)
   const publicationCount = yearGroups.reduce((n, g) => n + g.publications.length, 0)
   const scholarLinks = SCHOLAR_ORDER.flatMap((slug) => {
-    const member = team.find((m) => m.slug === slug)
+    const member = visibleTeam.find((m) => m.slug === slug)
     const url = member?.socials?.find((s) => s.platform === 'google-scholar')?.url
     return member && url
       ? [{ name: creditedName(member), slug: member.slug, photo: member.photo, url }]
@@ -79,7 +80,11 @@ export default async function PublicationsPage() {
                   >
                     <PersonFace name={link.name} seed={link.slug} photo={link.photo} size="sm" />
                     {link.name}
-                    <ArrowUpRight className="ease-snappy size-3.5 text-muted-foreground transition-transform duration-200 group-hover:translate-x-px group-hover:-translate-y-px group-hover:text-current" />
+                    <span className="sr-only"> (opens in a new tab)</span>
+                    <ArrowUpRight
+                      aria-hidden
+                      className="ease-snappy size-3.5 text-muted-foreground transition-transform duration-200 group-hover:translate-x-px group-hover:-translate-y-px group-hover:text-current"
+                    />
                   </a>
                 </li>
               ))}
@@ -94,7 +99,10 @@ export default async function PublicationsPage() {
           download
           className="group mt-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
         >
-          <Download className="ease-snappy size-3.5 transition-transform duration-200 group-hover:translate-y-px" />
+          <Download
+            aria-hidden
+            className="ease-snappy size-3.5 transition-transform duration-200 group-hover:translate-y-px"
+          />
           <span className="relative">
             Download all {publicationCount} as BibTeX
             <SquiggleUnderline />
@@ -105,7 +113,13 @@ export default async function PublicationsPage() {
 
       <ScrollRuler />
 
-      <Suspense>
+      <Suspense
+        fallback={
+          <div className="container py-16 text-sm text-muted-foreground" role="status">
+            Loading publications…
+          </div>
+        }
+      >
         <PublicationsSectionWithUrl
           yearGroups={yearGroups}
           highlightAuthors={highlightAuthors()}

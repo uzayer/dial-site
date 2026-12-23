@@ -100,7 +100,9 @@ export const ProjectSheet = ({ projects }: { projects: ProjectSheetEntry[] }) =>
     <ul
       className="divide-y divide-border border-t border-border [@media(hover:hover)_and_(min-width:64rem)]:w-[calc(50%-1.5rem)]"
       onPointerLeave={() => setActive(null)}
-      onBlur={() => setActive(null)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setActive(null)
+      }}
     >
       {projects.map((project, i) => {
         const frame = FRAMES[i % FRAMES.length]

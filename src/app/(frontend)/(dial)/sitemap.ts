@@ -19,7 +19,6 @@ const PAGES = [
   '/news',
   '/join-us',
   '/contact',
-  '/design-system',
 ]
 
 /** Every page of the site, for search engines. */

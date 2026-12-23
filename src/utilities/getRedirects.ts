@@ -2,6 +2,8 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { unstable_cache } from 'next/cache'
 
+const deploymentKey = process.env.VERCEL_DEPLOYMENT_ID ?? process.env.VERCEL_GIT_COMMIT_SHA ?? ''
+
 export async function getRedirects(depth = 1) {
   const payload = await getPayload({ config: configPromise })
 
@@ -10,7 +12,7 @@ export async function getRedirects(depth = 1) {
     depth,
     limit: 0,
     pagination: false,
-    overrideAccess: true,
+    overrideAccess: false,
   })
 
   return redirects
@@ -22,6 +24,7 @@ export async function getRedirects(depth = 1) {
  * Cache all redirects together to avoid multiple fetches.
  */
 export const getCachedRedirects = () =>
-  unstable_cache(async () => getRedirects(), ['redirects'], {
+  unstable_cache(async () => getRedirects(), ['redirects', deploymentKey], {
     tags: ['redirects'],
+    revalidate: 3600,
   })

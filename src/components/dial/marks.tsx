@@ -116,7 +116,7 @@ export const SquiggleText = ({
         words. `--squiggle-ink` re-inks the stroke, for a Theme's own ink. */}
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-0 text-[var(--squiggle-ink,var(--ink))]"
+        className="pointer-events-none absolute inset-0 text-[var(--squiggle-ink,var(--ink))] select-none"
       >
         {arrow ? (
           <>

@@ -98,9 +98,15 @@ export const TextLink = ({
         <SquiggleUnderline />
       </span>
       {external ? (
-        <ArrowUpRight className="ease-snappy size-4 translate-y-0.5 opacity-60 transition-[transform,opacity] duration-200 group-hover:translate-y-0 group-hover:opacity-100" />
+        <>
+          <span className="sr-only"> (opens in a new tab)</span>
+          <ArrowUpRight
+            aria-hidden
+            className="ease-snappy size-4 translate-y-0.5 opacity-60 transition-[transform,opacity] duration-200 group-hover:translate-y-0 group-hover:opacity-100"
+          />
+        </>
       ) : (
-        <ArrowRight className="arrow-ne size-4" />
+        <ArrowRight aria-hidden className="arrow-ne size-4" />
       )}
     </>
   )

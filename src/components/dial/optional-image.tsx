@@ -86,15 +86,16 @@ const OptionalImage = ({
   /** Width over height, which holds the photo's place until it loads. */
   aspectRatio?: number
 }) => {
-  const [failed, setFailed] = useState(false)
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const failed = failedSrc === src
   const ref = useRef<HTMLImageElement>(null)
 
   // A server-rendered <img> can fail before hydration attaches onError. A lazy
   // image that has not started loading has no currentSrc, so it is not a failure.
   useEffect(() => {
     const img = ref.current
-    if (img?.complete && img.currentSrc && img.naturalWidth === 0) setFailed(true)
-  }, [])
+    if (img?.complete && img.currentSrc && img.naturalWidth === 0) setFailedSrc(src)
+  }, [src])
 
   if (failed) return fallback ?? null
   const responsive = sizes ? responsiveSource(src, sizes) : null
@@ -113,7 +114,7 @@ const OptionalImage = ({
           fetchPriority={priority ? 'high' : 'auto'}
           decoding="async"
           style={aspectRatio ? { aspectRatio } : undefined}
-          onError={() => setFailed(true)}
+          onError={() => setFailedSrc(src)}
           className={cn('w-full object-cover', className)}
         />
       </div>

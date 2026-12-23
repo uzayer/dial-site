@@ -36,7 +36,12 @@ export async function personCard(slug: string): Promise<OgCard | undefined> {
   const d = await getDial()
   const member = d.getTeamMemberBySlug(slug)
   if (!member || member.displayInWebsite === false) return undefined
-  return { eyebrow: 'People', title: member.name, description: member.title, art: 'bloom' }
+  return {
+    eyebrow: 'People',
+    title: d.creditedName(member),
+    description: member.title,
+    art: 'bloom',
+  }
 }
 
 export async function projectCard(slug: string): Promise<OgCard | undefined> {

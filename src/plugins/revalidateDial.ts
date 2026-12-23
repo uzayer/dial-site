@@ -6,6 +6,7 @@ import { DIAL_CACHE_TAG } from '@/lib/dial/data/tag'
 /** Every collection and global `loadDialRecords` reads (src/lib/dial/data/load.ts). */
 const DIAL_COLLECTIONS = new Set([
   'awards',
+  'forms',
   'grants',
   'media',
   'news',
@@ -41,6 +42,14 @@ function revalidateDial() {
   }
 }
 
+function revalidateRedirects() {
+  try {
+    revalidateTag('redirects', { expire: 0 })
+  } catch {
+    // No Next.js request scope: see above.
+  }
+}
+
 /**
  * Adds the hooks from here rather than in each collection's config, so the
  * cache's dependency list sits next to the loader it mirrors.
@@ -48,6 +57,16 @@ function revalidateDial() {
 export const revalidateDialPlugin: Plugin = (config) => ({
   ...config,
   collections: config.collections?.map((collection): CollectionConfig => {
+    if (collection.slug === 'redirects') {
+      return {
+        ...collection,
+        hooks: {
+          ...collection.hooks,
+          afterChange: [...(collection.hooks?.afterChange ?? []), revalidateRedirects],
+          afterDelete: [...(collection.hooks?.afterDelete ?? []), revalidateRedirects],
+        },
+      }
+    }
     if (!DIAL_COLLECTIONS.has(collection.slug)) return collection
     return {
       ...collection,

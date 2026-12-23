@@ -23,16 +23,23 @@ const AlumniGrid = ({ alumni, className }: AlumniGridProps) => {
 
   return (
     <table className={cn('w-full border-collapse text-left', className)}>
+      <caption className="sr-only">DIAL alumni and their current positions</caption>
       <thead>
         <tr className="border-b border-border text-sm text-muted-foreground">
-          <th className="w-20 pb-3 font-normal">Left</th>
-          <th className="pb-3 font-normal">Name</th>
-          <th className="hidden pb-3 font-normal md:table-cell">Now</th>
+          <th scope="col" className="w-20 pb-3 font-normal">
+            Left
+          </th>
+          <th scope="col" className="pb-3 font-normal">
+            Name
+          </th>
+          <th scope="col" className="hidden pb-3 font-normal md:table-cell">
+            Now
+          </th>
         </tr>
       </thead>
       <tbody>
         {sorted.map((person) => (
-          <tr key={person.name} className="border-b border-border align-top">
+          <tr key={person.slug ?? person.name} className="border-b border-border align-top">
             <td className="py-4 font-mono text-xs text-muted-foreground tabular-nums">
               {person.alumniYear ?? '-'}
             </td>

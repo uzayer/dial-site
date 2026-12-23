@@ -31,13 +31,22 @@ export type { NewsEntry, NewsType }
  * record carries that as its own link (`SourceLink`) rather than on the title:
  * one title, one destination, so a click is never a guess about where it goes.
  */
-function EntryTitle({ entry, className }: { entry: NewsEntry; className?: string }) {
+function EntryTitle({
+  entry,
+  className,
+  level = 3,
+}: {
+  entry: NewsEntry
+  className?: string
+  level?: 3 | 4
+}) {
+  const Heading = level === 4 ? 'h4' : 'h3'
   return (
-    <h3 className={cn('font-display text-2xl leading-snug text-balance', className)}>
+    <Heading className={cn('font-display text-2xl leading-snug text-balance', className)}>
       <Link href={`/news/${entry.slug}`} className="group block w-fit">
         <SquiggleText>{entry.title}</SquiggleText>
       </Link>
-    </h3>
+    </Heading>
   )
 }
 
@@ -49,11 +58,11 @@ function SourceLink({ entry }: { entry: NewsEntry }) {
       href={entry.url}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`Source for ${entry.title}`}
+      aria-label={`Source for ${entry.title} (opens in a new tab)`}
       className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
     >
       Source
-      <ArrowUpRight className="size-4" />
+      <ArrowUpRight aria-hidden className="size-4" />
     </a>
   )
 }
@@ -122,6 +131,10 @@ export function NewsFeed({ entries }: { entries: NewsEntry[] }) {
             value={activeType}
             onChange={setActiveType}
           />
+          <p aria-live="polite" className="sr-only">
+            Showing {archive.length} {archive.length === 1 ? 'item' : 'items'}
+            {activeType !== 'all' ? ` in ${TYPE_LABELS[activeType]}` : ''}
+          </p>
         </div>
 
         {years.map((year) => (
@@ -144,12 +157,12 @@ export function NewsFeed({ entries }: { entries: NewsEntry[] }) {
                         {formatInYear(entry.date, entry.datePrecision)}
                       </time>
                       <span className={cn('news-row-kind', TYPE_INK[entry.type])}>
-                        <span className="size-1.5 rounded-full bg-current" />
+                        <span aria-hidden className="size-1.5 rounded-full bg-current" />
                         {TYPE_LABELS[entry.type]}
                       </span>
                     </div>
                     <div className="max-w-prose">
-                      <EntryTitle entry={entry} />
+                      <EntryTitle entry={entry} level={4} />
                       <p className="mt-2 text-pretty text-muted-foreground">{entry.description}</p>
                       {entry.photo && (
                         <Link

@@ -37,7 +37,9 @@ export function FadeScroller({
     const pos = horizontal ? el.scrollLeft : el.scrollTop
     const size = horizontal ? el.clientWidth : el.clientHeight
     const total = horizontal ? el.scrollWidth : el.scrollHeight
-    setFade({ start: pos > 4, end: pos + size < total - 4 })
+    const start = pos > 4
+    const end = pos + size < total - 4
+    setFade((prev) => (prev.start === start && prev.end === end ? prev : { start, end }))
   }, [horizontal])
 
   useEffect(() => {

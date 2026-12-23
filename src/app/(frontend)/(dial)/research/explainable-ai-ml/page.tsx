@@ -1,6 +1,8 @@
 import { ThemePage } from '@/components/dial/theme-page'
+import { themeMetadata } from '@/lib/dial/seo'
 
-export const metadata = { title: 'Explainable AI & Machine Learning' }
+export const generateMetadata = () =>
+  themeMetadata('explainable-ai-ml', 'Explainable AI & Machine Learning')
 
 // One of DIAL's nine explicit Research Theme routes (labs/dial/frontend.md).
 // Its text and records come from Payload.

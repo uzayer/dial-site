@@ -23,7 +23,9 @@ export async function generateMetadata({ params }: Props) {
   const { getTeamMemberBySlug, creditedName } = await getDial()
   const { slug } = await params
   const member = getTeamMemberBySlug(slug)
-  return member ? { title: creditedName(member), description: member.title } : {}
+  return member && member.displayInWebsite !== false
+    ? { title: creditedName(member), description: member.title }
+    : {}
 }
 
 export default async function MemberPage({ params }: Props) {

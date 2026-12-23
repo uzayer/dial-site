@@ -11,5 +11,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const { getPublication, citationsFor } = await getDial()
   const pub = getPublication(id)
   if (!pub) return Response.json({ error: 'Not found' }, { status: 404 })
-  return Response.json(citationsFor(pub))
+  return Response.json(citationsFor(pub), {
+    headers: {
+      'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+    },
+  })
 }

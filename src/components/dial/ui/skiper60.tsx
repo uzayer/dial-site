@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useInView, useReducedMotion } from 'motion/react'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useId, useRef, useState } from 'react'
 
 import { cn } from '@/utils'
 
@@ -280,6 +280,7 @@ type Skiper60RailProps = {
 const Skiper60Rail = ({ items, className }: Skiper60RailProps) => {
   const [activeTerm, setActiveTerm] = useState(0)
   const reduceMotion = useReducedMotion()
+  const layoutId = `${useId()}-active-rail-term`
 
   useEffect(() => {
     const passed = new Map<Element, boolean>()
@@ -307,7 +308,7 @@ const Skiper60Rail = ({ items, className }: Skiper60RailProps) => {
           <a href={`#${item.id}`} aria-current={activeTerm === index ? 'location' : undefined}>
             {activeTerm === index && (
               <motion.span
-                layoutId="active-rail-term"
+                layoutId={layoutId}
                 className="absolute top-1/2 -left-[1.5px] inline-block h-5 w-[2px] -translate-y-1/2 rounded-2xl bg-foreground"
                 transition={
                   reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 400, damping: 30 }

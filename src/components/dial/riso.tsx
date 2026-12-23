@@ -1,3 +1,5 @@
+import { useId } from 'react'
+
 import { cn } from '@/lib/utils'
 
 /**
@@ -260,8 +262,9 @@ export function RisoArt({
   className?: string
 }) {
   const Composition = RISO_COMPOSITIONS[variant]
-  // Pattern ids must be unique per variant, since several can share a page.
-  const id = `riso-${variant}`
+  const uid = useId()
+  // Pattern ids must be unique per instance, since several can share a page.
+  const id = `riso-${variant}-${uid}`
   return (
     <svg aria-hidden viewBox="0 0 208 208" className={cn('text-ink size-64', className)}>
       <Composition id={id} />

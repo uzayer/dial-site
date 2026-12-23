@@ -11,7 +11,7 @@ const INKS = [
   'text-ink',
   'text-ink-blue',
   'text-ink-violet',
-  'text-ink-yellow',
+  'text-ink-yellow-text',
   'text-brand',
 ] as const
 const TINTS = [

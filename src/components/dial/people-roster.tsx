@@ -164,6 +164,7 @@ function RosterEntry({ member }: { member: TeamMember }) {
                 href={member.scholar}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label={`${member.name} on Google Scholar (opens in a new tab)`}
                 className="text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
               >
                 Scholar
@@ -174,6 +175,7 @@ function RosterEntry({ member }: { member: TeamMember }) {
                 href={member.site}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label={`${member.name}'s website (opens in a new tab)`}
                 className="text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
               >
                 Website

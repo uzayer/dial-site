@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ChevronDown } from 'lucide-react'
 
@@ -30,12 +30,17 @@ export function ExpandableList({
 }) {
   const [active, setActive] = useState<number | null>(defaultOpen)
   const reduceMotion = useReducedMotion()
-  const transition = { duration: reduceMotion ? 0.15 : 0.25, ease: [0.23, 1, 0.32, 1] as const }
+  const baseId = useId()
+  const transition = reduceMotion
+    ? { duration: 0 }
+    : { duration: 0.25, ease: [0.23, 1, 0.32, 1] as const }
 
   return (
     <ul className={cn('flex flex-col', className)}>
       {items.map((item, i) => {
         const open = active === i
+        const triggerId = `${baseId}-trigger-${i}`
+        const panelId = `${baseId}-panel-${i}`
         // The open card and its neighbours round off, so the stack reads as
         // cards rather than one ruled block.
         const roundTop = i === 0 || open || (active !== null && i === active + 1)
@@ -55,8 +60,10 @@ export function ExpandableList({
             className="border-paper-line overflow-hidden border bg-card"
           >
             <button
+              id={triggerId}
               type="button"
               aria-expanded={open}
+              aria-controls={panelId}
               onClick={() => setActive(open ? null : i)}
               className="ease-snappy flex w-full items-center gap-4 px-5 py-4 text-left transition-colors duration-150"
             >
@@ -65,7 +72,7 @@ export function ExpandableList({
               <ChevronDown
                 aria-hidden
                 className={cn(
-                  'ease-snappy size-4 shrink-0 text-muted-foreground transition-transform duration-200',
+                  'ease-snappy size-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none',
                   open && 'rotate-180',
                 )}
               />
@@ -75,9 +82,20 @@ export function ExpandableList({
               {open && (
                 <motion.div
                   key="body"
-                  initial={{ height: 0, opacity: 0, filter: 'blur(2px)' }}
-                  animate={{ height: 'auto', opacity: 1, filter: 'blur(0px)' }}
-                  exit={{ height: 0, opacity: 0, filter: 'blur(2px)' }}
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={triggerId}
+                  initial={
+                    reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0, filter: 'blur(2px)' }
+                  }
+                  animate={
+                    reduceMotion
+                      ? { opacity: 1 }
+                      : { height: 'auto', opacity: 1, filter: 'blur(0px)' }
+                  }
+                  exit={
+                    reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0, filter: 'blur(2px)' }
+                  }
                   transition={transition}
                 >
                   <p className="px-5 pb-5 pl-14 text-pretty text-muted-foreground">{item.body}</p>

@@ -223,13 +223,71 @@ function unbraceWords(value: string): string {
   return `{${inner[1].replace(/\{([A-Z][a-z]*)\}/g, '$1')}}`
 }
 
+const MEMO_LIMIT = 500
+
+function escapeBibTeXValue(value: string): string {
+  // Collapse embedded newlines so generated entries stay valid single-line fields.
+  let next = value.replace(/\r?\n\s*/g, ' ')
+  // Escape bare LaTeX special characters, leaving already-escaped sequences intact.
+  next = next.replace(/\\(?![&%#$_{}~^\\])/g, '\\textbackslash{}')
+  next = next.replace(/(?<!\\)([&%#$_])/g, '\\$1')
+  next = next.replace(/(?<!\\)~/g, '\\textasciitilde{}')
+  next = next.replace(/(?<!\\)\^/g, '\\textasciicircum{}')
+  // Balance braces inside the outer {...} delimiter so unbalanced text cannot close the entry.
+  const wrapped = next.match(/^\{([\s\S]*)\}$/)
+  if (wrapped) {
+    let depth = 0
+    let out = ''
+    for (let i = 0; i < wrapped[1].length; i++) {
+      const ch = wrapped[1][i]
+      if (ch === '{' && wrapped[1][i - 1] !== '\\') {
+        depth++
+        out += ch
+      } else if (ch === '}' && wrapped[1][i - 1] !== '\\') {
+        if (depth > 0) {
+          depth--
+          out += ch
+        } else {
+          out += '\\}'
+        }
+      } else {
+        out += ch
+      }
+    }
+    if (depth > 0) {
+      let remaining = depth
+      out = out
+        .split('')
+        .reverse()
+        .map((ch) => {
+          if (ch === '{' && remaining > 0) {
+            remaining--
+            return '{\\'
+          }
+          return ch
+        })
+        .reverse()
+        .join('')
+    }
+    next = `{${out}}`
+  }
+  return next
+}
+
 export function tidyBibTeX(raw: string): string {
   const lines = raw.trim().split('\n')
   const head = lines[0]
   const fields = new Map<string, string>()
+  let currentKey: string | null = null
   for (const line of lines.slice(1, -1)) {
-    const match = line.match(/^\s*([\w-]+)\s*=\s*(.*?),?$/)
-    if (match) fields.set(match[1], match[2])
+    const match = line.match(/^\s*([\w-]+)\s*=\s*(.*?)(?:,)?$/)
+    if (match) {
+      currentKey = match[1]
+      fields.set(currentKey, match[2])
+    } else if (currentKey) {
+      const prev = fields.get(currentKey) ?? ''
+      fields.set(currentKey, `${prev} ${line.trim().replace(/,$/, '')}`)
+    }
   }
 
   for (const [name, value] of fields) {
@@ -240,7 +298,7 @@ export function tidyBibTeX(raw: string): string {
     // UTF-8 output leaves LaTeX's own specials bare, and a bare `&` in
     // "IEEE Security & Privacy" stops the reader's paper compiling. A DOI or
     // URL is read verbatim, so it keeps its underscores.
-    if (name !== 'doi' && name !== 'url') next = next.replace(/(?<!\\)([&%#$_])/g, '\\$1')
+    if (name !== 'doi' && name !== 'url') next = escapeBibTeXValue(next)
     // A page range is `--` in BibTeX; UTF-8 output hands back the en dash.
     if (name === 'pages') next = next.replace(/\s*[–—-]+\s*/g, '--')
     fields.set(name, next)
@@ -262,14 +320,14 @@ export function tidyBibTeX(raw: string): string {
     return i === -1 ? FIELD_ORDER.length : i
   }
   const names = [...fields.keys()].sort((a, b) => rank(a) - rank(b))
-  const width = Math.max(...names.map((name) => name.length))
+  const width = names.length > 0 ? Math.max(...names.map((name) => name.length)) : 0
 
   return [head, ...names.map((name) => `  ${name.padEnd(width)} = ${fields.get(name)},`), '}'].join(
     '\n',
   )
 }
 
-/** Formatted strings are a pure function of the input, so keep them per process. */
+/** Formatted strings are a pure function of the input, so keep a bounded cache per process. */
 const memo = new Map<string, Citations>()
 
 export function formatCitations(input: CitationInput): Citations {
@@ -297,6 +355,10 @@ export function formatCitations(input: CitationInput): Citations {
         new Cite({ ...csl, issued: monthOnly(csl.issued) }).format('bibtex', { format: 'text' }),
       ),
     ),
+  }
+  if (memo.size >= MEMO_LIMIT) {
+    const oldest = memo.keys().next().value
+    if (oldest !== undefined) memo.delete(oldest)
   }
   memo.set(key, citations)
   return citations

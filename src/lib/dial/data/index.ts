@@ -168,23 +168,46 @@ export function createDialData(records: DialRecords) {
     return venue.name
   }
 
-  /** Venues that have DIAL publications, most-published first. */
-  function venuesByPublicationCount(): Venue[] {
-    const count = (v: Venue) => publications.filter((p) => p.venue === v.id).length
-    return venues.filter((v) => count(v) > 0).sort((a, b) => count(b) - count(a))
+  const sortedPublicationsByYear = publications.toSorted(
+    (a, b) => b.year - a.year || a.title.localeCompare(b.title),
+  )
+  const papersByVenueId = new Map<string, Publication[]>()
+  for (const pub of sortedPublicationsByYear) {
+    if (!pub.venue) continue
+    const list = papersByVenueId.get(pub.venue)
+    if (list) list.push(pub)
+    else papersByVenueId.set(pub.venue, [pub])
   }
 
-  const publicationsByYear = (): Publication[] =>
-    publications.toSorted((a, b) => b.year - a.year || a.title.localeCompare(b.title))
+  const projectsByPublicationId = new Map<string, Project[]>()
+  for (const project of projects) {
+    for (const pubId of project.publications ?? []) {
+      const list = projectsByPublicationId.get(pubId)
+      if (list) list.push(project)
+      else projectsByPublicationId.set(pubId, [project])
+    }
+  }
+
+  /** Venues that have DIAL publications, most-published first. */
+  function venuesByPublicationCount(): Venue[] {
+    return venues
+      .filter((v) => (papersByVenueId.get(v.id)?.length ?? 0) > 0)
+      .sort(
+        (a, b) =>
+          (papersByVenueId.get(b.id)?.length ?? 0) - (papersByVenueId.get(a.id)?.length ?? 0),
+      )
+  }
+
+  const publicationsByYear = (): Publication[] => sortedPublicationsByYear
 
   const publicationsByTeamMember = (teamId: string): Publication[] =>
-    publicationsByYear().filter((pub) => publicationTeamIds(pub).includes(teamId))
+    sortedPublicationsByYear.filter((pub) => publicationTeamIds(pub).includes(teamId))
 
   const publicationsForProject = (project: Project): Publication[] =>
     resolveIds(project.publications, getPublication)
 
   const projectsForPublication = (pubId: string): Project[] =>
-    projects.filter((p) => p.publications?.includes(pubId))
+    projectsByPublicationId.get(pubId) ?? []
 
   /**
    * Research Themes of a publication: its own `themes`, plus the themes of every
@@ -197,11 +220,11 @@ export function createDialData(records: DialRecords) {
   }
 
   const publicationsByTheme = (themeId: string): Publication[] =>
-    publicationsByYear().filter((pub) => publicationThemeIds(pub).includes(themeId))
+    sortedPublicationsByYear.filter((pub) => publicationThemeIds(pub).includes(themeId))
 
   /** Featured publications, most recent first. */
   const featuredPublications = (): Publication[] =>
-    publicationsByYear().filter((pub) => pub.featured)
+    sortedPublicationsByYear.filter((pub) => pub.featured)
 
   /**
    * Other papers to read after this one: everything filed under a shared Research
@@ -210,7 +233,7 @@ export function createDialData(records: DialRecords) {
    */
   function relatedPublications(pub: Publication, limit = 4): Publication[] {
     const sameTheme = publicationThemeIds(pub).flatMap((id) => publicationsByTheme(id))
-    const sameVenue = pub.venue ? publicationsByYear().filter((p) => p.venue === pub.venue) : []
+    const sameVenue = pub.venue ? (papersByVenueId.get(pub.venue) ?? []) : []
     const seen = new Set([pub.id])
     const out: Publication[] = []
     for (const candidate of [...sameTheme, ...sameVenue]) {
@@ -256,14 +279,33 @@ export function createDialData(records: DialRecords) {
     return id ? getPublication(id) : undefined
   }
 
+  const awardsByPublicationId = new Map<string, Award[]>()
+  const sortedLabAwards = awards
+    .filter((a) => a.scope !== 'personal')
+    .sort((a, b) => b.year - a.year)
+  const labAwardsByVenueId = new Map<string, Award[]>()
+  for (const award of awards) {
+    const pub = awardPublication(award)
+    if (!pub) continue
+    const list = awardsByPublicationId.get(pub.id)
+    if (list) list.push(award)
+    else awardsByPublicationId.set(pub.id, [award])
+  }
+  for (const award of sortedLabAwards) {
+    const venueId = awardPublication(award)?.venue
+    if (!venueId) continue
+    const list = labAwardsByVenueId.get(venueId)
+    if (list) list.push(award)
+    else labAwardsByVenueId.set(venueId, [award])
+  }
+
   function awardsForPublication(pub: Publication): Award[] {
     const linked = resolveIds(pub.awards, getAward)
-    const byTitle = awards.filter((a) => awardPublication(a)?.id === pub.id)
+    const byTitle = awardsByPublicationId.get(pub.id) ?? []
     return [...new Set([...linked, ...byTitle])]
   }
 
-  const labAwards = (): Award[] =>
-    awards.filter((a) => a.scope !== 'personal').sort((a, b) => b.year - a.year)
+  const labAwards = (): Award[] => sortedLabAwards
 
   const awardsForTeamMember = (teamId: string): Award[] =>
     awards
@@ -398,12 +440,12 @@ export function createDialData(records: DialRecords) {
    */
   function venueRecords(limit?: number) {
     const records = venuesByPublicationCount().map((venue) => {
-      const papers = publications.filter((p) => p.venue === venue.id)
+      const papers = papersByVenueId.get(venue.id) ?? []
       return {
         venue,
         publicationCount: papers.length,
         years: yearRange(papers.map((p) => p.year)),
-        awards: labAwards().filter((a) => awardPublication(a)?.venue === venue.id),
+        awards: labAwardsByVenueId.get(venue.id) ?? [],
       }
     })
     return limit ? records.slice(0, limit) : records

@@ -44,6 +44,7 @@ import { getDial } from '@/lib/dial/data/get'
 export const metadata = {
   title: 'Design system and guidelines',
   description: "DIAL's logo, inks, type, hand-drawn marks and the rules for using them.",
+  robots: { index: false, follow: false },
 }
 
 /**

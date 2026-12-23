@@ -143,8 +143,10 @@ export function PublicationPost({ pub }: { pub: PublicationPostData }) {
           <Link href="/publications" className="transition-colors hover:text-foreground">
             Publications
           </Link>
-          <ChevronRight className="size-3.5 shrink-0" />
-          <span className="min-w-0 truncate text-foreground">{pub.title}</span>
+          <ChevronRight aria-hidden className="size-3.5 shrink-0" />
+          <span aria-current="page" className="min-w-0 truncate text-foreground">
+            {pub.title}
+          </span>
         </nav>
       </div>
 

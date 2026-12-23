@@ -16,9 +16,9 @@ const BeforeLogin: React.FC = () => {
             <br />
             Use these credentials below to log in as the demo user:
             <br />
-            <b>Email:</b> {demoCredentials.split(':')?.[0]}
+            <b>Email:</b> {demoCredentials.slice(0, demoCredentials.indexOf(':'))}
             <br />
-            <b>Password:</b> {demoCredentials.split(':')?.[1]}
+            <b>Password:</b> {demoCredentials.slice(demoCredentials.indexOf(':') + 1)}
             <br />
             The demo environment gets reset daily at 12:00 UTC and 00:00 UTC.
             <br />

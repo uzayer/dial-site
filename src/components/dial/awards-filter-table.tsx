@@ -95,28 +95,43 @@ export function AwardsFilterTable({ awards, yearRange }: AwardsFilterTableProps)
           onChange={(value) => setActiveCategory(value === 'all' ? null : (value as AwardCategory))}
         />
 
+        <p aria-live="polite" className="sr-only">
+          Showing {filtered.length} {filtered.length === 1 ? 'award' : 'awards'}
+          {activeCategory ? ` in ${categoryLabels[activeCategory]}` : ''}
+        </p>
+
         <table className="w-full border-collapse">
+          <caption className="sr-only">DIAL awards grouped by year</caption>
           <thead>
             <tr className="h-10 border-b text-left text-sm text-muted-foreground">
-              <th className="hidden min-w-28 pr-4 font-normal lg:table-cell">Organization</th>
-              <th className="pr-4 font-normal">Award</th>
-              <th className="hidden pr-4 font-normal md:table-cell">Publication</th>
-              <th className="hidden text-right font-normal lg:table-cell">Category</th>
+              <th scope="col" className="hidden min-w-28 pr-4 font-normal lg:table-cell">
+                Organization
+              </th>
+              <th scope="col" className="pr-4 font-normal">
+                Award
+              </th>
+              <th scope="col" className="hidden pr-4 font-normal md:table-cell">
+                Publication
+              </th>
+              <th scope="col" className="hidden text-right font-normal lg:table-cell">
+                Category
+              </th>
             </tr>
           </thead>
           {byYear.map(([year, yearAwards]) => (
             <tbody key={year}>
               <tr>
-                <td
+                <th
+                  scope="colgroup"
                   colSpan={4}
-                  className="border-b pt-8 pb-2 font-mono text-xs text-muted-foreground tabular-nums"
+                  className="border-b pt-8 pb-2 text-left font-mono text-xs font-normal text-muted-foreground tabular-nums"
                 >
                   {year}
-                </td>
+                </th>
               </tr>
               {yearAwards.map((award, i) => (
                 <tr
-                  key={`${award.title}-${award.organization}`}
+                  key={`${year}-${award.title}-${award.organization}-${i}`}
                   className={cn('border-b', listEnter)}
                   style={listStagger(i)}
                 >

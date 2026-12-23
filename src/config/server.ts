@@ -3,7 +3,10 @@
  * This file centralizes all server-related configuration
  */
 
-const vercelUrl = process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL
+const vercelUrl =
+  process.env.VERCEL_ENV === 'production'
+    ? process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL
+    : process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL
 
 export const serverConfig = {
   /**

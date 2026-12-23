@@ -339,7 +339,7 @@ function YearStrip({
                     ? 'bg-brand'
                     : count === 0
                       ? 'bg-foreground/8'
-                      : 'bg-foreground/45 group-hover/year:bg-brand/60',
+                      : 'bg-foreground/50 group-hover/year:bg-brand/60',
                 )}
                 initial={false}
                 animate={{ scaleY: Math.max(count === 0 ? 0.04 : 0.12, count / max) }}

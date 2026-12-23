@@ -114,7 +114,9 @@ export default async function JoinUsPage() {
   const [opening, why, who, how] = labInfo.joinUs
   const { steps, subject } = applySteps(how)
   const intake = nextIntake(labInfo.recruitment)
-  const applyHref = `mailto:${labInfo.email}?subject=${encodeURIComponent(subject)}`
+  const applyHref = labInfo.email
+    ? `mailto:${labInfo.email}?subject=${encodeURIComponent(subject)}`
+    : null
 
   return (
     <>
@@ -127,7 +129,11 @@ export default async function JoinUsPage() {
       >
         <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
           <div className="flex items-end gap-3">
-            <PrimaryLink href={applyHref}>Apply by email</PrimaryLink>
+            {applyHref ? (
+              <PrimaryLink href={applyHref}>Apply by email</PrimaryLink>
+            ) : (
+              <PrimaryLink href="/contact">Contact the lab</PrimaryLink>
+            )}
             {/* Marginalia: the note and arrow are decoration around a real action. */}
             <MarginNote className="pb-1">that is the whole process</MarginNote>
           </div>
@@ -214,7 +220,11 @@ export default async function JoinUsPage() {
             <ApplyPath steps={steps} />
           </div>
           <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4">
-            <PrimaryLink href={applyHref}>Write the email</PrimaryLink>
+            {applyHref ? (
+              <PrimaryLink href={applyHref}>Write the email</PrimaryLink>
+            ) : (
+              <PrimaryLink href="/contact">Contact the lab</PrimaryLink>
+            )}
             <TextLink href="/contact" className="text-muted-foreground hover:text-foreground">
               Questions? Contact the lab
             </TextLink>

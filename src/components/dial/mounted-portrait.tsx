@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils'
 export function MountedPortrait({
   src,
   name,
+  seed,
   alt = name,
   priority = false,
   className,
@@ -21,6 +22,7 @@ export function MountedPortrait({
 }: {
   src?: string | null
   name: string
+  seed?: string
   alt?: string
   priority?: boolean
   className?: string
@@ -29,6 +31,7 @@ export function MountedPortrait({
   const tile = (
     <InitialTile
       name={name}
+      seed={seed}
       className="font-display aspect-[4/5] h-auto w-full rounded-lg text-7xl"
     />
   )

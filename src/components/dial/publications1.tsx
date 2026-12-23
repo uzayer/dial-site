@@ -417,21 +417,31 @@ function useActiveGroup(groupKeys: string) {
 
   useEffect(() => {
     const intersecting = new Set<string>()
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const key = (entry.target as HTMLElement).dataset.groupKey!
-          if (entry.isIntersecting) intersecting.add(key)
-          else intersecting.delete(key)
-        }
-        setActive(intersecting.values().next().value ?? null)
-      },
-      {
-        rootMargin: `-${ACTIVE_GROUP_LINE}px 0px -${Math.max(window.innerHeight - ACTIVE_GROUP_LINE - 1, 0)}px 0px`,
-      },
-    )
-    for (const el of sectionRefs.current.values()) observer.observe(el)
-    return () => observer.disconnect()
+    let observer: IntersectionObserver | null = null
+    const setup = () => {
+      observer?.disconnect()
+      intersecting.clear()
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const key = (entry.target as HTMLElement).dataset.groupKey!
+            if (entry.isIntersecting) intersecting.add(key)
+            else intersecting.delete(key)
+          }
+          setActive(intersecting.values().next().value ?? null)
+        },
+        {
+          rootMargin: `-${ACTIVE_GROUP_LINE}px 0px -${Math.max(window.innerHeight - ACTIVE_GROUP_LINE - 1, 0)}px 0px`,
+        },
+      )
+      for (const el of sectionRefs.current.values()) observer.observe(el)
+    }
+    setup()
+    window.addEventListener('resize', setup)
+    return () => {
+      window.removeEventListener('resize', setup)
+      observer?.disconnect()
+    }
   }, [groupKeys])
 
   const register = useCallback(
@@ -934,6 +944,15 @@ function PublicationsSectionWithUrl({
   )
 
   const current = searchParams.toString()
+  const lastWrittenRef = useRef(current)
+
+  // When the URL changes externally (back/forward, clicking /publications in
+  // the nav), bring local state into step with it instead of overwriting it.
+  useEffect(() => {
+    if (current === lastWrittenRef.current) return
+    lastWrittenRef.current = current
+    setFilters(readFilters(new URLSearchParams(current)))
+  }, [current])
 
   useEffect(() => {
     const next = writeFilters(filters)
@@ -942,6 +961,7 @@ function PublicationsSectionWithUrl({
     // every keystroke makes the back button useless for leaving the page.
     // Debounced so a typed query settles into one entry rather than twelve.
     const id = setTimeout(() => {
+      lastWrittenRef.current = next
       router.replace(`${pathname}${next ? `?${next}` : ''}`, { scroll: false })
     }, 250)
     return () => clearTimeout(id)

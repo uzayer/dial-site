@@ -1,6 +1,6 @@
 'use client'
 
-import { type ReactElement, useState, useSyncExternalStore } from 'react'
+import { type ReactElement, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Check, Copy, Quote } from 'lucide-react'
 
 import { SegmentedControl } from '@/components/dial/segmented-control'
@@ -68,19 +68,29 @@ export function CitationPanel({
 }) {
   const style = useSyncExternalStore(subscribeStyle, readStyle, () => 'acm' as const)
   const [copied, setCopied] = useState(false)
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(
+    () => () => {
+      if (timerRef.current) clearTimeout(timerRef.current)
+    },
+    [],
+  )
 
   const text = citations?.[style] ?? ''
 
   function choose(next: CitationStyle) {
     pickStyle(next)
     setCopied(false)
+    if (timerRef.current) clearTimeout(timerRef.current)
   }
 
   async function handleCopy() {
     if (!text) return
     await copyToClipboard(text)
     setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    if (timerRef.current) clearTimeout(timerRef.current)
+    timerRef.current = setTimeout(() => setCopied(false), 2000)
   }
 
   return (
@@ -111,7 +121,7 @@ export function CitationPanel({
                 copied ? 'opacity-0 blur-[2px]' : 'opacity-100',
               )}
             >
-              <Copy className="size-3.5" />
+              <Copy aria-hidden className="size-3.5" />
               Copy
             </span>
             <span
@@ -122,6 +132,7 @@ export function CitationPanel({
               )}
             >
               <Check
+                aria-hidden
                 className={cn(
                   'text-ink ease-snappy size-3.5 transition-transform duration-200',
                   copied ? 'scale-100' : 'scale-80',
@@ -147,10 +158,11 @@ export function CitationPanel({
         ) : citations === undefined ? (
           // Three ruled lines the height of a reference, so the popover does
           // not jump when the text arrives.
-          <div aria-busy className="relative flex flex-col gap-2.5 p-4">
-            <span className="h-3 w-full animate-pulse rounded-sm bg-muted" />
-            <span className="h-3 w-11/12 animate-pulse rounded-sm bg-muted" />
-            <span className="h-3 w-2/3 animate-pulse rounded-sm bg-muted" />
+          <div role="status" aria-busy className="relative flex flex-col gap-2.5 p-4">
+            <span className="sr-only">Loading citation…</span>
+            <span aria-hidden className="h-3 w-full animate-pulse rounded-sm bg-muted" />
+            <span aria-hidden className="h-3 w-11/12 animate-pulse rounded-sm bg-muted" />
+            <span aria-hidden className="h-3 w-2/3 animate-pulse rounded-sm bg-muted" />
           </div>
         ) : (
           <pre

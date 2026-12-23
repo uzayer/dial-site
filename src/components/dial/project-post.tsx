@@ -91,7 +91,11 @@ function timeline(
   const fmt = (iso: string) =>
     /^\d{4}$/.test(iso)
       ? iso
-      : new Date(iso).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+      : new Date(iso).toLocaleDateString('en-US', {
+          month: 'short',
+          year: 'numeric',
+          timeZone: 'UTC',
+        })
   if (!startDate) return null
   return `${fmt(startDate)} – ${endDate ? fmt(endDate) : status === 'ongoing' ? 'present' : '-'}`
 }
@@ -190,8 +194,10 @@ export function ProjectPost({ project }: { project: ProjectData }) {
           <Link href="/projects" className="transition-colors hover:text-foreground">
             Projects
           </Link>
-          <ChevronRight className="size-3.5" />
-          <span className="text-foreground">{project.title}</span>
+          <ChevronRight aria-hidden className="size-3.5" />
+          <span aria-current="page" className="text-foreground">
+            {project.title}
+          </span>
         </nav>
       </div>
 
