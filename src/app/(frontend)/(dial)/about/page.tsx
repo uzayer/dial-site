@@ -63,7 +63,7 @@ export default async function AboutPage() {
   // Each funder once, with what it funded, the newest first; the university's
   // own grants go last.
   const byFunder = Map.groupBy(
-    [...grants].sort((a, b) => (grantStartYear(b) ?? 0) - (grantStartYear(a) ?? 0)),
+    grants.toSorted((a, b) => (grantStartYear(b) ?? 0) - (grantStartYear(a) ?? 0)),
     grantFunderName,
   )
   const isHome = (name: string) => name === labInfo.institution

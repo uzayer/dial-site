@@ -19,7 +19,7 @@ interface AlumniGridProps {
  * the current position gets the widest column.
  */
 const AlumniGrid = ({ alumni, className }: AlumniGridProps) => {
-  const sorted = [...alumni].sort((a, b) => (b.alumniYear ?? 0) - (a.alumniYear ?? 0))
+  const sorted = alumni.toSorted((a, b) => (b.alumniYear ?? 0) - (a.alumniYear ?? 0))
 
   return (
     <table className={cn('w-full border-collapse text-left', className)}>

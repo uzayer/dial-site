@@ -14,7 +14,7 @@ Every query in `load.ts` names its own sort. Core's `defaultSort` is for the adm
 
 - **About and Join Us** (Lab Info): each Heading 2 is a section, in the page's order, and each Heading 3 an item in it. Milestones are written `2017 · Title`. The application's subject is the paragraph starting `Subject line:`.
 - **Research theme text**: paragraph 1 is the header's description, 2 the question in plain words, 3 onwards why it matters. A last paragraph ending `— source` is the margin note.
-- **Home**: the title is Lab Info's name, with the circle round its last word, and the intro is Lab Info's. Lab Info's headline is About's title, not Home's. The opening's words are written in `research-scroll-hero.tsx`: name only groups of people a project in the records backs. The sentence about partners is written in `partner-sentence.tsx`; Lab Info's home partners supply only its logos.
+- **Home**: the title is Lab Info's name, which opens out of its initials under a marker (`LabName`; replayed on each scroll down to it), and the intro is Lab Info's. Lab Info's headline is About's title, not Home's. The opening's words are written in `research-scroll-hero.tsx`: name only groups of people a project in the records backs. The sentence about partners is written in `partner-sentence.tsx`; Lab Info's home partners supply only its logos.
 - **Home's projects** are every project switched to "On the home page" in the dashboard; one with an award comes first.
 - **About's funders and collaborators** come from the Grant records and Lab Info's collaborators.
 

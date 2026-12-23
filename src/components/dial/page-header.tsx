@@ -12,14 +12,14 @@ export interface PageFact {
 interface PageHeaderProps {
   /** Small label above the title, e.g. the section of the site. */
   eyebrow?: string
-  /** A node, so a word can be circled or otherwise marked. */
+  /** A node, so the words can be marked. */
   title: React.ReactNode
   description?: string
   /** Derived counts. Keep to two or three; they sit under the description. */
   facts?: PageFact[]
   /**
    * Without the printer's marks: no crop marks, no figure numbers, and grey
-   * rules. For Home, where the circled word is the one thing in ink.
+   * rules. For Home, where the lab's marked name is the one thing in colour.
    */
   plain?: boolean
   /** Set beside the description, facts and children from `lg`, and after them below it. */

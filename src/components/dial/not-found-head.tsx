@@ -2,6 +2,8 @@
 
 import { useLayoutEffect } from 'react'
 
+import { applyTheme } from '@/lib/dial/theme'
+
 /**
  * Puts back what an unmatched URL loses. Next renders that page in the browser
  * rather than on the server, so the layout's <head> script never runs (the
@@ -11,15 +13,8 @@ import { useLayoutEffect } from 'react'
 export function NotFoundHead({ title }: { title: string }) {
   useLayoutEffect(() => {
     document.title = title
-    const root = document.documentElement.classList
-    root.add('js')
-    try {
-      const saved = localStorage.getItem('dial-theme')
-      const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
-      root.toggle('dark', dark)
-    } catch {
-      // Storage can be blocked; the page stays light.
-    }
+    document.documentElement.classList.add('js')
+    applyTheme()
   }, [title])
   return null
 }

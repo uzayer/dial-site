@@ -45,9 +45,9 @@ const bengali = Mina({
 })
 
 // Runs before first paint so a stored dark preference never flashes light
-// (navbar4's toggle writes the same key), and flags that JavaScript runs, so
+// (lib/dial/theme.ts writes the same key), and flags that JavaScript runs, so
 // scroll reveals only hide content when something will reveal it.
-const themeScript = `document.documentElement.classList.add("js");try{var t=localStorage.getItem("dial-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`
+const themeScript = `document.documentElement.classList.add("js");var t;try{t=localStorage.getItem("dial-theme")}catch(e){}if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")`
 
 export const metadata: Metadata = {
   metadataBase: new URL(serverUrl),

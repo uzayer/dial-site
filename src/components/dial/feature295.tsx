@@ -50,7 +50,7 @@ const Feature295 = ({ projects = [], keywords = [], className }: Feature295Props
     return matchesKeyword && matchesStatus
   })
 
-  const sorted = [...filtered].sort((a, b) => {
+  const sorted = filtered.toSorted((a, b) => {
     if (a.status === 'ongoing' && b.status !== 'ongoing') return -1
     if (a.status !== 'ongoing' && b.status === 'ongoing') return 1
     return 0

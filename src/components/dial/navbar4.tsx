@@ -29,6 +29,7 @@ import {
   NavigationMenuTrigger,
   navigationMenuTriggerStyle,
 } from '@/components/dial/ui/navigation-menu'
+import { chooseTheme, followThemeChanges } from '@/lib/dial/theme'
 import { cn } from '@/lib/utils'
 
 // ── Navigation data ────────────────────────────────────────────────────────
@@ -460,12 +461,7 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
   // The <head> script in layout.tsx applies the stored theme before paint;
   // this just mirrors the <html> class.
   const isDark = useSyncExternalStore(subscribeToThemeClass, readIsDark, () => false)
-
-  const toggleDark = () => {
-    const next = !isDark
-    document.documentElement.classList.toggle('dark', next)
-    localStorage.setItem('dial-theme', next ? 'dark' : 'light')
-  }
+  useEffect(() => followThemeChanges(), [])
 
   return (
     <header
@@ -599,7 +595,7 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
                 size="icon"
                 aria-label="Dark mode"
                 aria-pressed={isDark}
-                onClick={toggleDark}
+                onClick={() => chooseTheme(!isDark)}
               >
                 <IconSwap
                   on={isDark}

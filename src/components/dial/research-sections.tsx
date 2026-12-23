@@ -123,8 +123,8 @@ export function ResearchThemesBento({
   themes,
   className,
 }: SectionProps & { themes: ResearchThemeCard[] }) {
-  const researchThemes = [...themes]
-    .sort((a, b) => b.publicationCount - a.publicationCount)
+  const researchThemes = themes
+    .toSorted((a, b) => b.publicationCount - a.publicationCount)
     .map((theme, index) => ({
       ...theme,
       href: `/research/${theme.slug}`,

@@ -75,13 +75,7 @@ export function AwardsFilterTable({ awards, yearRange }: AwardsFilterTableProps)
 
   const filtered = activeCategory ? awards.filter((a) => a.category === activeCategory) : awards
 
-  const byYear = filtered.reduce<Record<string, Award[]>>((acc, award) => {
-    const y = award.year.toString()
-    ;(acc[y] ??= []).push(award)
-    return acc
-  }, {})
-
-  const sortedYears = Object.keys(byYear).sort((a, b) => Number(b) - Number(a))
+  const byYear = [...Map.groupBy(filtered, (award) => award.year)].sort(([a], [b]) => b - a)
 
   return (
     <section className={sectionSpacing}>
@@ -110,7 +104,7 @@ export function AwardsFilterTable({ awards, yearRange }: AwardsFilterTableProps)
               <th className="hidden text-right font-normal lg:table-cell">Category</th>
             </tr>
           </thead>
-          {sortedYears.map((year) => (
+          {byYear.map(([year, yearAwards]) => (
             <tbody key={year}>
               <tr>
                 <td
@@ -120,7 +114,7 @@ export function AwardsFilterTable({ awards, yearRange }: AwardsFilterTableProps)
                   {year}
                 </td>
               </tr>
-              {byYear[year].map((award, i) => (
+              {yearAwards.map((award, i) => (
                 <tr
                   key={`${award.title}-${award.organization}`}
                   className={cn('border-b', listEnter)}

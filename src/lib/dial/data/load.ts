@@ -228,8 +228,8 @@ function toPublication(doc: PayloadPublication, media: MediaById): Publication {
     id: doc.id,
     title: doc.title,
     abstract: doc.abstract ?? null,
-    authors: [...doc.authors]
-      .sort((a, b) => (a.authorPosition ?? 0) - (b.authorPosition ?? 0))
+    authors: doc.authors
+      .toSorted((a, b) => (a.authorPosition ?? 0) - (b.authorPosition ?? 0))
       .map((author) => ({
         teamMember: refId(author.teamMember),
         customAuthor: personRef(author.customAuthor),

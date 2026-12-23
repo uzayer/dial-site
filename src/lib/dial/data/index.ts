@@ -175,7 +175,7 @@ export function createDialData(records: DialRecords) {
   }
 
   const publicationsByYear = (): Publication[] =>
-    [...publications].sort((a, b) => b.year - a.year || a.title.localeCompare(b.title))
+    publications.toSorted((a, b) => b.year - a.year || a.title.localeCompare(b.title))
 
   const publicationsByTeamMember = (teamId: string): Publication[] =>
     publicationsByYear().filter((pub) => publicationTeamIds(pub).includes(teamId))
@@ -413,8 +413,8 @@ export function createDialData(records: DialRecords) {
 
   /** The Projects a Theme's row can name as evidence: featured first, then the rest. */
   const themeExampleProjects = (themeId: string, limit = 2): Project[] =>
-    [...projectsByTheme(themeId)]
-      .sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)))
+    projectsByTheme(themeId)
+      .toSorted((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)))
       .slice(0, limit)
 
   return {

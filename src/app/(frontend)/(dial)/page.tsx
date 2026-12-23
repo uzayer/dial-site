@@ -10,7 +10,8 @@ import {
 
 import { FieldNote } from '@/components/dial/field-note'
 import { JsonLd } from '@/components/dial/json-ld'
-import { CircleMark, SquiggleText, SquiggleUnderline } from '@/components/dial/marks'
+import { LabName } from '@/components/dial/lab-name'
+import { SquiggleText, SquiggleUnderline } from '@/components/dial/marks'
 import { PageHeader } from '@/components/dial/page-header'
 import { PartnerSentence } from '@/components/dial/partner-sentence'
 import { PersonFaces } from '@/components/dial/person-chip'
@@ -66,9 +67,6 @@ export default async function Home() {
     awardsForPublication(pub).some((award) => award.category === 'best-paper')
   const [labPhoto] = snapshots('dial-hci-research-symposium-2023')
   const [aboutPhoto] = snapshots('hci-workshop-nsu-2018')
-  const labName = labInfo.name.trim()
-  // The pencilled circle goes round the last word.
-  const lastWord = labName.lastIndexOf(' ') + 1
   const allPublications = publicationsByYear()
   const featured = featuredPublications()
   // Three papers: the featured ones, or when none are marked, the best papers
@@ -138,18 +136,7 @@ export default async function Home() {
       {/* Children render inside the panel that rises over the list. */}
       <ResearchScrollHero>
         <PageHeader
-          title={
-            <>
-              {labName.slice(0, lastWord)}
-              {/* The circle is drawn close, so it clears the word before it and
-                  the line above. From md the word is also nudged right; on a
-                  phone that would push it onto a line of its own. */}
-              <span className="relative inline-block md:ml-[0.2em]">
-                {labName.slice(lastWord)}
-                <CircleMark className="-top-1.5 left-[-0.22em] h-[calc(100%+1.25rem)] w-[calc(100%+0.75em)] md:left-[-0.32em] md:h-[calc(100%+1.5rem)] md:w-[calc(100%+1.1em)]" />
-              </span>
-            </>
-          }
+          title={<LabName name={labInfo.name.trim()} />}
           description={labInfo.intro ?? labInfo.tagline ?? ''}
           facts={[
             { value: String(stats.publications), label: 'Publications' },

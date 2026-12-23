@@ -1,15 +1,7 @@
 'use client'
 
-import {
-  motion,
-  type MotionStyle,
-  useMotionTemplate,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from 'motion/react'
-import { useCallback, useEffect, useRef } from 'react'
+import { motion, type MotionStyle, useMotionTemplate, useScroll, useTransform } from 'motion/react'
+import { useRef } from 'react'
 import { preload } from 'react-dom'
 
 import { cn } from '@/lib/utils'
@@ -94,7 +86,6 @@ const ResearchScrollHero = ({ className, children }: ResearchScrollHeroProps) =>
     crossOrigin: 'anonymous',
   })
   const panelRef = useRef<HTMLElement>(null)
-  const reduceMotion = useReducedMotion()
 
   // 0 when the panel's top enters the viewport, 1 when its bottom leaves it.
   const { scrollYProgress: panelProgress } = useScroll({
@@ -124,32 +115,6 @@ const ResearchScrollHero = ({ className, children }: ResearchScrollHeroProps) =>
   const stageTransform = useMotionTemplate`scale(${stageScale})`
   const panelTransform = useMotionTemplate`scale(${panelScale})`
   const stageBackdrop = useMotionTemplate`blur(${stageBlur}px)`
-
-  /**
-   * Lets the band's hand-drawn strokes (the underline and the circle) draw
-   * themselves. They are held undrawn by `data-ink-hold` until the title's
-   * foot (where the underline sits) has risen to the middle of the viewport,
-   * so they draw as the reader arrives at the words rather than while the band
-   * is still low on the screen. The settled sheet is a fallback, in case the
-   * title rests below the middle on a short viewport. One-shot: scrolling back
-   * up does not re-draw them.
-   */
-  const releaseInk = useCallback((progress: number) => {
-    const panel = panelRef.current
-    if (!panel) return
-    const title = panel.querySelector('h1')
-    const titleArrived = title && title.getBoundingClientRect().bottom <= window.innerHeight * 0.5
-    if (titleArrived || progress >= 0.95) panel.setAttribute('data-ink-go', '')
-  }, [])
-
-  useMotionValueEvent(riseProgress, 'change', releaseInk)
-
-  // A reload part-way down the page starts with progress already past the
-  // threshold and no change event to announce it, so check once on mount.
-  useEffect(() => {
-    if (reduceMotion) panelRef.current?.setAttribute('data-ink-go', '')
-    else releaseInk(riseProgress.get())
-  }, [releaseInk, reduceMotion, riseProgress])
 
   return (
     // `data-hero-root` ships in the server-rendered HTML, so the CSS that takes
@@ -233,7 +198,6 @@ const ResearchScrollHero = ({ className, children }: ResearchScrollHeroProps) =>
 
       <motion.section
         ref={panelRef}
-        data-ink-hold
         // Motion animates a custom property from a motion value, but its style
         // type does not list them; the shadow class reads `--lift`.
         style={{ transform: panelTransform, '--lift': lift } as unknown as MotionStyle}

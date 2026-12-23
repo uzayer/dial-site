@@ -216,6 +216,8 @@
    hero puts one of these on the nav wrapper while the nav overlaps the band. */
 :root,
 .light {
+  /* What the browser draws itself: scrollbars, form controls, autofill. */
+  color-scheme: light;
   /* The site nav's height, for whatever sticks under it or fills the rest. */
   --nav-h: 4.1875rem;
   /* Paper, not screen white: a warm off-white with warm greys on top of it. */
@@ -271,6 +273,9 @@
      in yellow takes this deeper ochre for its title; its drawings keep the
      yellow. 4.6:1 on paper. */
   --ink-yellow-text: oklch(0.535 0.12 82);
+  /* Highlighter, for the marker over the lab's name on Home. Brighter than the
+     yellow ink, which prints as tan at that size. */
+  --highlighter: oklch(0.89 0.145 94);
   /* Ruled-paper line, lighter than a border. */
   --paper-line: oklch(0.9 0.012 75);
   /* Photographic paper, and the shadow it throws on the page. */
@@ -289,6 +294,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   /* Ink on dark paper: the same warmth, inverted. */
   --background: oklch(0.187 0.011 65);
   --foreground: oklch(0.965 0.006 85);
@@ -329,6 +335,8 @@
   --ink-yellow: oklch(0.83 0.14 85);
   --ink-violet: oklch(0.74 0.14 340);
   --ink-yellow-text: var(--ink-yellow);
+  /* Dark enough to keep the pale letters readable on it. */
+  --highlighter: oklch(0.47 0.095 90);
   --paper-line: oklch(1 0.02 85 / 12%);
   --print: oklch(0.86 0.014 80);
   --print-shadow: oklch(0 0 0 / 55%);
@@ -776,16 +784,6 @@ body::after,
 .js [data-reveal]:not([data-revealed]) .ink-squiggle-draw {
   clip-path: inset(0 100% 0 0);
 }
-/* Held undrawn until a scroll-driven section says go (the home band sets
-   `data-ink-go`; see ResearchScrollHero). The underline and the circle draw
-   together, as soon as the title arrives. */
-.js [data-ink-hold]:not([data-ink-go]) .ink-draw {
-  stroke-dashoffset: var(--ink-len, 400);
-}
-.js [data-ink-hold]:not([data-ink-go]) .ink-squiggle-draw {
-  clip-path: inset(0 100% 0 0);
-}
-
 @keyframes ink-squiggle-draw {
   from {
     clip-path: inset(0 100% 0 0);
@@ -955,6 +953,94 @@ a:active .arrow-ne {
     stroke-dashoffset: 0;
     transition: none;
     animation: none;
+  }
+}
+
+/* ── The lab's name on Home (lab-name.tsx) ────────────────────────────────────
+   At rest the name is open and marked. With JavaScript, and motion allowed, it
+   waits closed until the component sets `data-play`. The way back has no
+   transition: it happens off screen.
+
+   The carry, the unroll and the pull share one duration, delay and curve, which
+   is what keeps the letters, the words and the marker touching. */
+.lab-name {
+  --mark-at: 0ms;
+  --pull-at: 340ms;
+  position: relative;
+  isolation: isolate;
+  display: block;
+}
+/* The letters drop to their lines before the marker comes. */
+.lab-name[data-wrapped] {
+  --mark-at: 340ms;
+  --pull-at: 560ms;
+}
+.lab-name-drop,
+.lab-name-carry,
+.lab-name-unroll {
+  display: inline-block;
+  white-space: nowrap;
+}
+.lab-name-unroll {
+  clip-path: inset(-20% 0 -20% 0);
+}
+.lab-name-mark,
+.lab-name-pull {
+  position: absolute;
+  z-index: -1;
+  max-width: none;
+  overflow: visible;
+  fill: var(--highlighter);
+  pointer-events: none;
+}
+.lab-name-mark {
+  clip-path: polygon(-2rem -10%, var(--marked) -10%, calc(var(--marked) - 0.6rem) 110%, -2rem 110%);
+}
+.lab-name-pull {
+  clip-path: polygon(-2rem -10%, calc(100% + 0.6rem) -10%, 100% 110%, -2rem 110%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .lab-name:not([data-play]) {
+    .lab-name-drop {
+      transform: translate(var(--x), var(--y));
+    }
+    .lab-name-carry {
+      transform: translateX(var(--x));
+    }
+    .lab-name-unroll {
+      clip-path: inset(-20% 100% -20% 0);
+    }
+    .lab-name-mark {
+      clip-path: polygon(-2rem -10%, -1rem -10%, -2rem 110%, -2rem 110%);
+    }
+    .lab-name-pull {
+      visibility: hidden;
+      clip-path: polygon(
+        -2rem -10%,
+        var(--marked) -10%,
+        calc(var(--marked) - 0.6rem) 110%,
+        -2rem 110%
+      );
+    }
+  }
+  .js .lab-name[data-play] {
+    .lab-name-drop {
+      transition: transform 380ms var(--ease-in-out-strong);
+    }
+    .lab-name-mark {
+      transition: clip-path 260ms var(--ease-snappy) var(--mark-at);
+    }
+    .lab-name-carry {
+      transition: transform 800ms var(--ease-in-out-strong) var(--pull-at);
+    }
+    .lab-name-unroll {
+      transition: clip-path 800ms var(--ease-in-out-strong) var(--pull-at);
+    }
+    .lab-name-pull {
+      transition:
+        clip-path 800ms var(--ease-in-out-strong) var(--pull-at),
+        visibility 0ms var(--pull-at);
+    }
   }
 }
 

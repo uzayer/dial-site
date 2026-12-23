@@ -448,8 +448,8 @@ export function createDialViews(d: DialData) {
       startDate: project.startDate ?? undefined,
       endDate: project.endDate ?? undefined,
       status: project.status ?? null,
-      teamMembers: [...team]
-        .sort((a, b) => TEAM_GROUPS.indexOf(teamGroup(a)) - TEAM_GROUPS.indexOf(teamGroup(b)))
+      teamMembers: team
+        .toSorted((a, b) => TEAM_GROUPS.indexOf(teamGroup(a)) - TEAM_GROUPS.indexOf(teamGroup(b)))
         .map((m) => ({
           id: m.id,
           name: creditedName(m),
@@ -746,9 +746,7 @@ export function createDialViews(d: DialData) {
     const entry = news.find((item) => item.slug === slug)
     if (!entry) return null
     // Newest first, which is the order the archive prints in.
-    const ordered = [...news].sort(
-      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-    )
+    const ordered = news.toSorted((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     const i = ordered.findIndex((item) => item.slug === slug)
     const neighbour = (n: News | undefined) =>
       n ? { slug: n.slug, title: n.title, type: n.type } : null
