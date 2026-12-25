@@ -584,7 +584,7 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
                 onPointerEnter={() => void loadSearchDialog().catch(() => {})}
                 onClick={openSearch}
               >
-                <Search className="size-4" />
+                <Search aria-hidden className="size-4" />
                 <span className="hidden flex-1 text-left font-normal xl:inline">Search…</span>
                 <kbd className="hidden rounded-sm border border-border px-1 py-0.5 font-sans text-xs leading-none xl:inline">
                   {isApple ? '⌘K' : 'Ctrl K'}
@@ -599,8 +599,8 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
               >
                 <IconSwap
                   on={isDark}
-                  onIcon={<Sun className="size-4" />}
-                  offIcon={<Moon className="size-4" />}
+                  onIcon={<Sun aria-hidden className="size-4" />}
+                  offIcon={<Moon aria-hidden className="size-4" />}
                 />
               </Button>
               <Button
@@ -618,8 +618,8 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
               >
                 <IconSwap
                   on={open}
-                  onIcon={<X className="size-4" />}
-                  offIcon={<Menu className="size-4" />}
+                  onIcon={<X aria-hidden className="size-4" />}
+                  offIcon={<Menu aria-hidden className="size-4" />}
                 />
               </Button>
             </div>

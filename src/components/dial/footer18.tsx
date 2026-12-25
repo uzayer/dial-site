@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { safeHref } from '@labkit/core/validation'
 import { DialWordmark } from '@/components/dial/dial-logo'
 import { cn } from '@/lib/utils'
 import { getDial } from '@/lib/dial/data/get'
@@ -46,10 +47,11 @@ const Footer18 = async ({ className }: Footer18Props) => {
     },
     {
       title: 'Socials',
-      // Only the accounts LabInfo records; unknown platforms are skipped.
+      // Only the accounts LabInfo records; unknown platforms and unsafe URLs are skipped.
       links: (labInfo.socials ?? []).flatMap((social) => {
         const name = SOCIAL_NAMES[social.platform]
-        return name ? [{ name, href: social.url }] : []
+        const href = safeHref(social.url)
+        return name && href ? [{ name, href }] : []
       }),
     },
   ].filter((column) => column.links.length > 0)

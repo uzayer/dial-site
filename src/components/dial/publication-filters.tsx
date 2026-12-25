@@ -264,18 +264,22 @@ function SearchField({ value, onChange }: { value: string; onChange: (v: string)
         onChange={(e) => onChange(e.target.value)}
         placeholder="Search titles, authors, venues…"
         aria-label="Search publications"
-        // The browser's own search affordance duplicates the clear button.
-        className="ease-snappy h-10 w-full rounded-full border border-input bg-transparent pr-12 pl-10 text-sm transition-colors duration-150 outline-none placeholder:text-muted-foreground focus:border-foreground dark:border-foreground/40 dark:focus:border-foreground [&::-webkit-search-cancel-button]:hidden"
+        autoCorrect="off"
+        autoCapitalize="none"
+        spellCheck={false}
+        enterKeyHint="search"
+        // 16px on phones avoids iOS Safari auto-zoom on focus; browser's own cancel icon duplicates ours.
+        className="ease-snappy h-10 w-full rounded-full border border-input bg-transparent pr-12 pl-10 text-base transition-colors duration-150 outline-none placeholder:text-muted-foreground focus:border-foreground md:text-sm dark:border-foreground/40 dark:focus:border-foreground [&::-webkit-search-cancel-button]:hidden"
       />
-      <div className="absolute right-3 flex items-center gap-2">
+      <div className="absolute right-2 flex items-center gap-2">
         {value.trim() && (
           <button
             type="button"
             onClick={() => onChange('')}
             aria-label="Clear search"
-            className="ease-snappy grid size-5 place-items-center rounded-full text-muted-foreground transition-[color,opacity,scale] duration-150 hover:text-foreground active:scale-90 starting:scale-75 starting:opacity-0"
+            className="ease-snappy grid size-7 place-items-center rounded-full text-muted-foreground transition-[color,opacity,scale] duration-150 hover:text-foreground active:scale-90 starting:scale-75 starting:opacity-0"
           >
-            <X className="size-3.5" />
+            <X aria-hidden className="size-3.5" />
           </button>
         )}
       </div>
@@ -469,7 +473,10 @@ export function PublicationFilterBar<P extends Filterable>({
   const chips = activeChips(filters)
 
   return (
-    <div className="flex flex-col gap-4 border-b border-border pb-4">
+    <search
+      aria-label="Filter publications"
+      className="flex flex-col gap-4 border-b border-border pb-4"
+    >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-6">
         <div className="sm:flex-1">
           <SearchField value={filters.q} onChange={(q) => onChange({ ...filters, q })} />
@@ -524,6 +531,6 @@ export function PublicationFilterBar<P extends Filterable>({
           {visible.length} of {entries.length} publications
         </p>
       </div>
-    </div>
+    </search>
   )
 }

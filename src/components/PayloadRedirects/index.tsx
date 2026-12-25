@@ -19,7 +19,7 @@ function safeDecode(value: string): string {
 }
 
 function isSafeRedirectUrl(target: string): boolean {
-  if (target.startsWith('/') && !target.startsWith('//')) return true
+  if (target.startsWith('/') && !target.startsWith('//') && !target.startsWith('/\\')) return true
   try {
     const parsed = new URL(target)
     return parsed.protocol === 'https:' || parsed.protocol === 'http:'

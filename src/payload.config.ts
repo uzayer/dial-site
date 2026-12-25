@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url'
 
 import { labkitDb, labkitMediaStorage, labkitPlugin } from '@labkit/core'
 import { validateRuntimeSecrets } from '@labkit/core/secrets'
+import { serverUrl } from './config/server'
 import { revalidateDialPlugin } from './plugins/revalidateDial'
 
 const filename = fileURLToPath(import.meta.url)
@@ -33,8 +34,9 @@ export default buildConfig({
     },
   },
   db: labkitDb(),
-  cors: [process.env.PAYLOAD_PUBLIC_SERVER_URL || ''].filter(Boolean),
-  csrf: [process.env.PAYLOAD_PUBLIC_SERVER_URL || ''].filter(Boolean),
+  serverURL: serverUrl,
+  cors: [serverUrl, process.env.PAYLOAD_PUBLIC_SERVER_URL || ''].filter(Boolean),
+  csrf: [serverUrl, process.env.PAYLOAD_PUBLIC_SERVER_URL || ''].filter(Boolean),
   plugins: [
     labkitPlugin({
       mediaStaticDir: path.resolve(dirname, '../public/media'),

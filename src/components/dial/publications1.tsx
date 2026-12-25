@@ -15,6 +15,7 @@ import Link from 'next/link'
 import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 
+import { safeHref } from '@labkit/core/validation'
 import { Button } from '@/components/dial/ui/button'
 import { Separator } from '@/components/dial/ui/separator'
 import { SegmentedControl } from '@/components/dial/segmented-control'
@@ -104,10 +105,13 @@ function AuthorList({ authors, highlight = [] }: { authors: string; highlight?: 
  * them on the same line, with no arrow, because it stays.
  */
 function PubLinks({ pub }: { pub: Publication }) {
+  const pdf = safeHref(pub.pdfLink)
+  const doi = pub.doi ? safeHref(`https://doi.org/${pub.doi}`) : undefined
+  const project = safeHref(pub.projectLink)
   const links = [
-    pub.pdfLink && { label: 'PDF', href: pub.pdfLink },
-    pub.doi && { label: 'DOI', href: `https://doi.org/${pub.doi}` },
-    pub.projectLink && { label: 'Project', href: pub.projectLink },
+    pdf && { label: 'PDF', href: pdf },
+    doi && { label: 'DOI', href: doi },
+    project && { label: 'Project', href: project },
   ].filter((l): l is { label: string; href: string } => Boolean(l))
   if (links.length === 0) return null
   return (

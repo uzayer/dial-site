@@ -18,13 +18,21 @@ type ParamsPromise = {
 const TURNSTILE_PROTECTED_SLUGS = ['form-submissions']
 const FORM_SUBMISSION_LIMIT = 5
 const FORM_SUBMISSION_WINDOW_MS = 60_000
+const MAX_RATE_LIMIT_KEYS = 5_000
+const TURNSTILE_TIMEOUT_MS = 5_000
 const formSubmissionAttempts = new Map<string, number[]>()
 
 const formProtectionError = (message: string, status: number) =>
-  new Response(JSON.stringify({ errors: [{ message }], status }), { status })
+  new Response(JSON.stringify({ errors: [{ message }], status }), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  })
 
 const getClientIP = (req: Request) =>
-  req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip')
+  req.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim() ||
+  req.headers.get('x-real-ip')?.trim() ||
+  req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ||
+  'unknown'
 
 const isFormSubmissionRateLimited = (clientIP: string, now = Date.now()) => {
   const windowStart = now - FORM_SUBMISSION_WINDOW_MS
@@ -40,6 +48,11 @@ const isFormSubmissionRateLimited = (clientIP: string, now = Date.now()) => {
   if (recentAttempts.length >= FORM_SUBMISSION_LIMIT) {
     formSubmissionAttempts.set(clientIP, recentAttempts)
     return true
+  }
+
+  if (formSubmissionAttempts.size >= MAX_RATE_LIMIT_KEYS && !formSubmissionAttempts.has(clientIP)) {
+    const oldestKey = formSubmissionAttempts.keys().next().value
+    if (oldestKey !== undefined) formSubmissionAttempts.delete(oldestKey)
   }
 
   recentAttempts.push(now)
@@ -67,7 +80,7 @@ const turnstileProtectedRoute =
     const { slug } = await params.params
     if (TURNSTILE_PROTECTED_SLUGS.includes(slug[0])) {
       const clientIP = getClientIP(req)
-      if (clientIP && isFormSubmissionRateLimited(clientIP)) {
+      if (isFormSubmissionRateLimited(clientIP)) {
         return formProtectionError('Too many form submissions. Please try again in a minute.', 429)
       }
 
@@ -92,21 +105,34 @@ const turnstileProtectedRoute =
             400,
           )
         }
-        const turnstileResponse = await fetch(
-          'https://challenges.cloudflare.com/turnstile/v0/siteverify',
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
+        let data: { success?: boolean } | null = null
+        try {
+          const turnstileResponse = await fetch(
+            'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              signal: AbortSignal.timeout(TURNSTILE_TIMEOUT_MS),
+              body: JSON.stringify({
+                secret: process.env.NEXT_PRIVATE_TURNSTILE_SECRET_KEY,
+                response: turnstileToken,
+                ...(clientIP !== 'unknown' ? { remoteip: clientIP } : {}),
+              }),
             },
-            body: JSON.stringify({
-              secret: process.env.NEXT_PRIVATE_TURNSTILE_SECRET_KEY,
-              response: turnstileToken,
-            }),
-          },
-        )
-        const data = await turnstileResponse.json()
-        if (!data.success) {
+          )
+          if (turnstileResponse.ok) {
+            data = (await turnstileResponse.json()) as { success?: boolean }
+          }
+        } catch (error) {
+          console.error('Turnstile verification request failed', error)
+          return formProtectionError(
+            'Bot protection could not be reached. Please try again in a moment.',
+            503,
+          )
+        }
+        if (!data?.success) {
           console.error('Turnstile token is invalid', data)
           return formProtectionError(
             'Bot protection could not verify that you are a real human. Turnstile token is invalid',

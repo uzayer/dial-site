@@ -350,6 +350,10 @@ const Contact1 = ({
                       {...field}
                       id={field.name}
                       type="email"
+                      inputMode="email"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
                       autoComplete="email"
                       {...fieldA11y(field.name, fieldState.invalid)}
                       placeholder="you@example.com"
@@ -405,6 +409,15 @@ const Contact1 = ({
                   refreshExpired="auto"
                   onVerify={setTurnstileToken}
                   onExpire={() => setTurnstileToken('')}
+                  onError={() => {
+                    setTurnstileToken('')
+                    form.setError('root', {
+                      message: email
+                        ? `Verification check could not load. Please disable content blockers, or email ${email}.`
+                        : 'Verification check could not load. Please disable content blockers and try again.',
+                    })
+                  }}
+                  onTimeout={() => setTurnstileToken('')}
                 />
               )}
 
