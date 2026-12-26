@@ -49,7 +49,6 @@ export default async function PublicationsPage() {
   return (
     <>
       <PageHeader
-        art="strata"
         title="Publications"
         facts={[
           { value: String(publicationCount), label: 'Publications' },

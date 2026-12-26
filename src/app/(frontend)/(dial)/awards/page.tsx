@@ -30,7 +30,6 @@ export default async function AwardsPage() {
   return (
     <>
       <PageHeader
-        art="signal"
         title="Awards"
         facts={[
           { value: String(dialAwards.length), label: 'Awards' },

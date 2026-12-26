@@ -83,7 +83,9 @@ const PageHeader = ({
         className={cn('relative isolate container pt-14 pb-10 md:pt-20 md:pb-12', className)}
       >
         {!plain && <CropMarks className="ink-mark-soft top-6 md:top-10" />}
-        {art && (
+        {/* In the compact masthead, right-aligned facts occupy the same margin
+            as the artwork, so only render art when the header has no facts. */}
+        {art && !facts?.length && (
           <div
             aria-hidden
             className="pointer-events-none absolute -top-24 -right-5 bottom-0 -z-10 w-[18rem] overflow-clip max-lg:hidden"

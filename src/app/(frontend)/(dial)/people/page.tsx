@@ -28,7 +28,6 @@ export default async function PeoplePage() {
   return (
     <>
       <PageHeader
-        art="bloom"
         title="People"
         facts={[
           { value: String(stats.researchersMentored), label: 'Researchers mentored' },

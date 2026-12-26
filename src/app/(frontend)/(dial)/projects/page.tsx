@@ -30,7 +30,6 @@ export default async function ProjectsPage() {
   return (
     <>
       <PageHeader
-        art="field"
         title="Projects"
         facts={[
           { value: String(projects.length), label: 'Projects' },

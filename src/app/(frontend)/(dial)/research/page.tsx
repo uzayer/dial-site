@@ -57,7 +57,6 @@ export default async function ResearchPage() {
     <>
       <ScrollRuler />
       <PageHeader
-        art="orbit"
         title="Research"
         facts={[
           { value: String(stats.ongoingProjects), label: 'Ongoing projects' },
