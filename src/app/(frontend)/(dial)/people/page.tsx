@@ -1,13 +1,9 @@
-import { AlumniGrid } from '@/components/dial/alumni-grid'
-import { ScrollRuler } from '@/components/dial/scroll-ruler'
 import { ClosingNote } from '@/components/dial/closing-note'
-import { SectionHeader, sectionSpacing } from '@/components/dial/editorial'
-import { FaqSection } from '@/components/dial/faq-section'
+import { sectionSpacing } from '@/components/dial/editorial'
 import { PageHeader } from '@/components/dial/page-header'
 import { PeopleRoster } from '@/components/dial/people-roster'
-import { SnapshotStrip } from '@/components/dial/snapshot'
 import { PIProfile } from '@/components/dial/pi-profile'
-import { peopleFaqs } from '@/lib/dial/data/faqs'
+import { ScrollRuler } from '@/components/dial/scroll-ruler'
 import { cn } from '@/lib/utils'
 import { getDial } from '@/lib/dial/data/get'
 
@@ -23,63 +19,38 @@ export default async function PeoplePage() {
   const pi = toPIProfile()
   const groups = peopleGroups()
   const alumni = alumniList()
+  const labPhotos = snapshots(
+    'historical-places-visit-2020',
+    'chi-2019-bangladeshi-researchers-meetup',
+    'summer-school-meetup-chi-2019',
+  )
 
   return (
     <>
       <PageHeader
         art="bloom"
-        className="pb-10 md:pb-14"
         title="People"
-        description="Faculty, research assistants, and collaborators who run DIAL's fieldwork, build its systems, and write its papers, and the alumni who have moved on."
         facts={[
           { value: String(stats.researchersMentored), label: 'Researchers mentored' },
           { value: String(stats.alumniPlaced), label: 'Alumni placed' },
         ]}
       />
 
-      {pi && <PIProfile pi={pi} />}
+      {pi && <PIProfile pi={pi} className="[&>div]:border-t-0 [&>div]:pt-0" />}
 
       <section className={cn('container', sectionSpacing)}>
         <PeopleRoster
-          title="The team"
+          title="The lab"
           groups={[
             { title: 'Faculty & research staff', members: groups.facultyStaff },
             { title: 'Graduate research assistants', members: groups.graduateRAs },
-            {
-              title: 'Undergraduate research assistants',
-              members: groups.undergraduateRAs,
-              initialCount: 9,
-            },
+            { title: 'Undergraduate research assistants', members: groups.undergraduateRAs },
             { title: 'Collaborators', members: groups.collaborators },
           ]}
+          alumni={alumni}
+          labPhotos={labPhotos}
         />
       </section>
-
-      <section className={cn('container', sectionSpacing)}>
-        <SectionHeader label="Together" title="Out of the lab" className="mb-4" />
-        <SnapshotStrip
-          photos={snapshots(
-            'historical-places-visit-2020',
-            'chi-2019-bangladeshi-researchers-meetup',
-            'summer-school-meetup-chi-2019',
-          )}
-        />
-      </section>
-
-      {alumni.length > 0 && (
-        <section id="alumni" className={cn('container scroll-mt-16', sectionSpacing)}>
-          <SectionHeader
-            label="Alumni"
-            title="Where our people go"
-            description="DIAL alumni are in PhD programmes, research institutions, and industry."
-            className="mb-8"
-          />
-          <AlumniGrid alumni={alumni} />
-        </section>
-      )}
-
-      {/* On the tighter rhythm the rest of this page runs on. */}
-      <FaqSection items={peopleFaqs} title="About the roster" className={sectionSpacing} />
 
       <ScrollRuler />
 

@@ -84,6 +84,7 @@ export function createDialViews(d: DialData) {
     venueLabel,
     venueRecords,
     themeStats,
+    themeExampleProjects,
   } = d
 
   const PLACEHOLDER_IMAGE =
@@ -797,6 +798,9 @@ export function createDialViews(d: DialData) {
         title: t.title,
         slug: t.slug,
         projects: themeStats(t.id).projects,
+        examples: themeExampleProjects(t.id)
+          .slice(0, 2)
+          .map((p) => p.title),
       })),
       projectCount: stats.projects,
       publicationCount: stats.publications,

@@ -1,18 +1,10 @@
-import { Suspense } from 'react'
 import { ClosingNote } from '@/components/dial/closing-note'
 import { sectionSpacing } from '@/components/dial/editorial'
-import { FaqSection } from '@/components/dial/faq-section'
 import { PageHeader } from '@/components/dial/page-header'
-import { ProjectDirectory, ProjectIndex } from '@/components/dial/project-index'
+import { ProjectThemeIndex, type GroupedProject } from '@/components/dial/project-theme-index'
 import { ScrollRuler } from '@/components/dial/scroll-ruler'
-import { projectFaqs } from '@/lib/dial/data/faqs'
 import { cn } from '@/lib/utils'
 import { getDial } from '@/lib/dial/data/get'
-
-// Rendered per request, not cached like the other DIAL pages: a filtered
-// directory (?theme=&status=) must paint filtered on first load. The records it
-// reads are still cached (src/lib/dial/data/get.ts).
-export const dynamic = 'force-dynamic'
 
 export const metadata = {
   title: 'Projects',
@@ -21,15 +13,25 @@ export const metadata = {
 }
 
 export default async function ProjectsPage() {
-  const { projects, toProjectEntry } = await getDial()
-  const entries = projects.map(toProjectEntry)
+  const { projects, researchThemes, toProjectEntry } = await getDial()
+  const themeSlugByTitle = new Map(researchThemes.map((t) => [t.title, t.slug]))
+
+  const entries: GroupedProject[] = projects.map((p) => {
+    const entry = toProjectEntry(p)
+    const primaryTheme = entry.themes[0] ?? 'Other'
+    return {
+      ...entry,
+      primaryTheme,
+      primaryThemeSlug: themeSlugByTitle.get(primaryTheme) ?? '',
+    }
+  })
+
   const ongoingCount = projects.filter((p) => p.status === 'ongoing').length
   return (
     <>
       <PageHeader
         art="field"
         title="Projects"
-        description="Every DIAL project, from participatory fieldwork to low-cost hardware, with the people, publications, and awards behind each one."
         facts={[
           { value: String(projects.length), label: 'Projects' },
           { value: String(ongoingCount), label: 'Ongoing' },
@@ -39,12 +41,8 @@ export default async function ProjectsPage() {
       <ScrollRuler />
 
       <section className={cn('container', sectionSpacing, 'pt-0 md:pt-0')}>
-        <Suspense fallback={<ProjectIndex projects={entries} themeFilter />}>
-          <ProjectDirectory projects={entries} themeFilter />
-        </Suspense>
+        <ProjectThemeIndex projects={entries} />
       </section>
-
-      <FaqSection items={projectFaqs} title="About the projects" />
 
       <ClosingNote
         heading="Want to work on projects like these?"

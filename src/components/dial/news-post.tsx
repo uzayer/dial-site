@@ -103,6 +103,7 @@ export function NewsPost({ entry, newer, older }: NewsPostData) {
             src={entry.photo}
             alt={entry.photoAlt ?? entry.title}
             art={NEWS_ART[entry.type]}
+            priority
             aspect="aspect-4/3"
             sizes="(max-width: 767px) 85vw, (max-width: 1023px) 100vw, 20rem"
             className="lg:sticky lg:top-24 lg:h-fit"

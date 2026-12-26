@@ -334,6 +334,7 @@ export function ProjectPost({ project }: { project: ProjectData }) {
               src={project.heroImageUrl}
               alt={project.heroImageAlt ?? project.title}
               art={themeArt(primaryTheme)}
+              priority
               aspect={project.trace ? 'aspect-4/3 lg:aspect-auto' : 'aspect-16/7'}
               // The container's content is 1216px at most; beside a trace the
               // photo takes 1.15 of 2 columns.

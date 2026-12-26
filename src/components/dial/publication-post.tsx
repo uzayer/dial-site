@@ -4,13 +4,13 @@ import { ChevronRight, FileText, LockOpen } from 'lucide-react'
 
 import { ClosingNote } from '@/components/dial/closing-note'
 import { InkBand, SectionHeader, TextLink, sectionSpacing } from '@/components/dial/editorial'
-import { PersonChip } from '@/components/dial/person-chip'
-import { AsteriskMark, CropMarks, SquiggleUnderline, TickMark } from '@/components/dial/marks'
+import { PersonFace } from '@/components/dial/person-chip'
+import { AsteriskMark, CropMarks, SquiggleUnderline } from '@/components/dial/marks'
 import { CitationPanel } from '@/components/dial/publication-cite'
 import type { Citations } from '@/lib/dial/cite'
 import { FlatPublicationList, type PublicationYear } from '@/components/dial/publications1'
 import { RisoArt } from '@/components/dial/riso'
-import { themeArt, themeInkVar } from '@/components/dial/theme-marks'
+import { ThemeGlyph, themeArt, themeInkVar } from '@/components/dial/theme-marks'
 import { enterStep } from '@/lib/dial/motion'
 import { label, pageTitle } from '@/lib/dial/typography'
 import { cn } from '@/lib/utils'
@@ -46,7 +46,6 @@ export type PublicationPostData = {
     url?: string | null
   } | null
   abstract?: string | null
-  /** The Lab's own APA string; absent where no source carries one. */
   /** Generated from the record: ACM, APA, BibTeX. */
   citations: Citations
   doi?: string | null
@@ -64,15 +63,6 @@ export type PublicationPostData = {
 // Inline helpers
 // ---------------------------------------------------------------------------
 
-function Fact({ term, children }: { term: string; children: React.ReactNode }) {
-  return (
-    <div className="grid grid-cols-[5.5rem_1fr] gap-4 border-t border-border py-3 text-sm">
-      <dt className="text-muted-foreground">{term}</dt>
-      <dd className="min-w-0">{children}</dd>
-    </div>
-  )
-}
-
 /**
  * Where an award came from. The granting body is often recorded with the year
  * already in it ("ACM CHI 2019"), so the year is only added when saying it
@@ -88,21 +78,31 @@ const linkUnderline =
   'underline decoration-border underline-offset-4 transition-colors hover:decoration-current'
 
 /**
- * The byline, as a paper prints it: every author in submission order, in one
- * running line. The ones the Lab has a record for are links, the rest are set
- * as plain type - a name without a profile is not a broken link, it is a
- * co-author somewhere else.
+ * The byline, as a paper prints it, with DIAL team faces inline beside their
+ * names so authorship is stated once rather than repeated in a separate list.
  */
 function Byline({ authors }: { authors: PublicationAuthor[] }) {
   return (
-    <p className="max-w-4xl text-lg leading-relaxed text-pretty text-muted-foreground">
+    <p className="flex max-w-4xl flex-wrap items-center gap-x-1.5 gap-y-2 text-lg leading-relaxed text-pretty text-muted-foreground">
       {authors.map((author, i) => (
         <Fragment key={author.id}>
-          {i > 0 && ', '}
+          {i > 0 && <span aria-hidden>,</span>}
           {author.href ? (
-            <Link href={author.href} className="relative inline-block text-foreground">
-              {author.name}
-              <SquiggleUnderline />
+            <Link
+              href={author.href}
+              className="group inline-flex items-center gap-1.5 text-foreground"
+            >
+              <PersonFace
+                name={author.creditedName ?? author.name}
+                seed={author.id}
+                photo={author.photo}
+                size="xs"
+                lift
+              />
+              <span className="relative">
+                {author.name}
+                <SquiggleUnderline />
+              </span>
             </Link>
           ) : (
             author.name
@@ -118,18 +118,14 @@ function Byline({ authors }: { authors: PublicationAuthor[] }) {
 // ---------------------------------------------------------------------------
 
 /**
- * One paper's own page - the offprint: the title page a journal runs in front
- * of a reprint, carrying the title, the byline, where it appeared, the abstract
- * and the citation, and nothing the paper itself does not say.
- *
- * It is printed in its first Research Theme's ink and composition, the way a
- * Project is, so arriving from a Theme or a Project the colour carries over
- * rather than resetting to the default plate.
+ * One paper's own page - the Margin Dossier: provenance stated once in the
+ * opening line, the abstract in the reading column, and the sticky right margin
+ * holding only unique actions (paper link, DOI, citation widget, connected
+ * project and themes).
  */
 export function PublicationPost({ pub }: { pub: PublicationPostData }) {
   const primaryTheme = pub.themes[0]?.slug ?? ''
   const ink = themeInkVar(primaryTheme)
-  const labAuthors = pub.authors.filter((a) => a.href)
   const paperUrl = pub.pdfLink ?? pub.externalUrl ?? (pub.doi ? `https://doi.org/${pub.doi}` : null)
 
   return (
@@ -152,216 +148,147 @@ export function PublicationPost({ pub }: { pub: PublicationPostData }) {
 
       <header
         style={{ '--header-ink': ink } as React.CSSProperties}
-        className="relative isolate container pt-16 pb-12 md:pt-24"
+        className="relative isolate container pt-14 pb-12 md:pt-20 md:pb-16"
       >
         <CropMarks className="ink-mark-soft top-8 md:top-10" />
+        <RisoArt
+          variant={themeArt(primaryTheme)}
+          className="pointer-events-none absolute top-14 right-0 -z-10 size-40 opacity-70 max-xl:hidden xl:size-48"
+        />
 
+        {/* Single provenance line: venue, year, type, status, access — printed once. */}
         <p
-          className={cn(label, 'enter flex flex-wrap items-center gap-x-3 gap-y-1')}
+          className="enter flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground"
           style={enterStep(0)}
         >
-          {pub.typeLabel ?? 'Publication'}
-          <span aria-hidden className="text-ink/50">
-            /
-          </span>
-          <span className="tabular-nums">{pub.year}</span>
-          {pub.statusLabel && (
-            <span className="text-ink tracking-normal normal-case">{pub.statusLabel}</span>
+          {pub.venue ? (
+            <span className="font-medium text-foreground">
+              {pub.venue.url ? (
+                <a
+                  href={pub.venue.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={linkUnderline}
+                >
+                  {pub.venue.name}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              ) : (
+                pub.venue.name
+              )}{' '}
+              <span className="tabular-nums">{pub.year}</span>
+            </span>
+          ) : (
+            <span className="font-mono text-xs text-foreground tabular-nums">{pub.year}</span>
+          )}
+          {pub.typeLabel && (
+            <>
+              <span aria-hidden className="text-ink/50">
+                /
+              </span>
+              <span>{pub.typeLabel}</span>
+            </>
+          )}
+          {pub.statusLabel && <span className="text-ink">{pub.statusLabel}</span>}
+          {pub.isOpenAccess && (
+            <span className="text-brand inline-flex items-center gap-1.5">
+              <LockOpen className="size-3.5" aria-hidden />
+              Open access
+            </span>
           )}
         </p>
 
         <div className="enter relative mt-4 w-fit max-w-4xl" style={enterStep(1)}>
-          {/* Set a step below a directory page's title: a paper title is a
-              sentence, sometimes two, and at display size it stops being readable. */}
           <h1 className={cn(pageTitle, 'text-3xl leading-tight md:text-5xl')}>{pub.title}</h1>
         </div>
 
-        <div className="enter mt-7" style={enterStep(2)}>
+        <div className="enter mt-6" style={enterStep(2)}>
           <Byline authors={pub.authors} />
-          <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-            {pub.venue && (
-              <span className="font-medium text-foreground">
-                {pub.venue.url ? (
-                  <a
-                    href={pub.venue.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={linkUnderline}
-                  >
-                    {pub.venue.shortName ?? pub.venue.name}
-                  </a>
-                ) : (
-                  (pub.venue.shortName ?? pub.venue.name)
-                )}{' '}
-                {pub.year}
-              </span>
-            )}
-            {pub.isOpenAccess && (
-              <span className="inline-flex items-center gap-1.5">
-                <LockOpen className="size-3.5" aria-hidden />
-                Open access
-              </span>
-            )}
-          </p>
         </div>
 
-        {/* The two things a reader came for. Set as text links, not buttons:
-            this page has no filled action, and a paper is a link to a paper. */}
-        {(paperUrl || pub.doi) && (
-          <div
-            className="enter mt-8 flex flex-wrap items-center gap-x-8 gap-y-3"
-            style={enterStep(3)}
-          >
-            {paperUrl && (
-              <TextLink external href={paperUrl} className="text-base">
-                <span className="inline-flex items-center gap-2">
-                  <FileText className="size-4" aria-hidden />
-                  Read the paper
-                </span>
-              </TextLink>
-            )}
-            {pub.doi && (
-              <a
-                href={`https://doi.org/${pub.doi}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={cn('font-mono text-xs text-muted-foreground', linkUnderline)}
-              >
-                doi:{pub.doi}
-              </a>
-            )}
-          </div>
-        )}
-
-        {/* Abstract on the measure, the record's own facts in the margin -
-            the same split the Project page uses, so a paper and a project read
-            as two entries in one filing cabinet. */}
-        <div className="relative mt-12 grid grid-cols-1 gap-10 pt-6 lg:grid-cols-[1fr_20rem] lg:gap-16">
+        {/* Reading column + sticky action margin. */}
+        <div className="relative mt-10 grid grid-cols-1 gap-12 pt-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
           <span
             aria-hidden
             className="ink-rule enter-rule absolute inset-x-0 top-0 h-px"
-            style={enterStep(4)}
+            style={enterStep(3)}
           />
 
-          <div className="enter max-w-prose" style={enterStep(5)}>
-            <p className={cn(label, 'flex items-center gap-2')}>
-              <TickMark className="ink-mark" />
-              Abstract
-            </p>
+          <div className="enter max-w-prose" style={enterStep(4)}>
             {pub.abstract ? (
-              <p className="mt-4 text-lg leading-relaxed text-pretty text-muted-foreground">
+              <p className="text-lg leading-relaxed text-pretty text-muted-foreground">
                 {pub.abstract}
               </p>
             ) : (
-              // Said plainly rather than left blank: the record genuinely has
-              // no abstract, and inventing one would be inventing the paper.
-              <p className="mt-4 text-muted-foreground">
-                No abstract is recorded for this paper.{' '}
-                {paperUrl
-                  ? 'The citation below is the whole of what the Lab holds; the paper itself is linked above.'
-                  : 'The citation below is the whole of what the Lab holds.'}
-              </p>
+              <p className="text-muted-foreground">No abstract is recorded for this paper.</p>
             )}
           </div>
 
-          <dl className="enter relative" style={enterStep(6)}>
-            <RisoArt
-              variant={themeArt(primaryTheme)}
-              className="pointer-events-none absolute -top-52 right-0 size-40 opacity-70 max-lg:hidden xl:-top-56 xl:size-48"
-            />
-            {pub.venue && (
-              <Fact term="Venue">
-                {pub.venue.url ? (
+          <aside
+            className="enter flex flex-col gap-6 lg:sticky lg:top-24 lg:self-start"
+            style={enterStep(5)}
+          >
+            {(paperUrl || pub.doi) && (
+              <div className="flex flex-col gap-3">
+                {paperUrl && (
+                  <TextLink external href={paperUrl} className="text-base">
+                    <span className="inline-flex items-center gap-2">
+                      <FileText className="size-4" aria-hidden />
+                      Read the paper
+                    </span>
+                  </TextLink>
+                )}
+                {pub.doi && (
                   <a
-                    href={pub.venue.url}
+                    href={`https://doi.org/${pub.doi}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={linkUnderline}
+                    className={cn(
+                      'font-mono text-xs break-all text-muted-foreground',
+                      linkUnderline,
+                    )}
                   >
-                    {pub.venue.name}
+                    doi:{pub.doi}
+                    <span className="sr-only"> (opens in a new tab)</span>
                   </a>
-                ) : (
-                  pub.venue.name
                 )}
-              </Fact>
+              </div>
             )}
-            <Fact term="Published">{pub.year}</Fact>
-            {pub.typeLabel && <Fact term="Type">{pub.typeLabel}</Fact>}
-            <Fact term="Access">{pub.isOpenAccess ? 'Open access' : "Publisher's site"}</Fact>
-            {pub.doi && (
-              <Fact term="DOI">
-                <a
-                  href={`https://doi.org/${pub.doi}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={cn('font-mono text-xs break-all', linkUnderline)}
-                >
-                  {pub.doi}
-                </a>
-              </Fact>
-            )}
-            {pub.themes.length > 0 && (
-              <Fact term="Themes">
-                <ul className="flex flex-col gap-1">
-                  {pub.themes.map((theme) => (
-                    <li key={theme.id}>
-                      <Link href={theme.href} className={linkUnderline}>
+
+            <div className={cn((paperUrl || pub.doi) && 'border-t border-border pt-5')}>
+              <CitationPanel citations={pub.citations} compact />
+            </div>
+
+            {(pub.projects.length > 0 || pub.themes.length > 0) && (
+              <div className="flex flex-col gap-2.5 border-t border-border pt-5 text-sm">
+                {pub.projects.map((project) => (
+                  <Link
+                    key={project.id}
+                    href={project.href}
+                    className={cn('w-fit font-medium', linkUnderline)}
+                  >
+                    {project.title}
+                  </Link>
+                ))}
+                {pub.themes.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {pub.themes.map((theme) => (
+                      <Link
+                        key={theme.id}
+                        href={theme.href}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-xs text-secondary-foreground hover:text-brand"
+                      >
+                        <ThemeGlyph slug={theme.slug} className="size-3.5" />
                         {theme.title}
                       </Link>
-                    </li>
-                  ))}
-                </ul>
-              </Fact>
+                    ))}
+                  </div>
+                )}
+              </div>
             )}
-            {pub.projects.length > 0 && (
-              <Fact term="Project">
-                <ul className="flex flex-col gap-1">
-                  {pub.projects.map((project) => (
-                    <li key={project.id}>
-                      <Link href={project.href} className={linkUnderline}>
-                        {project.title}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </Fact>
-            )}
-          </dl>
+          </aside>
         </div>
       </header>
-
-      {/* Body: the citation on the measure, the Lab's own authors in the margin. */}
-      <div className="container grid grid-cols-1 gap-16 pb-12 md:pb-16 lg:grid-cols-[1fr_20rem] lg:gap-16">
-        <section className="max-w-prose border-t border-border pt-6">
-          <h2 className="font-display text-2xl md:text-3xl">Cite this paper</h2>
-          <p className="mt-3 text-pretty text-muted-foreground">
-            ACM Reference Format, APA, or BibTeX, generated from this record.
-          </p>
-          <CitationPanel citations={pub.citations} className="mt-6" />
-        </section>
-
-        {labAuthors.length > 0 && (
-          <aside className="h-fit lg:sticky lg:top-24">
-            <h2 className={cn(label, 'border-t border-border pt-6')}>From the Lab</h2>
-            {/* A margin reference to people, not a roster - the same chip the
-                Project page uses for its team. */}
-            <ul className="mt-5 flex flex-col gap-3">
-              {labAuthors.map((author) => (
-                <li key={author.id}>
-                  <PersonChip
-                    name={author.creditedName ?? author.name}
-                    seed={author.id}
-                    photo={author.photo}
-                    href={author.href ?? undefined}
-                    size="sm"
-                    meta={author.role}
-                  />
-                </li>
-              ))}
-            </ul>
-          </aside>
-        )}
-      </div>
 
       {/* The page's one loud moment, and only when the paper earned one. */}
       {pub.awards.length > 0 && (
@@ -385,11 +312,7 @@ export function PublicationPost({ pub }: { pub: PublicationPostData }) {
 
       {pub.related.length > 0 && (
         <section className={cn('container', sectionSpacing)}>
-          <SectionHeader
-            title="Read next"
-            description="Papers filed under the same Research Theme, or from the same venue."
-            className="mb-6"
-          />
+          <SectionHeader title="Read next" className="mb-6" />
           <FlatPublicationList yearGroups={pub.related} showYear />
         </section>
       )}

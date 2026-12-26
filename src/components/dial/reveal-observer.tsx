@@ -29,14 +29,25 @@ export function RevealObserver() {
 
     observeTree(document)
     // Sections that mount later (Suspense boundaries, client-only branches)
-    // would otherwise stay hidden. Inspect only the inserted subtrees rather
-    // than rescanning the whole document for every DOM insertion.
+    // would otherwise stay hidden. Coalesce insertions into one animation frame
+    // so bulk DOM updates (such as clearing filters on a long list) do not run
+    // querySelectorAll synchronously per node.
+    const pending = new Set<Element>()
+    let frame = 0
+    const flush = () => {
+      frame = 0
+      for (const node of pending) {
+        if (node.isConnected) observeTree(node)
+      }
+      pending.clear()
+    }
     const mutations = new MutationObserver((records) => {
       for (const record of records) {
         for (const node of record.addedNodes) {
-          if (node instanceof Element) observeTree(node)
+          if (node instanceof Element) pending.add(node)
         }
       }
+      if (pending.size > 0 && !frame) frame = requestAnimationFrame(flush)
     })
     mutations.observe(document.body, { childList: true, subtree: true })
 
@@ -55,6 +66,8 @@ export function RevealObserver() {
     }
     document.addEventListener('focusin', revealFocused)
     return () => {
+      if (frame) cancelAnimationFrame(frame)
+      pending.clear()
       observer.disconnect()
       mutations.disconnect()
       document.removeEventListener('focusin', revealFocused)

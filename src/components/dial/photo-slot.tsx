@@ -22,6 +22,7 @@ export function PhotoSlot({
   caption,
   aspect = 'aspect-4/3',
   taped = true,
+  priority = false,
   sizes,
   className,
 }: {
@@ -32,6 +33,8 @@ export function PhotoSlot({
   aspect?: string
   /** Photographs are taped down; the fallback print sits flat on the page. */
   taped?: boolean
+  /** Load eagerly at high priority when the photo is above the fold. */
+  priority?: boolean
   /**
    * The photo's rendered width, as an `<img sizes>` value. The frame takes its
    * width from the layout, so the photo can be a resized copy (see
@@ -66,6 +69,7 @@ export function PhotoSlot({
         <OptionalImage
           src={src}
           alt={alt}
+          priority={priority}
           overlay={taped ? <Tape /> : null}
           frameClassName={cn('w-full rounded-md', aspect)}
           sizes={sizes}

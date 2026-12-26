@@ -139,6 +139,7 @@ const MemberProfile = ({ member, className }: MemberProfileProps) => {
                         className={linkClass}
                       >
                         {link.label}
+                        <span className="sr-only"> (opens in a new tab)</span>
                       </a>
                     ))}
                   </dd>

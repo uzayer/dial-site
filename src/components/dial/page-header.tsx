@@ -15,10 +15,10 @@ interface PageHeaderProps {
   /** A node, so the words can be marked. */
   title: React.ReactNode
   description?: string
-  /** Derived counts. Keep to two or three; they sit under the description. */
+  /** Derived counts. Keep to two or three. */
   facts?: PageFact[]
   /**
-   * Without the printer's marks: no crop marks, no figure numbers, and grey
+   * Without the printer's marks: no crop marks, no figure marks, and grey
    * rules. For Home, where the lab's marked name is the one thing in colour.
    */
   plain?: boolean
@@ -26,16 +26,15 @@ interface PageHeaderProps {
   aside?: React.ReactNode
   children?: React.ReactNode
   /**
-   * Stagger the header in on mount (eyebrow, title, rule, lede, facts). Off
-   * where something else already stages the arrival, like Home's scroll band.
+   * Stagger the header in on mount. Off where something else already stages
+   * the arrival, like Home's scroll band.
    */
   animateIn?: boolean
   /** Which printed composition sits in the header's open margin. */
   art?: RisoVariant
   /**
    * Run the composition off the right edge of the sheet instead of tucking it
-   * into the margin. It is trimmed where the crop marks say the sheet ends,
-   * which is what crop marks are for.
+   * into the margin.
    */
   bleed?: boolean
   /**
@@ -49,8 +48,12 @@ interface PageHeaderProps {
 }
 
 /**
- * The header for directory and detail pages. It shares the page's left edge
- * (the plain `container`), so the title lines up with the list under it.
+ * The header for directory and detail pages.
+ *
+ * Directory pages (no description or aside) print as an Editorial Masthead:
+ * Fraunces display title on the left and derived figures aligned to the right
+ * on the same horizontal band above an ink hairline, so real content starts
+ * above the fold without explanatory prose or numbered figure captions.
  */
 const PageHeader = ({
   eyebrow,
@@ -67,18 +70,88 @@ const PageHeader = ({
   glyph,
   className,
 }: PageHeaderProps) => {
-  // Each piece takes the next step of the 60ms stagger.
   const step = (i: number) => (animateIn ? { className: 'enter', style: enterStep(i) } : {})
   const rule = animateIn ? { className: 'enter-rule', style: enterStep(2) } : {}
+
+  // Compact Editorial Masthead for directory pages without a lede or aside.
+  const isMasthead = !description && !aside && !glyph
+
+  if (isMasthead) {
+    return (
+      <header
+        style={ink ? ({ '--header-ink': ink } as React.CSSProperties) : undefined}
+        className={cn('relative isolate container pt-14 pb-10 md:pt-20 md:pb-12', className)}
+      >
+        {!plain && <CropMarks className="ink-mark-soft top-6 md:top-10" />}
+        {art && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -top-24 -right-5 bottom-0 -z-10 w-[18rem] overflow-clip max-lg:hidden"
+          >
+            <RisoArt
+              variant={art}
+              className="absolute -right-14 bottom-2 size-56 opacity-80 xl:size-64"
+            />
+          </div>
+        )}
+        {eyebrow && (
+          <p {...step(0)} className={cn(label, 'mb-3', step(0).className)}>
+            {eyebrow}
+          </p>
+        )}
+        <div className="relative grid gap-6 pb-7 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+          <div {...step(1)} className={cn('relative w-fit', step(1).className)}>
+            <h1 className={pageTitle}>{title}</h1>
+          </div>
+
+          {facts && facts.length > 0 && (
+            <ul
+              {...step(2)}
+              className={cn(
+                'relative z-10 flex flex-wrap items-end divide-x',
+                plain ? 'divide-border' : 'divide-ink/25',
+                step(2).className,
+              )}
+            >
+              {facts.map((fact, i) => (
+                <li
+                  key={fact.label}
+                  className={cn('flex flex-col gap-1 pr-5 last:pr-0', i > 0 && 'pl-5')}
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="font-display text-3xl leading-none tabular-nums md:text-4xl">
+                      {fact.value}
+                    </span>
+                    {!plain && <FactMark label={fact.label} className="ink-mark size-4 shrink-0" />}
+                  </div>
+                  <span className="font-hand text-ink text-lg leading-none">{fact.label}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <span
+            aria-hidden
+            {...rule}
+            className={cn(
+              'absolute inset-x-0 bottom-0 h-px',
+              plain ? 'bg-border' : 'ink-rule',
+              rule.className,
+            )}
+          />
+        </div>
+        {children && (
+          <div {...step(3)} className={cn('mt-6', step(3).className)}>
+            {children}
+          </div>
+        )}
+      </header>
+    )
+  }
 
   const body = (
     <>
       {(description || facts?.length) && (
-        // Lede and figures both stack down the left measure. They used to sit
-        // in a second column, which put the numbers inside the composition
-        // bleeding through the right margin - a halftone field behind a figure
-        // is the one thing on this page that cannot be allowed to be pretty.
-        // With an aside the rule belongs to the row, so it runs over both.
         <div className={cn('flex flex-col gap-10 pt-6', !aside && 'relative mt-10')}>
           <span
             aria-hidden
@@ -95,14 +168,6 @@ const PageHeader = ({
             </p>
           )}
           {facts && facts.length > 0 && (
-            // A ruled ledger strip: hairlines above and below, one column per
-            // figure. Capped short of the margin the art bleeds into. The
-            // columns never wrap: a wrapped figure lost its rule and hung
-            // indented under the first row. On a phone they share the width
-            // equally and the type steps down to fit; from `sm` each column
-            // takes its own width. A list rather than a <dl>: each figure carries
-            // a caption row, and a <dl> group may hold only <dt> and <dd>. It
-            // reads as "14 Years at NSU", value then label.
             <ul
               {...step(4)}
               style={{ ['--fact-cols' as string]: facts.length }}
@@ -116,29 +181,17 @@ const PageHeader = ({
                 <li
                   key={fact.label}
                   className={cn(
-                    'flex min-w-0 flex-col gap-2 py-4 pr-3 sm:pr-8',
+                    'flex min-w-0 flex-col gap-1.5 py-4 pr-3 sm:pr-8',
                     i > 0 && 'border-l pl-3 sm:pl-6',
                     i > 0 && (plain ? 'border-border' : 'border-ink/25'),
                   )}
                 >
-                  {/* Caption row: the figure number on the left, the mark stamped
-                      on the right. The slot is held open when a label has no
-                      mark, so the numerals below stay on one baseline. */}
-                  {!plain && (
-                    <div className="flex h-5 items-center justify-between gap-2 sm:gap-6">
-                      <span
-                        aria-hidden
-                        className="text-ink font-mono text-[10px] tracking-[0.12em] whitespace-nowrap uppercase sm:tracking-[0.2em]"
-                      >
-                        Fig. {String(i + 1).padStart(2, '0')}
-                      </span>
-                      <FactMark label={fact.label} className="ink-mark size-5 shrink-0" />
-                    </div>
-                  )}
-                  <span className="font-display text-4xl leading-none tabular-nums sm:text-5xl">
-                    {fact.value}
-                  </span>
-                  {/* Lettered by hand, like a note in the margin of the plate. */}
+                  <div className="flex items-center gap-2">
+                    <span className="font-display text-4xl leading-none tabular-nums sm:text-5xl">
+                      {fact.value}
+                    </span>
+                    {!plain && <FactMark label={fact.label} className="ink-mark size-5 shrink-0" />}
+                  </div>
                   <span className="font-hand text-ink pt-1 text-lg leading-tight text-balance sm:text-xl sm:leading-none">
                     {fact.label}
                   </span>
@@ -157,24 +210,8 @@ const PageHeader = ({
       style={ink ? ({ '--header-ink': ink } as React.CSSProperties) : undefined}
       className={cn('relative isolate container pt-20 pb-16 md:pt-32 md:pb-24', className)}
     >
-      {/* Printer's marks and a halftone wash: the page as a printed sheet. */}
       {!plain && <CropMarks className="ink-mark-soft top-8 md:top-14" />}
       {art && (
-        // The composition is trimmed on three sides at the sheet's edge: right
-        // at `-right-5`, exactly where CropMarks puts the corner marks, and
-        // bottom at the header's own edge. It used to run with
-        // `overflow-y: visible`, to avoid a hard top or bottom cut - but this
-        // header is `relative isolate`, so it paints in the positioned phase,
-        // *above* the plain sections that follow it. A 40rem composition in a
-        // header shorter than that did not bleed into the margin, it printed
-        // over the next section's controls. The container carries a generous
-        // overhang above the sheet so the top cut falls off-screen, and the
-        // composition is anchored to the bottom edge, where the cut reads as
-        // the trim it is.
-        // Sized to the margin, not to the sheet. At 30–34rem it ran from the
-        // lede to the window's edge, crowded the scrollbar, and outweighed the
-        // title it sits beside; at 22–26rem it is a plate in the margin that
-        // still bleeds past the crop mark.
         <div
           aria-hidden
           className="pointer-events-none absolute -top-32 -right-5 bottom-0 -z-10 w-[20rem] overflow-clip max-lg:hidden xl:w-[24rem]"
@@ -195,9 +232,6 @@ const PageHeader = ({
           {eyebrow}
         </p>
       )}
-      {/* The glyph is set at plate size above the title rather than inline with
-          it: at icon size it reads as decoration on a heading, at this size it
-          is the page's own mark. */}
       {glyph && (
         <div {...step(1)} className={cn('relative mt-6 w-fit', step(1).className)}>
           {glyph}
@@ -207,10 +241,6 @@ const PageHeader = ({
         {...step(1)}
         className={cn('relative w-fit', (eyebrow || glyph) && 'mt-4', step(1).className)}
       >
-        {/* No drawn underline under a page title. The squiggle is the site's
-            hover state - it means "this goes somewhere" - so a permanent one
-            under a heading said the opposite of what it says everywhere else,
-            and it could never match a title that wraps. */}
         <h1 className={pageTitle}>{title}</h1>
       </div>
 

@@ -50,6 +50,8 @@ export function Snapshot({
           // The caption below names the link; the same words twice would be read twice.
           alt={photo.alt === photo.caption ? '' : photo.alt}
           sizes={sizes}
+          width={photo.width}
+          height={photo.height}
           overlay={<Tape />}
           frameClassName="rounded-sm shadow-[0_1px_0_0_var(--paper-line),0_12px_28px_-18px_rgba(0,0,0,0.45)]"
           className="h-auto"

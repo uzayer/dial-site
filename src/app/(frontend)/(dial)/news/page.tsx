@@ -15,12 +15,7 @@ export default async function NewsPage() {
   const entries: NewsEntry[] = newsEntries()
   return (
     <>
-      <PageHeader
-        eyebrow="About"
-        art="signal"
-        title="News"
-        description="Conference trips, invited talks, hosted events, and community work: the lab activity behind the papers."
-      />
+      <PageHeader art="signal" title="News" />
       <ScrollRuler />
 
       <NewsFeed entries={entries} />

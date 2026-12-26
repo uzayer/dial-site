@@ -16,7 +16,7 @@ import {
 } from 'react'
 
 import { DialLockup } from '@/components/dial/dial-logo'
-import { FactMark, SquiggleUnderline } from '@/components/dial/marks'
+import { SquiggleUnderline } from '@/components/dial/marks'
 import { Stamp } from '@/components/dial/stamp'
 import { ThemeGlyph, themeInkVar } from '@/components/dial/theme-marks'
 import { Button, buttonVariants } from '@/components/dial/ui/button'
@@ -33,13 +33,15 @@ import { chooseTheme, followThemeChanges } from '@/lib/dial/theme'
 import { cn } from '@/lib/utils'
 
 // ── Navigation data ────────────────────────────────────────────────────────
-// Records arrive as a server-computed `nav` prop (see getNavData in
-// src/lib/dial/data/views.ts), so this client component never imports the data
-// module.
 
 export interface NavData {
-  /** `projects` is how many each Theme has. */
-  researchThemes: { id: string; title: string; slug: string; projects: number }[]
+  researchThemes: {
+    id: string
+    title: string
+    slug: string
+    projects: number
+    examples?: string[]
+  }[]
   projectCount: number
   publicationCount: number
   awardCount: number
@@ -50,17 +52,24 @@ export interface NavData {
   latestNews: string | null
 }
 
-/** One line on a card. */
+/** One theme line on the Research index card. */
 interface Entry {
   href: string
   title: string
-  /** What is behind the link: a count, a date. */
-  value?: string
+  examples?: string[]
   ink: string
   mark: ReactNode
 }
 
-type SectionKey = 'research' | 'projects' | 'publications' | 'people' | 'about' | 'join'
+type SectionKey =
+  | 'research'
+  | 'projects'
+  | 'publications'
+  | 'awards'
+  | 'people'
+  | 'news'
+  | 'about'
+  | 'join'
 
 interface Section {
   key: SectionKey
@@ -68,17 +77,11 @@ interface Section {
   href: string
   /** What its big line says on a phone. */
   value?: string
-  /** The card under its name. A section that is one page has none. */
+  /** The card under its name. Only Research carries sub-items; everything else is direct. */
   entries: Entry[]
 }
 
-const INK = 'var(--ink)'
-const factMark = (fact: string) => <FactMark label={fact} className="size-6.5" />
-
-// Every page sits under one name only, and the footer uses the same groups.
-// Contact is the button on the bar, so it isn't repeated here.
 const navSections = (nav: NavData): Section[] => {
-  const publications = String(nav.publicationCount)
   const since = nav.since ? `since ${nav.since}` : undefined
   return [
     {
@@ -89,7 +92,7 @@ const navSections = (nav: NavData): Section[] => {
       entries: nav.researchThemes.map((theme) => ({
         href: `/research/${theme.slug}`,
         title: theme.title,
-        value: String(theme.projects),
+        examples: theme.examples,
         ink: themeInkVar(theme.slug),
         mark: <ThemeGlyph slug={theme.slug} className="size-6.5" />,
       })),
@@ -105,23 +108,15 @@ const navSections = (nav: NavData): Section[] => {
       key: 'publications',
       label: 'Publications',
       href: '/publications',
-      value: publications,
-      entries: [
-        {
-          href: '/publications',
-          title: 'All publications',
-          value: publications,
-          ink: INK,
-          mark: factMark('Publications'),
-        },
-        {
-          href: '/awards',
-          title: 'Awards',
-          value: String(nav.awardCount),
-          ink: INK,
-          mark: factMark('Awards'),
-        },
-      ],
+      value: String(nav.publicationCount),
+      entries: [],
+    },
+    {
+      key: 'awards',
+      label: 'Awards',
+      href: '/awards',
+      value: String(nav.awardCount),
+      entries: [],
     },
     {
       key: 'people',
@@ -131,26 +126,18 @@ const navSections = (nav: NavData): Section[] => {
       entries: [],
     },
     {
+      key: 'news',
+      label: 'News',
+      href: '/news',
+      value: nav.latestNews ?? undefined,
+      entries: [],
+    },
+    {
       key: 'about',
       label: 'About',
       href: '/about',
       value: since,
-      entries: [
-        {
-          href: '/about',
-          title: 'About the lab',
-          value: since,
-          ink: INK,
-          mark: factMark('Founded'),
-        },
-        {
-          href: '/news',
-          title: 'News',
-          value: nav.latestNews ?? undefined,
-          ink: INK,
-          mark: factMark('Years of research'),
-        },
-      ],
+      entries: [],
     },
     {
       key: 'join',
@@ -162,7 +149,6 @@ const navSections = (nav: NavData): Section[] => {
   ]
 }
 
-/** The section a path belongs to: its own page, or one listed on its card. */
 const sectionOf = (sections: Section[], pathname: string) =>
   sections.find(({ href, entries }) =>
     [href, ...entries.map((entry) => entry.href)].some(
@@ -170,31 +156,20 @@ const sectionOf = (sections: Section[], pathname: string) =>
     ),
   )?.key
 
-// ── The card ───────────────────────────────────────────────────────────────
-// An index card: ruled lines, each with a small stamp at its start and a dotted
-// line to what is behind it. Hover follows the site's rule (globals.css, "Hover
-// vocabulary"): a line's words take the squiggle and its stamp lifts.
+// ── The Research card ──────────────────────────────────────────────────────
 
-/**
- * The lines render twice: in the desktop popup, where Base UI's
- * NavigationMenu.Link joins the menu's keyboard handling, and in the phone
- * menu, which sits outside any NavigationMenu.List. There a
- * NavigationMenu.Link throws ("CompositeRootContext is missing"), so the phone
- * copy is a plain link.
- */
 const InPhoneMenu = createContext(false)
 
 const Dots = () => (
   <span aria-hidden className="min-w-3 flex-1 border-b-2 border-dotted border-foreground/25" />
 )
 
-/** `dense` leaves the value off, for the phone's two columns. */
 const CardLine = ({ entry, dense }: { entry: Entry; dense?: boolean }) => {
   const phone = useContext(InPhoneMenu)
   const here = usePathname() === entry.href
   const className = cn(
     'group flex items-center gap-3 rounded-sm px-0 outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-    dense ? 'py-1.5' : 'py-2',
+    dense ? 'py-1.5' : 'py-2.5',
   )
   const line = (
     <>
@@ -203,24 +178,21 @@ const CardLine = ({ entry, dense }: { entry: Entry; dense?: boolean }) => {
           {entry.mark}
         </Stamp>
       </span>
-      <span className="flex min-w-0 flex-1 items-baseline gap-2">
-        <span className={cn('relative text-sm font-medium', here && 'text-ink')}>
+      <span className="min-w-0 flex-1">
+        <span className={cn('relative block truncate text-sm font-medium', here && 'text-ink')}>
           {entry.title}
           <SquiggleUnderline />
         </span>
-        {!dense && entry.value && (
-          <>
-            <Dots />
-            <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
-              {entry.value}
-            </span>
-          </>
+        {!dense && entry.examples && entry.examples.length > 0 && (
+          <span className="block truncate text-xs text-muted-foreground">
+            {entry.examples.join(', ')}
+          </span>
         )}
       </span>
     </>
   )
   return (
-    <li className="border-b border-paper-line last:border-0">
+    <li className="border-b border-paper-line last:border-0 lg:last:border-b">
       {phone ? (
         <Link href={entry.href} aria-current={here ? 'page' : undefined} className={className}>
           {line}
@@ -236,10 +208,6 @@ const CardLine = ({ entry, dense }: { entry: Entry; dense?: boolean }) => {
 
 const redRule = 'border-t-[1.5px] border-ink/55'
 
-/**
- * The Research card's heading: the section's own page, above the themes it
- * gathers. It has the serif and no stamp, so it doesn't read as a tenth theme.
- */
 const CardHeading = ({ section }: { section: Section }) => {
   const here = usePathname() === section.href
   return (
@@ -249,7 +217,7 @@ const CardHeading = ({ section }: { section: Section }) => {
       className="group flex items-baseline gap-2 rounded-sm border-b border-paper-line px-0 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       <span className={cn('font-display relative text-xl leading-tight', here && 'text-ink')}>
-        {section.label} overview
+        All research
         <SquiggleUnderline />
       </span>
       <Dots />
@@ -261,49 +229,25 @@ const CardHeading = ({ section }: { section: Section }) => {
   )
 }
 
-const SectionCard = ({ section }: { section: Section }) => {
-  const { key, entries } = section
-  const research = key === 'research'
-  const half = Math.ceil(entries.length / 2)
-  const columns = research ? [entries.slice(0, half), entries.slice(half)] : [entries]
-  return (
-    <div
-      className={cn(
-        'relative max-w-[calc(100vw-4rem)] px-6 pt-6 pb-3',
-        research ? 'w-[47rem]' : key === 'about' ? 'w-84' : 'w-72',
-      )}
-    >
-      <span aria-hidden className="tape top-0 right-10 -translate-y-1/2 rotate-2" />
-      <div className={redRule}>
-        {research && <CardHeading section={section} />}
-        <div className="flex gap-10">
-          {columns.map((column, i) => (
-            <div key={column[0]?.href ?? i} className="flex-1">
-              <ul>
-                {column.map((entry) => (
-                  <CardLine key={entry.href} entry={entry} />
-                ))}
-              </ul>
-              {i === 1 && (
-                <p className="font-hand text-ink border-t border-paper-line pt-3 text-right text-lg leading-none">
-                  projects in each ↑
-                </p>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
+/** Research index card: 3-column grid of stamped themes with flagship project names. */
+const ResearchCard = ({ section }: { section: Section }) => (
+  <div className="relative w-[56rem] max-w-[calc(100vw-4rem)] px-6 pt-6 pb-4">
+    <span aria-hidden className="tape top-0 right-10 -translate-y-1/2 rotate-2" />
+    <div className={redRule}>
+      <CardHeading section={section} />
+      <ul className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+        {section.entries.map((entry) => (
+          <CardLine key={entry.href} entry={entry} />
+        ))}
+      </ul>
     </div>
-  )
-}
+  </div>
+)
 
-/** The whole site on one card: a big line per section, its pages under it. */
 const PhoneMenu = ({ sections }: { sections: Section[] }) => (
   <InPhoneMenu.Provider value>
     <ul className={redRule}>
       {sections.map(({ key, label, href, value, entries }) => {
-        // The big line is the section's own page, so it isn't repeated below.
-        const pages = entries.filter((entry) => entry.href !== href)
         const research = key === 'research'
         return (
           <li key={key} className="border-b border-paper-line last:border-0">
@@ -316,14 +260,14 @@ const PhoneMenu = ({ sections }: { sections: Section[] }) => (
                 </>
               )}
             </Link>
-            {pages.length > 0 && (
+            {entries.length > 0 && (
               <ul
                 className={cn(
                   'border-t border-paper-line',
                   research && 'grid grid-cols-2 gap-x-4 py-1',
                 )}
               >
-                {pages.map((entry) => (
+                {entries.map((entry) => (
                   <CardLine key={entry.href} dense={research} entry={entry} />
                 ))}
               </ul>
@@ -335,17 +279,8 @@ const PhoneMenu = ({ sections }: { sections: Section[] }) => (
   </InPhoneMenu.Provider>
 )
 
-/**
- * How long a pointer must rest on a trigger before its panel opens. Low enough
- * to read as instant (under the ~100ms a delay becomes noticeable), high enough
- * that sweeping across the bar to reach Contact does not flash three panels.
- */
 const OPEN_DELAY_MS = 75
 
-/**
- * Two icons stacked in one cell, crossfading on a state flip so the toggle
- * reads as one mark changing rather than a glyph being swapped out.
- */
 function IconSwap({ on, onIcon, offIcon }: { on: boolean; onIcon: ReactNode; offIcon: ReactNode }) {
   const layer =
     'col-start-1 row-start-1 transition-[opacity,scale,filter] duration-200 ease-snappy motion-reduce:transition-opacity'
@@ -370,7 +305,6 @@ const readIsDark = () => document.documentElement.classList.contains('dark')
 
 // ── Search ─────────────────────────────────────────────────────────────────
 
-// Loaded the first time someone searches, so cmdk isn't on every page.
 const loadSearchDialog = () => import('@/components/dial/search-dialog')
 const SearchDialog = dynamic(() => loadSearchDialog().then((m) => m.SearchDialog), { ssr: false })
 
@@ -386,26 +320,19 @@ interface Navbar4Props {
 
 const Navbar4 = ({ nav, className }: Navbar4Props) => {
   const [open, setOpen] = useState(false)
-  // The close button rolls the menu back up, so it outlives `open` by a moment.
-  // Escape and following a link close it at once.
   const [leaving, setLeaving] = useState(false)
-  // The desktop panel, controlled so that following a link closes it. Base UI uses null for the closed state.
+  // Always closed by default; opens on hover (75ms intent delay) or touch tap.
   const [panel, setPanel] = useState<string | null>(null)
   const [searching, setSearching] = useState(false)
-  // Once opened, the dialog stays mounted, so closing it can hand focus back.
   const [searchLoaded, setSearchLoaded] = useState(false)
   const isApple = useSyncExternalStore(noSubscription, readIsApple, () => true)
   const barRef = useRef<HTMLDivElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
-  /** How the last press on a name was made: a tap opens its card first. */
   const pressedWith = useRef('')
   const pathname = usePathname()
   const sections = navSections(nav)
   const current = sectionOf(sections, pathname)
 
-  // The open mobile menu covers the page, so the page behind it leaves the
-  // tab order and the accessibility tree (inert), and Escape closes it,
-  // handing focus back to the button that opened it.
   useEffect(() => {
     if (!open) return
     const behind = [...document.body.children].filter(
@@ -434,7 +361,6 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
     setSearching(true)
   }
 
-  // ⌘K, or Ctrl K off Apple. On a Mac, Ctrl K is a text-editing key.
   const onShortcut = useEffectEvent((event: KeyboardEvent) => {
     if (event.key.toLowerCase() !== 'k' || event.shiftKey || event.altKey) return
     if (isApple ? !event.metaKey || event.ctrlKey : !event.ctrlKey || event.metaKey) return
@@ -449,17 +375,12 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
     return () => document.removeEventListener('keydown', listener)
   }, [])
 
-  // Arriving on a new page closes whatever panel led there, so the page you
-  // chose is what you see, not the menu still hanging over it. Links close the
-  // panel on click as well (below); this covers back and forward.
   const [shownPath, setShownPath] = useState(pathname)
   if (shownPath !== pathname) {
     setShownPath(pathname)
     setPanel(null)
   }
 
-  // The <head> script in layout.tsx applies the stored theme before paint;
-  // this just mirrors the <html> class.
   const isDark = useSyncExternalStore(subscribeToThemeClass, readIsDark, () => false)
   useEffect(() => followThemeChanges(), [])
 
@@ -477,20 +398,16 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
           aria-label="Main"
         >
           <div ref={barRef} className="flex w-full justify-between gap-2 py-4">
-            {/* Logo. The wordmark used to carry "NSU HCI" as part of the
-                drawing, which made the DIAL letters themselves small; the
-                mark now stands alone and the lab's full name sits quietly
-                beside it, where there is room. */}
-            <Link href="/" className="flex items-center">
+            <Link href="/" className="flex shrink-0 items-center">
               <DialLockup
                 descriptor="lab"
                 wordmarkClassName="w-28 max-w-none sm:w-32"
-                textClassName="hidden sm:block"
+                textClassName="hidden 2xl:block"
               />
             </Link>
 
-            {/* Desktop nav */}
-            <div className="flex items-center gap-2 xl:gap-8">
+            {/* Desktop flat direct bar: only Research has a theme dropdown */}
+            <div className="flex items-center">
               <NavigationMenuList className="hidden gap-0 lg:flex">
                 {sections.map((section) => {
                   const here = section.key === current
@@ -515,7 +432,7 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
                           render={<Link href={section.href} />}
                           className={cn(
                             navigationMenuTriggerStyle(),
-                            'group px-3 text-sm xl:text-base',
+                            'group px-2.5 text-sm xl:px-3 xl:text-[0.95rem]',
                           )}
                         >
                           {name}
@@ -525,7 +442,7 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
                   return (
                     <NavigationMenuItem key={section.key} value={section.key}>
                       <NavigationMenuTrigger
-                        className="px-3 text-sm xl:text-base"
+                        className="px-2.5 text-sm xl:px-3 xl:text-[0.95rem]"
                         nativeButton={false}
                         role="link"
                         render={<Link href={section.href} />}
@@ -533,9 +450,6 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
                           pressedWith.current = event.pointerType
                         }}
                         onClick={(event) => {
-                          // The name goes to its page. Base UI would toggle the
-                          // panel on the same click. A finger can't hover, so
-                          // its first tap opens the card and its second follows.
                           event.preventBaseUIHandler()
                           const tapped = pressedWith.current === 'touch'
                           pressedWith.current = ''
@@ -550,12 +464,11 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
                       <NavigationMenuContent
                         className="p-0"
                         onClick={(event) => {
-                          // Any link chosen on the card closes it at once.
                           if (event.target instanceof Element && event.target.closest('a'))
                             setPanel(null)
                         }}
                       >
-                        <SectionCard section={section} />
+                        <ResearchCard section={section} />
                       </NavigationMenuContent>
                     </NavigationMenuItem>
                   )
@@ -564,7 +477,7 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
             </div>
 
             {/* CTA + search + dark toggle + mobile toggle */}
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5">
               <Link
                 href="/contact"
                 className={cn(
@@ -576,19 +489,14 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
               </Link>
               <Button
                 variant="ghost"
+                size="icon"
                 aria-label="Search"
                 aria-haspopup="dialog"
                 aria-keyshortcuts={isApple ? 'Meta+K' : 'Control+K'}
-                // A field where the bar has room for one, else its icon.
-                className="min-w-8 px-2 xl:w-44 xl:justify-start xl:gap-2 xl:border-border xl:pr-1.5 xl:pl-2.5 xl:hover:border-foreground/40"
                 onPointerEnter={() => void loadSearchDialog().catch(() => {})}
                 onClick={openSearch}
               >
                 <Search aria-hidden className="size-4" />
-                <span className="hidden flex-1 text-left font-normal xl:inline">Search…</span>
-                <kbd className="hidden rounded-sm border border-border px-1 py-0.5 font-sans text-xs leading-none xl:inline">
-                  {isApple ? '⌘K' : 'Ctrl K'}
-                </kbd>
               </Button>
               <Button
                 variant="ghost"
@@ -625,9 +533,6 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
             </div>
           </div>
 
-          {/* Mobile menu */}
-          {/* The menu unrolls from the nav bar and back with a CSS clip-path, so
-              the shared layout does not need to ship Motion on every route. */}
           {open || leaving ? (
             <div
               id="mobile-menu"

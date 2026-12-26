@@ -12,7 +12,7 @@ import {
   useState,
 } from 'react'
 import Link from 'next/link'
-import { useRouter, usePathname, useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 
 import { safeHref } from '@labkit/core/validation'
@@ -650,14 +650,17 @@ const PublicationGroups = memo(function PublicationGroups({
       transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
       className="-mt-14"
     >
-      {groups.map((group) => {
+      {groups.map((group, groupIndex) => {
         const selected = groupIsSelected(filters, group)
         return (
           <section
             key={group.key}
             ref={register(group.key)}
             data-group-key={group.key}
-            className="pt-8 first:pt-0 lg:pt-16"
+            className={cn(
+              'pt-8 first:pt-0 lg:pt-16',
+              groupIndex >= 1 && 'defer-pub-group -mx-6 px-6',
+            )}
           >
             {/* The header's height is load-bearing: it is exactly the
                         sticky bar's `h-14`, and the list is pulled up by
@@ -784,34 +787,38 @@ const PublicationsSection = ({
 
   return (
     <>
-      <section className="pt-12 md:pt-16">
-        <div className="container flex items-center justify-between">
-          {heading ? <h2 className={displaySectionTitle}>{heading}</h2> : <span />}
-          {viewAllHref && (
-            <Button
-              variant="outline"
-              render={<Link href={viewAllHref} />}
-              className="rounded-full"
-              nativeButton={false}
-              role="link"
-            >
-              {viewAllLabel}
-              <ArrowUpRight className="size-4" />
-            </Button>
+      {(heading || viewAllHref || showFilters) && (
+        <section className="pt-12 md:pt-16">
+          {(heading || viewAllHref) && (
+            <div className="container flex items-center justify-between">
+              {heading ? <h2 className={displaySectionTitle}>{heading}</h2> : <span />}
+              {viewAllHref && (
+                <Button
+                  variant="outline"
+                  render={<Link href={viewAllHref} />}
+                  className="rounded-full"
+                  nativeButton={false}
+                  role="link"
+                >
+                  {viewAllLabel}
+                  <ArrowUpRight className="size-4" />
+                </Button>
+              )}
+            </div>
           )}
-        </div>
 
-        {showFilters && (
-          <div className="container mt-6" ref={filterBarRef}>
-            <PublicationFilterBar
-              entries={entries}
-              filters={filters}
-              onChange={setFilters}
-              allYears={allYears}
-            />
-          </div>
-        )}
-      </section>
+          {showFilters && (
+            <div className="container mt-6" ref={filterBarRef}>
+              <PublicationFilterBar
+                entries={entries}
+                filters={filters}
+                onChange={setFilters}
+                allYears={allYears}
+              />
+            </div>
+          )}
+        </section>
+      )}
 
       {groups.length === 0 ? (
         <section className="py-8 lg:py-16">
@@ -938,7 +945,6 @@ function PublicationsSectionWithUrl({
   ...rest
 }: Omit<PublicationsSectionProps, 'filters' | 'onFiltersChange' | 'showFilters'>) {
   const searchParams = useSearchParams()
-  const router = useRouter()
   const pathname = usePathname()
 
   // Seeded from the URL once, then owned here. The search box has to answer a
@@ -961,15 +967,14 @@ function PublicationsSectionWithUrl({
   useEffect(() => {
     const next = writeFilters(filters)
     if (next === current) return
-    // `replace`, not `push`: a filter bar that leaves a history entry behind
-    // every keystroke makes the back button useless for leaving the page.
-    // Debounced so a typed query settles into one entry rather than twelve.
+    // `replaceState`, not `router.replace` or `pushState`: avoids polluting
+    // history on every keystroke and skips re-fetching the server RSC payload.
     const id = setTimeout(() => {
       lastWrittenRef.current = next
-      router.replace(`${pathname}${next ? `?${next}` : ''}`, { scroll: false })
+      window.history.replaceState(null, '', `${pathname}${next ? `?${next}` : ''}`)
     }, 250)
     return () => clearTimeout(id)
-  }, [filters, current, pathname, router])
+  }, [filters, current, pathname])
 
   return (
     <PublicationsSection

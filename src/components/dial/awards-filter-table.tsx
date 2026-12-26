@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import Link from 'next/link'
+
 import { AwardStamp } from '@/components/dial/award-stamp'
 import { sectionSpacing } from '@/components/dial/editorial'
 import { SegmentedControl } from '@/components/dial/segmented-control'
@@ -71,100 +72,94 @@ interface AwardsFilterTableProps {
 export function AwardsFilterTable({ awards, yearRange }: AwardsFilterTableProps) {
   const [activeCategory, setActiveCategory] = useState<AwardCategory | null>(null)
 
-  const uniqueCategories = [...new Set(awards.map((a) => a.category))] as AwardCategory[]
-
-  const filtered = activeCategory ? awards.filter((a) => a.category === activeCategory) : awards
-
-  const byYear = [...Map.groupBy(filtered, (award) => award.year)].sort(([a], [b]) => b - a)
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<AwardCategory, number>()
+    for (const a of awards) counts.set(a.category, (counts.get(a.category) ?? 0) + 1)
+    return counts
+  }, [awards])
+  const uniqueCategories = useMemo(() => [...categoryCounts.keys()], [categoryCounts])
+  const filtered = useMemo(
+    () => (activeCategory ? awards.filter((a) => a.category === activeCategory) : awards),
+    [awards, activeCategory],
+  )
+  const byYear = useMemo(
+    () => [...Map.groupBy(filtered, (award) => award.year)].sort(([a], [b]) => b - a),
+    [filtered],
+  )
 
   return (
-    <section className={sectionSpacing}>
+    <section className={cn(sectionSpacing, 'pt-0 md:pt-0')}>
       <div className="container space-y-8">
-        <div className="flex w-full items-baseline justify-between gap-4 border-t border-border pt-6">
-          <h2 className={displaySectionTitle}>Every award</h2>
-          <p className="text-sm text-muted-foreground tabular-nums">{yearRange}</p>
-        </div>
+        <div className="flex flex-col gap-4 border-t border-border pt-6 md:flex-row md:items-end md:justify-between">
+          <div className="flex items-baseline gap-3">
+            <h2 className={displaySectionTitle}>Archive</h2>
+            <span className="font-mono text-xs text-muted-foreground tabular-nums">
+              {yearRange}
+            </span>
+          </div>
 
-        <SegmentedControl
-          label="Filter by category"
-          options={[
-            { value: 'all', label: 'All' },
-            ...uniqueCategories.map((cat) => ({ value: cat, label: categoryLabels[cat] })),
-          ]}
-          value={activeCategory ?? 'all'}
-          onChange={(value) => setActiveCategory(value === 'all' ? null : (value as AwardCategory))}
-        />
+          {uniqueCategories.length > 1 && (
+            <SegmentedControl
+              label="Filter by category"
+              options={[
+                { value: 'all', label: 'All', count: awards.length },
+                ...uniqueCategories.map((cat) => ({
+                  value: cat,
+                  label: categoryLabels[cat],
+                  count: categoryCounts.get(cat) ?? 0,
+                })),
+              ]}
+              value={activeCategory ?? 'all'}
+              onChange={(value) =>
+                setActiveCategory(value === 'all' ? null : (value as AwardCategory))
+              }
+            />
+          )}
+        </div>
 
         <p aria-live="polite" className="sr-only">
           Showing {filtered.length} {filtered.length === 1 ? 'award' : 'awards'}
           {activeCategory ? ` in ${categoryLabels[activeCategory]}` : ''}
         </p>
 
-        <table className="w-full border-collapse">
-          <caption className="sr-only">DIAL awards grouped by year</caption>
-          <thead>
-            <tr className="h-10 border-b text-left text-sm text-muted-foreground">
-              <th scope="col" className="hidden min-w-28 pr-4 font-normal lg:table-cell">
-                Organization
-              </th>
-              <th scope="col" className="pr-4 font-normal">
-                Award
-              </th>
-              <th scope="col" className="hidden pr-4 font-normal md:table-cell">
-                Publication
-              </th>
-              <th scope="col" className="hidden text-right font-normal lg:table-cell">
-                Category
-              </th>
-            </tr>
-          </thead>
-          {byYear.map(([year, yearAwards]) => (
-            <tbody key={year}>
-              <tr>
-                <th
-                  scope="colgroup"
-                  colSpan={4}
-                  className="border-b pt-8 pb-2 text-left font-mono text-xs font-normal text-muted-foreground tabular-nums"
-                >
-                  {year}
-                </th>
-              </tr>
-              {yearAwards.map((award, i) => (
-                <tr
-                  key={`${year}-${award.title}-${award.organization}-${i}`}
-                  className={cn('border-b', listEnter)}
-                  style={listStagger(i)}
-                >
-                  {/* The awarding body is a stamp line in every layout - its own
-                      column from lg, the kicker above the award below it -
-                      never another grey caption next to the paper's title. */}
-                  <td className="hidden py-5 pr-6 align-top lg:table-cell">
-                    <AwardStamp organization={award.organization} className="pt-1.5" />
-                  </td>
-                  <td className="font-display py-5 pr-6 align-top text-lg leading-snug text-foreground lg:text-xl">
-                    <AwardStamp
-                      organization={award.organization}
-                      category={categoryLabels[award.category]}
-                      className="mb-2 lg:hidden"
-                    />
-                    {award.title}
-                    {award.linkedPublication && (
-                      <span className="mt-2 block font-sans text-sm text-pretty text-muted-foreground md:hidden">
-                        <AwardedPaper award={award} />
-                      </span>
+        <div className="space-y-10">
+          {byYear.map(([year, yearAwards], yearIndex) => (
+            <div key={year} className="grid gap-x-8 md:grid-cols-[5.5rem_minmax(0,1fr)]">
+              <h3 className="font-display pt-4 text-3xl text-muted-foreground tabular-nums md:sticky md:top-24 md:h-fit">
+                {year}
+              </h3>
+              <ol
+                className={cn(
+                  'divide-y divide-border border-y border-border',
+                  yearIndex >= 2 && 'defer-list',
+                )}
+              >
+                {yearAwards.map((award, i) => (
+                  <li
+                    key={`${year}-${award.title}-${award.organization}-${i}`}
+                    className={cn(
+                      'grid items-baseline gap-x-6 gap-y-2 py-5 lg:grid-cols-[14rem_minmax(0,1fr)]',
+                      listEnter,
                     )}
-                  </td>
-                  <td className="hidden py-5 pr-6 align-top text-sm text-pretty text-muted-foreground md:table-cell">
-                    {award.linkedPublication ? <AwardedPaper award={award} /> : '-'}
-                  </td>
-                  <td className="hidden py-5 text-right align-top text-sm whitespace-nowrap text-muted-foreground lg:table-cell">
-                    {categoryLabels[award.category]}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
+                    style={listStagger(i)}
+                  >
+                    <AwardStamp organization={award.organization} />
+                    <div className="min-w-0">
+                      <p className="font-display text-xl leading-snug text-foreground">
+                        {award.title}
+                      </p>
+                      {award.linkedPublication && (
+                        <p className="mt-1 text-sm text-pretty text-muted-foreground">
+                          <AwardedPaper award={award} />
+                        </p>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
           ))}
-        </table>
+        </div>
       </div>
     </section>
   )

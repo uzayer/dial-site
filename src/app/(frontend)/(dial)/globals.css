@@ -442,6 +442,18 @@
   .roster-name {
     @apply font-display relative w-fit text-xl leading-snug before:absolute before:-inset-y-5 before:right-0 before:-left-14;
   }
+
+  /* Defer layout and paint for off-screen archive lists and publication groups
+     (applied only to groups past the initial fold, never above the fold, and
+     never on ancestors of sticky headings). */
+  .defer-list {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 32rem;
+  }
+  .defer-pub-group {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 48rem;
+  }
 }
 
 /* Out of flow for the whole hero page, so the opening stage gets the full

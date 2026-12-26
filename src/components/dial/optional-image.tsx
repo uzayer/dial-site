@@ -56,6 +56,8 @@ const OptionalImage = ({
   priority = false,
   sizes,
   aspectRatio,
+  width,
+  height,
 }: {
   src: string
   alt: string
@@ -85,6 +87,10 @@ const OptionalImage = ({
   sizes?: number | string
   /** Width over height, which holds the photo's place until it loads. */
   aspectRatio?: number
+  /** Intrinsic pixel width, when known, to reserve layout space before decode. */
+  width?: number
+  /** Intrinsic pixel height, when known, to reserve layout space before decode. */
+  height?: number
 }) => {
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const failed = failedSrc === src
@@ -99,6 +105,8 @@ const OptionalImage = ({
 
   if (failed) return fallback ?? null
   const responsive = sizes ? responsiveSource(src, sizes) : null
+  const imgWidth = width ?? (typeof sizes === 'number' ? sizes : undefined)
+  const imgHeight = height ?? (typeof sizes === 'number' ? sizes : undefined)
   return (
     <>
       {overlay}
@@ -109,9 +117,11 @@ const OptionalImage = ({
           src={responsive?.src ?? src}
           srcSet={responsive?.srcSet}
           sizes={responsive?.sizes}
+          width={imgWidth}
+          height={imgHeight}
           alt={alt}
           loading={priority ? 'eager' : 'lazy'}
-          fetchPriority={priority ? 'high' : 'auto'}
+          fetchPriority={priority ? 'high' : undefined}
           decoding="async"
           style={aspectRatio ? { aspectRatio } : undefined}
           onError={() => setFailedSrc(src)}
