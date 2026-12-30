@@ -34,6 +34,7 @@ import { PersonChip } from '@/components/dial/person-chip'
 import { ProjectRow } from '@/components/dial/project-index'
 import { RisoArt, type RisoVariant } from '@/components/dial/riso'
 import { Snapshot } from '@/components/dial/snapshot'
+import { Stamp } from '@/components/dial/stamp'
 import { ThemeGlyph, themeInkVar } from '@/components/dial/theme-marks'
 import { TokenValue } from '@/components/dial/token-value'
 import { Skiper60Rail } from '@/components/dial/ui/skiper60'
@@ -122,8 +123,8 @@ const PRESS: Swatch[] = [
     name: 'Flag green',
     token: '--brand',
     fill: 'bg-brand',
-    role: 'Meaning only: ongoing status, the active filter, a link answering the pointer. Never decoration.',
-    dont: 'A green heading, button or illustration because the page felt plain.',
+    role: 'Meaning only: ongoing status and the active filter. Never decoration, and never a hover state.',
+    dont: 'A green heading, button, or hover state: green means live, not pointed at.',
   },
   {
     name: 'Second ink',
@@ -160,7 +161,6 @@ const INK_NAMES: Record<string, string> = {
   'var(--ink-blue)': 'Blue',
   'var(--ink-yellow)': 'Yellow',
   'var(--ink-violet)': 'Violet',
-  'var(--brand)': 'Flag green',
 }
 
 const LOGOS: { name: string; code: string; use: string; specimen: React.ReactNode }[] = [
@@ -215,7 +215,7 @@ const MARKS: {
   {
     name: 'RosetteMark',
     code: '<RosetteMark />',
-    use: "An Award itself: the award lists, the navbar's awarded work, a prize on a publication row.",
+    use: "An Award itself: the award lists, award pills on project and publication rows, and a paper's recognition band.",
     dont: 'Beside anything that is not an award. The asterisk is the footnote; this is the prize.',
     specimen: <RosetteMark className="size-12" />,
   },
@@ -253,7 +253,7 @@ const MARKS: {
   {
     name: 'RegistrationMark',
     code: '<RegistrationMark />',
-    use: "The press's alignment target. Signs off the footer.",
+    use: "The press's alignment target. Marks pages without a FactMark in Search.",
     specimen: <RegistrationMark className="size-10" />,
   },
   {
@@ -273,9 +273,9 @@ const MARKS: {
     code: '<CropMarks />',
     use: 'Top corners of a page header: this is a printed sheet, trimmed here.',
     specimen: (
-      <span className="relative block h-12 w-32 border-t border-dashed border-border">
+      <div className="relative h-12 w-32 border-t border-dashed border-border">
         <CropMarks className="text-ink/70 top-2 mx-5" />
-      </span>
+      </div>
     ),
   },
   {
@@ -292,7 +292,7 @@ const MARKS: {
   },
 ]
 
-const COMPOSITIONS: { variant: RisoVariant; caption: string; use: string; isNew?: boolean }[] = [
+const COMPOSITIONS: { variant: RisoVariant; caption: string; use: string }[] = [
   {
     variant: 'orbit',
     caption: 'Concentric rings crossed by an off-register disc: reach and overlap.',
@@ -322,25 +322,21 @@ const COMPOSITIONS: { variant: RisoVariant; caption: string; use: string; isNew?
     variant: 'thread',
     caption: 'Circles strung on a dotted thread, one ringed twice.',
     use: 'Collaboration: partners, co-authors, Contact.',
-    isNew: true,
   },
   {
     variant: 'grid',
     caption: "A notebook's squared grid with one cell inked in.",
     use: 'Empty and not-found states: a page with its one mark missing.',
-    isNew: true,
   },
   {
     variant: 'echo',
     caption: 'Arcs set down one after another, each a little off the last.',
     use: 'Time: the news archive, the years, a timeline.',
-    isNew: true,
   },
   {
     variant: 'seed',
     caption: 'A small seed with uneven strokes radiating from it.',
     use: 'Beginnings: joining the lab, a first project.',
-    isNew: true,
   },
 ]
 
@@ -370,6 +366,7 @@ const TIMINGS = [
   { value: '75ms', use: 'Hover intent before a megamenu panel opens' },
   { value: '250ms', use: 'A mark lifts on hover (it settles back in 150ms)' },
   { value: '260ms', use: 'Arrow turns to face north-east' },
+  { value: '360ms', use: 'Highlighter swipes across a handwritten caption' },
   { value: '450ms', use: 'Hover squiggle wipes under a link' },
   { value: '500ms', use: 'Header pieces rise in, 60ms apart' },
   { value: '700ms', use: 'Section rules draw across' },
@@ -412,22 +409,25 @@ export default async function DesignSystemPage() {
         description="The riso notebook. DIAL's site is printed, not rendered: warm paper, a few inks laid slightly out of register, and marks made by hand in the margin. This page is the whole system, built from the same components the site uses."
         facts={[
           { value: String(PRESS.length), label: 'Inks' },
-          { value: '4', label: 'Typefaces' },
+          { value: '5', label: 'Typefaces' },
           { value: String(researchThemes.length), label: 'Theme plates' },
         ]}
       />
 
       {/* §1–§11 beside a sticky contents rail (Skiper60), from xl up. Below that the
           page has no contents nav. The ink band stays full bleed. */}
-      <div className="xl:container xl:grid xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-4">
+      <div className="xl:container xl:grid xl:grid-cols-[11rem_minmax(0,1fr)] xl:gap-10">
         <aside className="hidden xl:block">
-          <nav aria-label="Sections" className="sticky top-24 pt-12 text-sm md:pt-16">
+          <nav aria-label="Sections" className="sticky top-24 pt-2 text-sm">
             <Skiper60Rail items={CONTENTS} />
           </nav>
         </aside>
         <div>
           {/* §1 Logo */}
-          <section id="logo" className={cn('container scroll-mt-24', sectionSpacing)}>
+          <section
+            id="logo"
+            className={cn('max-xl:container scroll-mt-24', sectionSpacing, 'pt-0 md:pt-0')}
+          >
             <SectionHeader
               label="01 · Logo"
               title="One mark, four ways to set it."
@@ -451,9 +451,13 @@ export default async function DesignSystemPage() {
               ))}
             </ul>
 
-            {/* Reversed: the same forms on ink black, in paper. */}
-            <div className="dark mt-4 flex flex-wrap items-center justify-center gap-x-14 gap-y-8 rounded-lg bg-background px-6 py-12 text-foreground">
-              <DialLockup descriptor="lab" wordmarkClassName="w-32" />
+            {/* Reversed: always inverted against the current paper (ink black on light, paper on dark). */}
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-14 gap-y-8 rounded-lg bg-foreground px-6 py-12 text-background">
+              <DialLockup
+                descriptor="lab"
+                wordmarkClassName="w-32"
+                textClassName="border-background/25 text-background/75"
+              />
               <DialMark className="w-10" />
             </div>
 
@@ -467,19 +471,11 @@ export default async function DesignSystemPage() {
                 roughly a quarter of the mark&rsquo;s height.
               </LogoRule>
               <LogoRule title="Downloads">
-                <a
-                  href="/dial-logo.svg"
-                  download
-                  className="underline underline-offset-4 hover:text-foreground"
-                >
+                <a href="/dial-logo.svg" download className="ink-link">
                   Wordmark SVG
                 </a>{' '}
                 ·{' '}
-                <a
-                  href="/dial-mark.svg"
-                  download
-                  className="underline underline-offset-4 hover:text-foreground"
-                >
+                <a href="/dial-mark.svg" download className="ink-link">
                   Brandmark SVG
                 </a>
               </LogoRule>
@@ -487,7 +483,7 @@ export default async function DesignSystemPage() {
           </section>
 
           {/* §2 Principles */}
-          <section id="principles" className={cn('container scroll-mt-24', sectionSpacing)}>
+          <section id="principles" className={cn('max-xl:container scroll-mt-24', sectionSpacing)}>
             <SectionHeader
               label="02 · Principles"
               title="A field notebook, run through a riso press."
@@ -513,7 +509,7 @@ export default async function DesignSystemPage() {
           </section>
 
           {/* §3 Inks */}
-          <section id="inks" className={cn('container scroll-mt-24', sectionSpacing)}>
+          <section id="inks" className={cn('max-xl:container scroll-mt-24', sectionSpacing)}>
             <SectionHeader
               label="03 · Inks"
               title="Paper, then five inks on the press."
@@ -521,14 +517,14 @@ export default async function DesignSystemPage() {
             />
 
             <h3 className={cn(label, 'mt-12')}>The paper</h3>
-            <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4">
+            <ul className="mt-4 grid gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
               {PAPER.map((s) => (
                 <SwatchCard key={s.token} swatch={s} />
               ))}
             </ul>
 
             <h3 className={cn(label, 'mt-12')}>The press</h3>
-            <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {PRESS.map((s) => (
                 <SwatchCard key={s.token} swatch={s} tall />
               ))}
@@ -556,7 +552,7 @@ export default async function DesignSystemPage() {
           </section>
 
           {/* §4 Theme plates */}
-          <section id="themes" className={cn('container scroll-mt-24', sectionSpacing)}>
+          <section id="themes" className={cn('max-xl:container scroll-mt-24', sectionSpacing)}>
             <SectionHeader
               label="04 · Theme plates"
               title="One glyph and one ink per Research Theme."
@@ -569,11 +565,13 @@ export default async function DesignSystemPage() {
                   <li key={theme.slug} className="bg-background">
                     <Link
                       href={`/research/${theme.slug}`}
-                      style={{ '--header-ink': ink } as React.CSSProperties}
+                      style={{ '--header-ink': ink, '--squiggle-ink': ink } as React.CSSProperties}
                       className="group relative flex h-full items-start gap-4 p-6"
                     >
                       <span aria-hidden className="ink-wash absolute inset-0" />
-                      <ThemeGlyph slug={theme.slug} className="relative size-14 shrink-0" />
+                      <span className="mark-lift relative shrink-0">
+                        <ThemeGlyph slug={theme.slug} className="size-14" />
+                      </span>
                       <div className="relative min-w-0">
                         <SquiggleText className="font-display text-xl leading-snug">
                           {theme.title}
@@ -591,7 +589,7 @@ export default async function DesignSystemPage() {
           </section>
 
           {/* §5 Type */}
-          <section id="type" className={cn('container scroll-mt-24', sectionSpacing)}>
+          <section id="type" className={cn('max-xl:container scroll-mt-24', sectionSpacing)}>
             <SectionHeader
               label="05 · Type"
               title="A soft serif for titles, a plain sans for reading, a hand for the margin."
@@ -655,13 +653,13 @@ export default async function DesignSystemPage() {
           </section>
 
           {/* §6 Marks */}
-          <section id="marks" className={cn('container scroll-mt-24', sectionSpacing)}>
+          <section id="marks" className={cn('max-xl:container scroll-mt-24', sectionSpacing)}>
             <SectionHeader
               label="06 · Marks"
               title="Drawn in the second ink, and drawn in as you arrive."
               description="Each stroke draws itself the first time its section scrolls into view, and simply sits drawn when motion is reduced."
             />
-            <ul className="mt-12 grid gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="mt-12 grid gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
               {MARKS.map((mark) => (
                 <li key={mark.name} data-reveal>
                   <Annotated
@@ -670,7 +668,7 @@ export default async function DesignSystemPage() {
                     token={mark.code}
                     rule={mark.use}
                     dont={mark.dont}
-                    stageClassName="grid min-h-40 place-items-center p-5 [@media(hover:hover)_and_(pointer:fine)]:h-44"
+                    stageClassName="grid min-h-44 place-items-center p-5 [@media(hover:hover)_and_(pointer:fine)]:h-48"
                   >
                     {mark.specimen}
                   </Annotated>
@@ -706,32 +704,30 @@ export default async function DesignSystemPage() {
           </section>
 
           {/* §7 Compositions */}
-          <section id="compositions" className={cn('container scroll-mt-24', sectionSpacing)}>
+          <section
+            id="compositions"
+            className={cn('max-xl:container scroll-mt-24', sectionSpacing)}
+          >
             <SectionHeader
               label="07 · Compositions"
               title="Abstract on purpose."
               description="Large riso prints for headers, empty photo slots and share cards. DIAL works with real communities, and an illustrated scene of people would be inventing imagery of them - shapes carry the texture without claiming to depict anyone. Each is a fixed drawing, so a page looks the same on every visit, and each has a job: pick the print by what the page is about, not by which looks nicest."
             />
             <ul className="mt-12 grid gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-              {COMPOSITIONS.map(({ variant, caption, use, isNew }) => (
+              {COMPOSITIONS.map(({ variant, caption, use }) => (
                 <li key={variant}>
                   <Annotated
                     id={`riso-${variant}`}
                     name={variant}
                     token={`<RisoArt variant="${variant}" />`}
-                    rule={`${caption} ${use}`}
+                    rule={caption}
                     stageClassName="bg-muted/40"
                   >
-                    <span className="relative grid aspect-square place-items-center">
+                    <div className="relative grid aspect-square place-items-center overflow-hidden rounded-[inherit]">
                       <CropMarks className="text-ink/45 top-5 mx-5" />
                       <span aria-hidden className="halftone absolute inset-0 opacity-[0.08]" />
                       <RisoArt variant={variant} className="size-[74%]" />
-                      {isNew && (
-                        <span className="font-hand text-ink absolute top-3 right-12 text-lg leading-none">
-                          new
-                        </span>
-                      )}
-                    </span>
+                    </div>
                   </Annotated>
                   <p className="mt-1 text-sm text-pretty text-muted-foreground">{use}</p>
                 </li>
@@ -740,7 +736,7 @@ export default async function DesignSystemPage() {
           </section>
 
           {/* §8 Paper */}
-          <section id="paper" className={cn('container scroll-mt-24', sectionSpacing)}>
+          <section id="paper" className={cn('max-xl:container scroll-mt-24', sectionSpacing)}>
             <SectionHeader
               label="08 · Paper"
               title="Stuck on, stamped, taped down."
@@ -751,32 +747,37 @@ export default async function DesignSystemPage() {
                 name="halftone"
                 note="Dots in currentColor behind letter marks and stamps; soft washes in the open side of a header."
               >
-                <span className="relative grid size-32 place-items-center">
+                <div className="relative grid size-32 place-items-center">
                   <HalftoneWash className="inset-0" />
                   <span className="halftone text-ink-blue absolute inset-6 rounded-full opacity-60" />
-                </span>
+                </div>
               </PaperSpecimen>
               <PaperSpecimen
                 name="Stamp"
-                note="A year in an ink ring. Rests square; interactive owners may tilt it on hover, never at rest."
+                note="A scalloped postage stamp for navigation and search. Carries a postmark on the page you are on, and lifts on hover."
               >
-                <span className="sticker border-ink/40 font-display text-ink inline-grid size-20 place-items-center rounded-full border-2 text-2xl tabular-nums">
-                  2024
+                <span className="flex items-center gap-4">
+                  <Stamp ink="var(--ink-blue)">
+                    <ThemeGlyph slug="ictd" className="size-6.5" />
+                  </Stamp>
+                  <Stamp ink="var(--ink)" cancelled>
+                    <ThemeGlyph slug="accessibility-inclusion" className="size-6.5" />
+                  </Stamp>
                 </span>
               </PaperSpecimen>
               <PaperSpecimen
                 name="InitialTile"
                 note="A person's initial, printed. Their ink comes from their slug, so they keep it everywhere."
               >
-                <span className="flex gap-2">
-                  {people.map((m) => (
+                <span className="flex flex-wrap justify-center gap-2">
+                  {people.slice(0, 4).map((m) => (
                     <InitialTile key={m.slug} name={m.name} seed={m.slug} />
                   ))}
                 </span>
               </PaperSpecimen>
               <PaperSpecimen
                 name="Grain"
-                note="A fixed noise wash over the whole viewport - multiply on paper, screen on dark. It is the surface, not content."
+                note="A fixed SVG noise mask tinted by --paper-grain over the viewport and nav bar. It is the surface, not content."
               >
                 <span className="relative block size-32 overflow-hidden rounded-md border border-border bg-card">
                   <span
@@ -802,19 +803,20 @@ export default async function DesignSystemPage() {
                 </p>
                 <p>
                   The caption is the title of the News entry the photo came from, and the picture
-                  links there. No stock imagery: it would read as the Lab&rsquo;s own work.
+                  links there—on hover, a highlighter swipes across the caption while the taped
+                  photo stays put. No stock imagery: it would read as the Lab&rsquo;s own work.
                 </p>
               </div>
             </div>
           </section>
 
           {/* §9 Components */}
-          <section id="components" className={cn('container scroll-mt-24', sectionSpacing)}>
+          <section id="components" className={cn('max-xl:container scroll-mt-24', sectionSpacing)}>
             <SectionHeader label="09 · Components" title="A small vocabulary, used everywhere." />
             <div className="mt-12 grid gap-x-12 gap-y-14 md:grid-cols-2">
               <ComponentSpecimen
                 name="PrimaryLink · TextLink"
-                note="One filled action per page. Every other action is a TextLink: a squiggle drawn under it on hover, and an arrow that turns to face where it goes."
+                note="One filled action per page: lifts off-register into an ink shadow on hover and presses flat on click. Every other action is a TextLink: a squiggle under its words and a turning arrow."
               >
                 <div className="flex flex-wrap items-center gap-8">
                   <PrimaryLink href="#components">Apply to join</PrimaryLink>
@@ -845,12 +847,13 @@ export default async function DesignSystemPage() {
                 name="PersonChip"
                 note="A person referenced inside something else - a project's team, an author on a row. Where people are the subject, the roster row is used instead."
               >
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {people.slice(0, 3).map((m, i) => (
                     <PersonChip
                       key={m.slug}
                       name={m.name}
                       seed={m.slug}
+                      photo={m.photo}
                       href={`/people/${m.slug}`}
                       size={i === 0 ? 'md' : 'sm'}
                     />
@@ -861,7 +864,7 @@ export default async function DesignSystemPage() {
                 name="Section header"
                 note="Every section opens the same way: a hairline that draws across, a ticked label, a display title. One left edge down the whole site."
               >
-                <SectionHeader label="Label" title="A section title" />
+                <SectionHeader as="h3" label="Label" title="A section title" />
               </ComponentSpecimen>
             </div>
 
@@ -877,7 +880,7 @@ export default async function DesignSystemPage() {
           </section>
 
           {/* §10 In context */}
-          <section id="in-context" className={cn('container scroll-mt-24', sectionSpacing)}>
+          <section id="in-context" className={cn('max-xl:container scroll-mt-24', sectionSpacing)}>
             <SectionHeader
               label="10 · In context"
               title="The same pieces, where they actually live."
@@ -921,7 +924,11 @@ export default async function DesignSystemPage() {
                 {sampleProject && (
                   <ol className="border-t border-border">
                     <li>
-                      <ProjectRow project={toProjectEntry(sampleProject)} index={1} />
+                      <ProjectRow
+                        project={toProjectEntry(sampleProject)}
+                        index={1}
+                        headingLevel={3}
+                      />
                     </li>
                   </ol>
                 )}
@@ -949,7 +956,7 @@ export default async function DesignSystemPage() {
                 rule="No squiggle under a heading."
                 why="The squiggle means “this goes somewhere”. Under a title that goes nowhere it says the opposite of what it says everywhere else, and a stroke of fixed length can never match a title that wraps."
                 dont={
-                  <span className="relative w-fit">
+                  <span className="relative inline-block w-fit">
                     <span className="font-display text-3xl">Research at the margins</span>
                     <Squiggle className="mt-1" />
                   </span>
@@ -969,7 +976,7 @@ export default async function DesignSystemPage() {
                     <span className="bg-ink/12 font-display text-ink grid size-10 scale-106 -rotate-4 place-items-center rounded-[0.6rem] text-xl">
                       P
                     </span>
-                    <span className="font-display relative text-xl">
+                    <span className="font-display relative inline-block text-xl">
                       Protibadi
                       <Squiggle className="absolute -bottom-1.5 left-0" />
                     </span>
@@ -980,7 +987,7 @@ export default async function DesignSystemPage() {
                     <span className="bg-ink/12 font-display text-ink grid size-10 -translate-y-0.5 scale-106 -rotate-4 place-items-center rounded-[0.6rem] text-xl">
                       P
                     </span>
-                    <span className="font-display relative text-xl">
+                    <span className="font-display relative inline-block text-xl">
                       Protibadi
                       <Squiggle className="absolute -bottom-1.5 left-0" />
                     </span>
@@ -1013,7 +1020,7 @@ export default async function DesignSystemPage() {
           </section>
 
           {/* §11 Motion & hover */}
-          <section id="motion" className={cn('container scroll-mt-24', sectionSpacing)}>
+          <section id="motion" className={cn('max-xl:container scroll-mt-24', sectionSpacing)}>
             <SectionHeader
               label="11 · Motion & hover"
               title="One-shot, and never in the way."
@@ -1049,31 +1056,43 @@ export default async function DesignSystemPage() {
               <div>
                 <h3 className="font-display text-2xl">The hover vocabulary</h3>
                 <p className="mt-2 max-w-prose text-pretty text-muted-foreground">
-                  A hovered link answers with at most two things: its words, and its mark. The paper
-                  behind it never darkens. Pressing is separate - a link may still give under the
-                  finger, because that is feedback, not decoration. Hover is gated to devices that
-                  can hover, so a phone never shows a stroke it cannot take back.
+                  A hovered control answers with at most two signals: one on its words or edge, and
+                  one on its mark. The paper behind it never darkens, and flag green is reserved for
+                  live or active states—never hover. Pressing is separate, and hover is gated to
+                  fine pointers so a phone never shows a stroke it cannot take back.
                 </p>
                 <dl className="mt-6 divide-y divide-border border-y border-border text-sm">
                   {[
                     [
-                      'Words',
-                      "The squiggle under a link's words - a row title, a text link (SquiggleUnderline, SquiggleText). On long titles, a rule in the margin instead.",
+                      'Squiggle',
+                      'Short standalone links and display row titles (SquiggleUnderline, SquiggleText). Theme links tint the wave to their own ink.',
+                    ],
+                    [
+                      'Margin rule',
+                      'Long multi-line titles, dense lists, megamenu rows and accordions (.margin-rule, .pub-row-rule): a vertical ink bracket drawn in the left margin.',
+                    ],
+                    [
+                      'Ink rule',
+                      'Inline prose, metadata, breadcrumbs, footer links and pill/chip labels (.ink-link, .ink-link-quiet, .chip-label): a crisp rule that traces into ink.',
+                    ],
+                    [
+                      'Highlighter',
+                      'Handwritten Caveat captions on Snapshots (.ink-highlight-hover): a chisel-tip swipe behind the baseline, avoiding descender clashes.',
+                    ],
+                    [
+                      'Press offset',
+                      'Primary filled CTAs (.riso-press): lifts 2px to reveal an off-register ink shadow, then presses flat back into register on click.',
                     ],
                     [
                       'Mark',
-                      '.mark-lift on a printed mark - up 2px, −4°, ×1.06, 250ms out, 150ms back - or an arrow turning north-east.',
-                    ],
-                    [
-                      'Press',
-                      'active:scale-[0.97] on buttons and pills; never a change of colour.',
+                      '.mark-lift on a printed mark (up 2px, −4°, ×1.06) or a directional arrow (.arrow-ne, .arrow-out, .arrow-back, .arrow-forward).',
                     ],
                     [
                       'Never',
-                      'A darkened or tinted background on hover, or three answers at once.',
+                      'Darkened paper on hover, flag green on hover, or three answers at once.',
                     ],
                   ].map(([term, body]) => (
-                    <div key={term} className="grid grid-cols-[5rem_1fr] gap-4 py-3">
+                    <div key={term} className="grid grid-cols-[6rem_1fr] gap-4 py-3">
                       <dt className="font-mono text-xs text-foreground">{term}</dt>
                       <dd className="text-pretty text-muted-foreground">{body}</dd>
                     </div>
@@ -1094,7 +1113,7 @@ export default async function DesignSystemPage() {
                     ],
                     [
                       'Click',
-                      'Every name on the bar is a link to its page. The panel is a shortcut past that page, opened by hover, the down arrow or a first tap.',
+                      'Every name on the bar is a direct link to its page. Only Research carries an index-card panel of themes, opened by hover, the down arrow or a first tap.',
                     ],
                     [
                       'Arrive',
@@ -1113,11 +1132,81 @@ export default async function DesignSystemPage() {
                 </ul>
               </div>
             </div>
+
+            {/* Live specimens of the six riso hover primitives so every variation
+                can be tried in place. */}
+            <div className="mt-12 grid gap-x-10 gap-y-8 border-t border-border pt-10 sm:grid-cols-2 lg:grid-cols-3">
+              <ComponentSpecimen
+                name="Pen squiggle"
+                note="Short editorial links and display row titles."
+              >
+                <TextLink href="/research">Explore themes</TextLink>
+              </ComponentSpecimen>
+              <ComponentSpecimen
+                name="Margin rule"
+                note="Long titles, dense lists, megamenu rows and accordions."
+              >
+                <Link href="/publications" className="group relative block py-1 pl-3.5">
+                  <span aria-hidden className="margin-rule inset-y-1 left-0" />
+                  <span className="font-display block text-lg leading-snug">
+                    Designing Accessible Health Tools with Community Workers
+                  </span>
+                </Link>
+              </ComponentSpecimen>
+              <ComponentSpecimen
+                name="Ink-traced rule"
+                note="Inline prose, metadata, breadcrumbs and footer links."
+              >
+                <p className="text-sm text-muted-foreground">
+                  Published at{' '}
+                  <Link href="/publications" className="ink-link text-foreground">
+                    ACM CHI
+                  </Link>{' '}
+                  ·{' '}
+                  <Link href="/about" className="ink-link-quiet text-foreground/80">
+                    Footer / quiet link
+                  </Link>
+                </p>
+              </ComponentSpecimen>
+              <ComponentSpecimen
+                name="Highlighter swipe"
+                note="Handwritten Caveat captions on taped Snapshots."
+              >
+                <Link href="/news" className="group block w-fit">
+                  <span className="font-hand text-ink text-2xl leading-tight">
+                    <span className="ink-highlight-hover">SIGCHI Summer School in Dhaka, 2019</span>
+                  </span>
+                </Link>
+              </ComponentSpecimen>
+              <ComponentSpecimen
+                name="Mark lift + ink rule"
+                note="Interactive chips and pills: borderless paper, lifted mark and ink-traced label."
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  {people.slice(0, 2).map((m) => (
+                    <PersonChip
+                      key={m.slug}
+                      name={m.name}
+                      seed={m.slug}
+                      photo={m.photo}
+                      href={`/people/${m.slug}`}
+                      size="sm"
+                    />
+                  ))}
+                </div>
+              </ComponentSpecimen>
+              <ComponentSpecimen
+                name="Off-register press"
+                note="Primary filled CTAs: lifts off-register, presses flat."
+              >
+                <PrimaryLink href="#motion">Apply to join</PrimaryLink>
+              </ComponentSpecimen>
+            </div>
           </section>
         </div>
       </div>
 
-      {/* §11 House rules - the page's one ink band. */}
+      {/* §12 House rules - the page's one ink band. */}
       <div id="rules" className="scroll-mt-24">
         <InkBand>
           <p className={cn(label, 'flex items-center gap-2')}>
@@ -1131,7 +1220,7 @@ export default async function DesignSystemPage() {
             {[
               [
                 'Green means live.',
-                'Status, the active filter, a link on hover. If it is only there to look nice, it is the wrong ink.',
+                'Ongoing status and the active filter—never decoration, and never a hover state.',
               ],
               [
                 'One ink band per page.',
@@ -1155,7 +1244,7 @@ export default async function DesignSystemPage() {
               ],
               [
                 'Two answers to a hover, at most.',
-                'The words and the mark. Never the background, and never all three.',
+                'One word or edge signal (squiggle, margin rule, ink rule, highlighter or press offset) and one mark signal. Never darkened paper, never green.',
               ],
               ['No squiggle under a heading.', 'The squiggle means a link. A title is not one.'],
               [
@@ -1201,7 +1290,7 @@ function SwatchCard({ swatch, tall }: { swatch: Swatch; tall?: boolean }) {
         <span
           className={cn(
             'relative block overflow-hidden rounded-lg border border-border',
-            tall ? 'h-44' : 'h-36',
+            tall ? 'h-48' : 'h-40',
             swatch.fill,
           )}
         >

@@ -50,7 +50,7 @@ export function NewsPost({ entry, newer, older }: NewsPostData) {
           aria-label="Breadcrumb"
           className="container flex items-center gap-1.5 py-3 text-sm text-muted-foreground"
         >
-          <Link href="/news" className="transition-colors hover:text-foreground">
+          <Link href="/news" className="ink-link-quiet">
             News
           </Link>
           <ChevronRight aria-hidden className="size-3.5 shrink-0" />
@@ -122,7 +122,7 @@ export function NewsPost({ entry, newer, older }: NewsPostData) {
               className="group flex flex-col gap-2 rounded-md border border-border p-6"
             >
               <span className={cn(label, 'flex items-center gap-2')}>
-                <ArrowLeft className="size-3.5" />
+                <ArrowLeft aria-hidden className="arrow-back size-3.5" />
                 Earlier
               </span>
               <SquiggleText className="font-display text-xl leading-snug text-balance">
@@ -139,7 +139,7 @@ export function NewsPost({ entry, newer, older }: NewsPostData) {
             >
               <span className={cn(label, 'flex items-center gap-2')}>
                 Later
-                <ArrowRight className="size-3.5" />
+                <ArrowRight aria-hidden className="arrow-ne size-3.5" />
               </span>
               <SquiggleText className="font-display text-xl leading-snug text-balance">
                 {newer.title}
@@ -151,7 +151,7 @@ export function NewsPost({ entry, newer, older }: NewsPostData) {
 
       <div className="container pb-12 md:pb-16">
         <Link href="/news" className="group inline-flex w-fit items-center gap-1.5 text-sm">
-          <ArrowLeft aria-hidden className="size-4" />
+          <ArrowLeft aria-hidden className="arrow-back size-4" />
           <SquiggleText>Back to the whole archive</SquiggleText>
         </Link>
       </div>

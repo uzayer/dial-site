@@ -18,9 +18,9 @@ import { cn } from '@/lib/utils'
  * portrait falls back to the person's printed initial in their ink (the same
  * ink `InitialTile` gives them, from the same seed), and a linked chip answers
  * the pointer the way the site's hover rule allows (globals.css, "Hover
- * vocabulary"): the name turns brand green and the face lifts. The pill itself
- * no longer washes green as well - that was a third response to one pointer.
- */
+ * vocabulary"): the face lifts freely above the borderless pill while the name
+ * takes an ink-traced rule. Flag green stays reserved for live/ongoing states,
+ * never hover. */
 
 export interface Person {
   name: string
@@ -185,7 +185,11 @@ export function PersonChip({
   const body = (
     <>
       <PersonFace name={name} seed={seed} photo={photo} size={size} lift={Boolean(href)} />
-      <span className={cn('truncate font-sans leading-none', meta && 'shrink-0')}>{name}</span>
+      <span
+        className={cn('truncate font-sans leading-snug', href && 'chip-label', meta && 'shrink-0')}
+      >
+        {name}
+      </span>
       {meta && (
         // Only the note gives way: a chip with no room keeps the person's
         // whole name and truncates their affiliation.
@@ -201,7 +205,6 @@ export function PersonChip({
 
   const base = cn(
     'group inline-flex w-fit max-w-full items-center rounded-full bg-secondary text-secondary-foreground',
-    'ease-snappy transition-[color,scale] duration-150',
     s.pill,
     className,
   )
@@ -213,7 +216,7 @@ export function PersonChip({
   return (
     // Pressed, it gives under the finger: feedback, not decoration, so it is
     // not counted against the two hover responses.
-    <Link href={href} className={cn(base, 'hover:text-brand active:scale-[0.97]')}>
+    <Link href={href} className={cn(base, 'riso-chip')}>
       {body}
     </Link>
   )

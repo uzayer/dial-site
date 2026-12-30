@@ -67,7 +67,7 @@ export default async function PublicationsPage() {
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group ease-snappy hover:text-brand inline-flex items-center gap-1.5 rounded-full bg-secondary py-0.5 pr-2.5 pl-0.5 text-sm text-secondary-foreground transition-[color,scale] duration-150 active:scale-[0.97]"
+                    className="riso-chip group inline-flex items-center gap-1.5 rounded-full bg-secondary py-0.5 pr-2.5 pl-0.5 text-sm text-secondary-foreground"
                   >
                     <PersonFace
                       name={link.name}
@@ -76,12 +76,9 @@ export default async function PublicationsPage() {
                       size="sm"
                       lift
                     />
-                    {link.name}
+                    <span className="chip-label">{link.name}</span>
                     <span className="sr-only"> (opens in a new tab)</span>
-                    <ArrowUpRight
-                      aria-hidden
-                      className="ease-snappy size-3.5 text-muted-foreground transition-transform duration-200 group-hover:translate-x-px group-hover:-translate-y-px group-hover:text-current"
-                    />
+                    <ArrowUpRight aria-hidden className="size-3.5 text-muted-foreground" />
                   </a>
                 </li>
               ))}

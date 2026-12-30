@@ -239,7 +239,7 @@ export default async function AboutPage() {
                       {project ? (
                         <Link
                           href={`/projects/${project.slug}`}
-                          className="text-pretty text-foreground underline decoration-border underline-offset-4 hover:decoration-ink"
+                          className="ink-link text-pretty text-foreground"
                         >
                           {grant.title}
                         </Link>

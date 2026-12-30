@@ -1,6 +1,6 @@
 import Link from 'next/link'
 
-import { SquiggleText, Tape } from '@/components/dial/marks'
+import { Tape } from '@/components/dial/marks'
 import { OptionalImage } from '@/components/dial/optional-image'
 import { cn } from '@/lib/utils'
 
@@ -44,7 +44,7 @@ export function Snapshot({
       )}
     >
       <span aria-hidden className="halftone absolute inset-0 rounded-[inherit] opacity-[0.07]" />
-      <span className="relative block">
+      <div className="relative">
         <OptionalImage
           src={photo.src}
           // The caption below names the link; the same words twice would be read twice.
@@ -57,10 +57,10 @@ export function Snapshot({
           className="h-auto"
           aspectRatio={photo.width / photo.height}
         />
+      </div>
+      <span className="font-hand text-ink mt-3 mr-7 block text-xl leading-tight text-balance">
+        <span className="ink-highlight-hover">{photo.caption}</span>
       </span>
-      <SquiggleText className="font-hand text-ink mt-3 mr-7 text-xl leading-tight text-balance">
-        {photo.caption}
-      </SquiggleText>
     </Link>
   )
 }

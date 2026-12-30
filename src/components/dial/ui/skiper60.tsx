@@ -304,12 +304,16 @@ const Skiper60Rail = ({ items, className }: Skiper60RailProps) => {
   return (
     <ul className={cn('h-fit w-full space-y-4 border-l border-foreground/10', className)}>
       {items.map((item, index) => (
-        <li className="relative cursor-pointer pl-3" key={item.id}>
-          <a href={`#${item.id}`} aria-current={activeTerm === index ? 'location' : undefined}>
+        <li className="relative pl-3" key={item.id}>
+          <a
+            href={`#${item.id}`}
+            aria-current={activeTerm === index ? 'location' : undefined}
+            className="group block"
+          >
             {activeTerm === index && (
               <motion.span
                 layoutId={layoutId}
-                className="absolute top-1/2 -left-[1.5px] inline-block h-5 w-[2px] -translate-y-1/2 rounded-2xl bg-foreground"
+                className="bg-ink absolute top-1/2 -left-[1.5px] inline-block h-5 w-[2px] -translate-y-1/2 rounded-full"
                 transition={
                   reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 400, damping: 30 }
                 }
@@ -322,7 +326,7 @@ const Skiper60Rail = ({ items, className }: Skiper60RailProps) => {
               </span>
               <span
                 className={cn(
-                  'text-muted-foreground transition-colors duration-200 hover:text-foreground',
+                  'ink-link-quiet text-muted-foreground',
                   activeTerm === index && 'text-foreground',
                 )}
               >

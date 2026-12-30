@@ -5,7 +5,6 @@ import { usePathname, useSearchParams } from 'next/navigation'
 import { Download, LockOpen, Search, Users, X } from 'lucide-react'
 
 import { FadeScroller } from '@/components/dial/fade-scroller'
-import { SquiggleUnderline } from '@/components/dial/marks'
 import {
   NO_FILTERS,
   type Entry,
@@ -102,7 +101,7 @@ function YearHistogram({
                     ? 'bg-brand'
                     : count === 0
                       ? 'bg-foreground/10'
-                      : 'bg-foreground/45 group-hover/bar:bg-brand/60',
+                      : 'bg-foreground/45 group-hover/bar:bg-foreground/80',
                 )}
               />
             </span>
@@ -271,7 +270,7 @@ export function PublicationsWorkspace({
                 'ease-snappy inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors duration-150',
                 filters.openAccess
                   ? 'border-brand bg-brand/10 text-foreground'
-                  : 'border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground disabled:opacity-40',
+                  : 'border-border text-muted-foreground hover:border-ink/60 hover:text-foreground disabled:opacity-40',
               )}
             >
               <LockOpen aria-hidden className="size-3" />
@@ -287,7 +286,7 @@ export function PublicationsWorkspace({
                 'ease-snappy inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors duration-150',
                 filters.collaboration
                   ? 'border-brand bg-brand/10 text-foreground'
-                  : 'border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground disabled:opacity-40',
+                  : 'border-border text-muted-foreground hover:border-ink/60 hover:text-foreground disabled:opacity-40',
               )}
             >
               <Users aria-hidden className="size-3" />
@@ -304,7 +303,7 @@ export function PublicationsWorkspace({
               <button
                 type="button"
                 onClick={() => setFilters({ ...NO_FILTERS, view: filters.view })}
-                className="text-foreground underline decoration-border underline-offset-4 hover:decoration-current"
+                className="ink-link text-foreground"
               >
                 Clear filters
               </button>
@@ -315,16 +314,13 @@ export function PublicationsWorkspace({
             <a
               href="/publications.bib"
               download
-              className="group inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+              className="ink-link-quiet group inline-flex items-center gap-1.5 text-sm text-muted-foreground"
             >
               <Download
                 aria-hidden
                 className="ease-snappy size-3.5 transition-transform duration-200 group-hover:translate-y-px"
               />
-              <span className="relative">
-                Download all {entries.length} as BibTeX
-                <SquiggleUnderline />
-              </span>
+              Download all {entries.length} as BibTeX
             </a>
           </div>
         </search>

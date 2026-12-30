@@ -168,20 +168,24 @@ const CardLine = ({ entry, dense }: { entry: Entry; dense?: boolean }) => {
   const phone = useContext(InPhoneMenu)
   const here = usePathname() === entry.href
   const className = cn(
-    'group flex items-center gap-3 rounded-sm px-0 outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+    'group relative flex items-center gap-3 rounded-sm pr-0 pl-3 outline-none',
     dense ? 'py-1.5' : 'py-2.5',
   )
   const line = (
     <>
+      <span
+        aria-hidden
+        style={{ '--margin-ink': entry.ink } as React.CSSProperties}
+        className="margin-rule inset-y-2 left-0"
+      />
       <span className="mark-lift shrink-0">
         <Stamp ink={entry.ink} cancelled={here}>
           {entry.mark}
         </Stamp>
       </span>
       <span className="min-w-0 flex-1">
-        <span className={cn('relative block truncate text-sm font-medium', here && 'text-ink')}>
+        <span className={cn('block truncate text-sm font-medium', here && 'text-ink')}>
           {entry.title}
-          <SquiggleUnderline />
         </span>
         {!dense && entry.examples && entry.examples.length > 0 && (
           <span className="block truncate text-xs text-muted-foreground">
@@ -214,7 +218,7 @@ const CardHeading = ({ section }: { section: Section }) => {
     <NavigationMenuLink
       active={here}
       render={<Link href={section.href} />}
-      className="group flex items-baseline gap-2 rounded-sm border-b border-paper-line px-0 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      className="group flex items-baseline gap-2 rounded-sm border-b border-paper-line px-0 py-3 outline-none"
     >
       <span className={cn('font-display relative text-xl leading-tight', here && 'text-ink')}>
         All research
@@ -480,10 +484,7 @@ const Navbar4 = ({ nav, className }: Navbar4Props) => {
             <div className="flex shrink-0 items-center gap-1.5">
               <Link
                 href="/contact"
-                className={cn(
-                  buttonVariants(),
-                  'ease-snappy hidden rounded-full px-4 transition-transform duration-150 active:scale-[0.97] md:inline-flex',
-                )}
+                className={cn(buttonVariants(), 'hidden rounded-full px-4 md:inline-flex')}
               >
                 Contact
               </Link>

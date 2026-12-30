@@ -7,20 +7,8 @@ import { cn } from '@/lib/utils'
  * a person keeps the same colour everywhere, and a roster of names reads as a
  * set of printed cards rather than a wall of text.
  */
-const INKS = [
-  'text-ink',
-  'text-ink-blue',
-  'text-ink-violet',
-  'text-ink-yellow-text',
-  'text-brand',
-] as const
-const TINTS = [
-  'bg-ink/10',
-  'bg-ink-blue/10',
-  'bg-ink-violet/10',
-  'bg-ink-yellow/15',
-  'bg-brand/10',
-] as const
+const INKS = ['text-ink', 'text-ink-blue', 'text-ink-violet', 'text-ink-yellow-text'] as const
+const TINTS = ['bg-ink/10', 'bg-ink-blue/10', 'bg-ink-violet/10', 'bg-ink-yellow/15'] as const
 
 /** A name without "Dr." or "Prof.", so a title changes neither the initial nor the ink. */
 const bareName = (name: string) => name.trim().replace(/^(Dr|Prof)\.\s+/, '')

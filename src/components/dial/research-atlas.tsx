@@ -2,9 +2,8 @@
 
 import { useId, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
 
-import { SquiggleUnderline } from '@/components/dial/marks'
+import { TextLink } from '@/components/dial/editorial'
 import { ThemeGlyph, themeInkVar, themeTextInk } from '@/components/dial/theme-marks'
 import { cn } from '@/lib/utils'
 
@@ -79,19 +78,18 @@ export function ResearchAtlas({ themes }: { themes: ResearchAtlasItem[] }) {
                 tabIndex={isSelected ? 0 : -1}
                 onMouseEnter={() => setSelectedSlug(t.slug)}
                 onClick={() => setSelectedSlug(t.slug)}
-                style={{ '--header-ink': themeInkVar(t.slug) } as React.CSSProperties}
+                style={
+                  {
+                    '--header-ink': themeInkVar(t.slug),
+                    '--margin-ink': themeInkVar(t.slug),
+                  } as React.CSSProperties
+                }
                 className={cn(
-                  'ease-snappy group relative flex w-full items-center gap-3.5 py-3.5 pl-3 text-left transition-colors duration-150',
+                  'ease-snappy group relative flex w-full cursor-pointer items-center gap-3.5 py-3.5 pl-3 text-left transition-colors duration-150',
                   isSelected ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
-                <span
-                  aria-hidden
-                  className={cn(
-                    'ink-rule absolute inset-y-2 left-0 w-0.5 rounded-full transition-opacity',
-                    isSelected ? 'opacity-100' : 'opacity-0',
-                  )}
-                />
+                <span aria-hidden className="margin-rule inset-y-2 left-0" />
                 <span className="mark-lift shrink-0">
                   <ThemeGlyph slug={t.slug} className="size-9" />
                 </span>
@@ -115,16 +113,9 @@ export function ResearchAtlas({ themes }: { themes: ResearchAtlasItem[] }) {
           <div>
             <div className="flex items-start justify-between gap-4">
               <ThemeGlyph slug={active.slug} className="size-16 md:size-20" />
-              <Link
-                href={`/research/${active.slug}`}
-                className="group inline-flex items-center gap-1.5 text-sm font-medium"
-              >
-                <span className="relative">
-                  Explore theme
-                  <SquiggleUnderline />
-                </span>
-                <ArrowRight aria-hidden className="arrow-ne size-4" />
-              </Link>
+              <TextLink href={`/research/${active.slug}`} className="font-medium">
+                Explore theme
+              </TextLink>
             </div>
 
             <h2
@@ -147,10 +138,11 @@ export function ResearchAtlas({ themes }: { themes: ResearchAtlasItem[] }) {
                   <li key={p.slug}>
                     <Link
                       href={`/projects/${p.slug}`}
-                      className="inline-flex items-center gap-2 rounded-full bg-secondary px-3.5 py-1.5 text-sm text-secondary-foreground hover:text-brand"
+                      style={{ '--chip-ink': themeInkVar(active.slug) } as React.CSSProperties}
+                      className="riso-chip inline-flex items-center gap-2 rounded-full bg-secondary px-3.5 py-1.5 text-sm text-secondary-foreground"
                     >
                       {p.ongoing && <span className="bg-brand size-1.5 rounded-full" />}
-                      {p.title}
+                      <span className="chip-label">{p.title}</span>
                     </Link>
                   </li>
                 ))}
@@ -160,19 +152,20 @@ export function ResearchAtlas({ themes }: { themes: ResearchAtlasItem[] }) {
             {active.topPubs.length > 0 && (
               <ul className="mt-7 divide-y divide-border border-t border-border">
                 {active.topPubs.map((pub) => (
-                  <li
-                    key={pub.id}
-                    className="flex items-baseline justify-between gap-4 py-3 text-sm"
-                  >
+                  <li key={pub.id}>
                     <Link
                       href={`/publications/${pub.id}`}
-                      className="font-display min-w-0 truncate text-base text-foreground hover:text-brand"
+                      style={{ '--margin-ink': themeInkVar(active.slug) } as React.CSSProperties}
+                      className="group relative flex items-baseline justify-between gap-4 py-3 pl-3 text-sm"
                     >
-                      {pub.title}
+                      <span aria-hidden className="margin-rule inset-y-2.5 left-0" />
+                      <span className="font-display min-w-0 truncate text-base text-foreground">
+                        {pub.title}
+                      </span>
+                      <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                        {[pub.venue, pub.year].filter(Boolean).join(' · ')}
+                      </span>
                     </Link>
-                    <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
-                      {[pub.venue, pub.year].filter(Boolean).join(' · ')}
-                    </span>
                   </li>
                 ))}
               </ul>

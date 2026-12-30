@@ -100,10 +100,7 @@ export const TextLink = ({
       {external ? (
         <>
           <span className="sr-only"> (opens in a new tab)</span>
-          <ArrowUpRight
-            aria-hidden
-            className="ease-snappy size-4 translate-y-0.5 opacity-60 transition-[transform,opacity] duration-200 group-hover:translate-y-0 group-hover:opacity-100"
-          />
+          <ArrowUpRight aria-hidden className="arrow-out size-4 opacity-60" />
         </>
       ) : (
         <ArrowRight aria-hidden className="arrow-ne size-4" />
@@ -134,8 +131,7 @@ export const PrimaryLink = ({
   className?: string
 }) => {
   const classes = cn(
-    'group inline-flex w-fit items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background',
-    'ease-snappy transition-transform duration-150 active:scale-[0.97]',
+    'riso-press group inline-flex w-fit items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background',
     className,
   )
   const content = (
@@ -200,6 +196,7 @@ export const ThemeIndex = ({
         <li key={theme.slug}>
           <Link
             href={`/research/${theme.slug}`}
+            style={themeLinkInk(theme.slug)}
             className={cn(
               // On a phone the glyph and the title are one line and the rest runs
               // the row's full width, as in a project row.

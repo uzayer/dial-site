@@ -118,9 +118,9 @@ function PubLinks({ pub }: { pub: Publication }) {
     <ul className="relative z-10 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
       {links.map((l) => (
         <li key={l.label}>
-          <a href={l.href} target="_blank" rel="noopener noreferrer" className="pub-row-out">
+          <a href={l.href} target="_blank" rel="noopener noreferrer" className="group pub-row-out">
             {l.label}
-            <ArrowUpRight className="size-3.5 text-muted-foreground" aria-hidden />
+            <ArrowUpRight className="arrow-out size-3.5 text-muted-foreground" aria-hidden />
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </li>
@@ -686,7 +686,7 @@ const PublicationGroups = memo(function PublicationGroups({
                       'ease-snappy mr-1 underline-offset-4 transition-colors duration-150',
                       selected
                         ? 'text-brand decoration-brand/40 underline'
-                        : 'text-foreground group-hover/label:underline group-hover/label:decoration-border',
+                        : 'text-foreground group-hover/label:underline group-hover/label:decoration-ink',
                     )}
                   >
                     {group.label}
@@ -829,7 +829,7 @@ const PublicationsSection = ({
                 <button
                   type="button"
                   onClick={() => setFilters({ ...NO_FILTERS, view: filters.view })}
-                  className="text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-current"
+                  className="ink-link text-foreground"
                 >
                   Clear them
                 </button>

@@ -5,7 +5,7 @@ import { ChevronRight, FileText, LockOpen } from 'lucide-react'
 import { ClosingNote } from '@/components/dial/closing-note'
 import { InkBand, SectionHeader, TextLink, sectionSpacing } from '@/components/dial/editorial'
 import { PersonFace } from '@/components/dial/person-chip'
-import { AsteriskMark, CropMarks, SquiggleUnderline } from '@/components/dial/marks'
+import { CropMarks, RosetteMark, SquiggleUnderline } from '@/components/dial/marks'
 import { CitationPanel } from '@/components/dial/publication-cite'
 import type { Citations } from '@/lib/dial/cite'
 import { FlatPublicationList, type PublicationYear } from '@/components/dial/publications1'
@@ -74,8 +74,7 @@ function awardOrigin(award: PublicationPostData['awards'][number]): string {
   return award.organization.includes(year) ? award.organization : `${award.organization} · ${year}`
 }
 
-const linkUnderline =
-  'underline decoration-border underline-offset-4 transition-colors hover:decoration-current'
+const linkUnderline = 'ink-link'
 
 /**
  * The byline, as a paper prints it, with DIAL team faces inline beside their
@@ -136,7 +135,7 @@ export function PublicationPost({ pub }: { pub: PublicationPostData }) {
           aria-label="Breadcrumb"
           className="container flex items-center gap-1.5 py-3 text-sm text-muted-foreground"
         >
-          <Link href="/publications" className="transition-colors hover:text-foreground">
+          <Link href="/publications" className="ink-link-quiet">
             Publications
           </Link>
           <ChevronRight aria-hidden className="size-3.5 shrink-0" />
@@ -276,10 +275,13 @@ export function PublicationPost({ pub }: { pub: PublicationPostData }) {
                       <Link
                         key={theme.id}
                         href={theme.href}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-xs text-secondary-foreground hover:text-brand"
+                        style={{ '--chip-ink': themeInkVar(theme.slug) } as React.CSSProperties}
+                        className="riso-chip group inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-xs text-secondary-foreground"
                       >
-                        <ThemeGlyph slug={theme.slug} className="size-3.5" />
-                        {theme.title}
+                        <span className="mark-lift shrink-0">
+                          <ThemeGlyph slug={theme.slug} className="size-3.5" />
+                        </span>
+                        <span className="chip-label">{theme.title}</span>
                       </Link>
                     ))}
                   </div>
@@ -294,7 +296,7 @@ export function PublicationPost({ pub }: { pub: PublicationPostData }) {
       {pub.awards.length > 0 && (
         <InkBand ink={ink}>
           <p className={cn(label, 'mb-6 flex items-center gap-2')}>
-            <AsteriskMark className="ink-mark" />
+            <RosetteMark className="ink-mark size-4" />
             Recognition
           </p>
           <ul className="flex max-w-4xl flex-col gap-8">

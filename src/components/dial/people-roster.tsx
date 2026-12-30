@@ -6,7 +6,7 @@ import { SearchIcon, X } from 'lucide-react'
 
 import type { Alumni } from '@/components/dial/alumni-grid'
 import { InitialTile } from '@/components/dial/initial-tile'
-import { EmptySketch, SquiggleUnderline } from '@/components/dial/marks'
+import { EmptySketch, SquiggleText } from '@/components/dial/marks'
 import { SnapshotStrip, type SnapshotPhoto } from '@/components/dial/snapshot'
 import type { TeamMember } from '@/components/dial/team5-9'
 import { listEnter, listStagger } from '@/lib/dial/motion'
@@ -176,22 +176,29 @@ export function PeopleRoster({
                     {person.alumniYear ?? ''}
                   </span>
                   <span className="flex items-center gap-3">
-                    <InitialTile
-                      name={person.name}
-                      seed={person.slug}
-                      photo={person.photo}
-                      className="size-8 text-base"
-                    />
                     {person.slug ? (
                       <Link
                         href={`/people/${person.slug}`}
-                        className="group font-display relative text-lg"
+                        className="group flex items-center gap-3"
                       >
-                        {person.name}
-                        <SquiggleUnderline />
+                        <InitialTile
+                          name={person.name}
+                          seed={person.slug}
+                          photo={person.photo}
+                          className="mark-lift size-8 text-base"
+                        />
+                        <SquiggleText className="font-display text-lg">{person.name}</SquiggleText>
                       </Link>
                     ) : (
-                      <span className="font-display text-lg">{person.name}</span>
+                      <>
+                        <InitialTile
+                          name={person.name}
+                          seed={person.slug}
+                          photo={person.photo}
+                          className="size-8 text-base"
+                        />
+                        <span className="font-display text-lg">{person.name}</span>
+                      </>
                     )}
                   </span>
                   <span className="text-sm text-pretty text-muted-foreground">
@@ -219,8 +226,7 @@ function RosterEntry({ member }: { member: TeamMember }) {
       />
       <div className="flex min-w-0 flex-col gap-1">
         <Link href={`/people/${member.slug}`} className="roster-name">
-          {member.name}
-          <SquiggleUnderline />
+          <SquiggleText>{member.name}</SquiggleText>
         </Link>
         {member.title && member.title !== member.affiliation && (
           <p className="line-clamp-2 text-sm text-pretty text-muted-foreground">{member.title}</p>
@@ -238,7 +244,7 @@ function RosterEntry({ member }: { member: TeamMember }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${member.name} on Google Scholar (opens in a new tab)`}
-                className="text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
+                className="ink-link text-muted-foreground"
               >
                 Scholar
               </a>
@@ -249,7 +255,7 @@ function RosterEntry({ member }: { member: TeamMember }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${member.name}'s website (opens in a new tab)`}
-                className="text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
+                className="ink-link text-muted-foreground"
               >
                 Website
               </a>

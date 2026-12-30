@@ -58,7 +58,7 @@ export function Annotated({
         tabIndex={0}
         aria-describedby={noteId}
         className={cn(
-          'group/specimen relative overflow-hidden rounded-lg border border-border bg-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+          'group/specimen relative rounded-lg border border-border bg-card outline-none',
           stageClassName,
         )}
       >
@@ -66,7 +66,7 @@ export function Annotated({
         <div
           id={noteId}
           className={cn(
-            'ease-snappy z-10 rounded-md border border-border bg-popover/95 p-3 text-left shadow-[0_8px_24px_-16px_rgba(0,0,0,0.45)] backdrop-blur-sm transition-[opacity,translate] duration-200',
+            'ease-snappy z-20 rounded-md border border-border bg-popover/95 p-3 text-left shadow-[0_8px_24px_-16px_rgba(0,0,0,0.45)] backdrop-blur-sm transition-[opacity,translate] duration-200',
             // Touch: printed as a slip inside the foot of the card.
             'm-3 [@media(hover:hover)_and_(pointer:fine)]:m-0',
             revealOnHover,
@@ -121,7 +121,7 @@ export function EaseDemo({
   return (
     <li
       tabIndex={0}
-      className="group/ease grid grid-cols-[4.5rem_1fr] items-center gap-5 py-5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      className="group/ease grid cursor-pointer grid-cols-[4.5rem_1fr] items-center gap-5 py-5 outline-none"
     >
       <svg aria-hidden viewBox="0 0 64 64" className="text-ink size-18">
         <path d="M4 60h56M4 60V4" className="stroke-border" fill="none" strokeWidth={1} />
@@ -143,7 +143,7 @@ export function EaseDemo({
             back at the same pace when the pointer leaves. */}
         <div aria-hidden className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
           <span
-            className="bg-ink absolute inset-0 origin-left scale-x-[0.04] rounded-full transition-transform group-hover/ease:scale-x-100 group-focus-visible/ease:scale-x-100 motion-reduce:transition-none"
+            className="bg-ink absolute inset-0 origin-left scale-x-[0.04] rounded-full transition-transform group-hover/ease:scale-x-100 group-focus/ease:scale-x-100 group-focus-visible/ease:scale-x-100 motion-reduce:transition-none"
             style={
               {
                 transitionTimingFunction: value,

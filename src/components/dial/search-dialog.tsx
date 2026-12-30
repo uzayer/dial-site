@@ -175,10 +175,7 @@ function ResultLine({
       onSelect={() => onChoose(result.href)}
       className="group relative flex cursor-pointer scroll-my-2 items-center gap-3 border-b border-paper-line py-2 pl-3 select-none last:border-0"
     >
-      <span
-        aria-hidden
-        className="bg-ink absolute inset-y-2 left-0 w-0.5 rounded-full opacity-0 group-data-[selected=true]:opacity-100"
-      />
+      <span aria-hidden className="margin-rule inset-y-2 left-0" />
       <span className="mark-lift shrink-0">
         <ResultMark result={result} here={here} />
       </span>

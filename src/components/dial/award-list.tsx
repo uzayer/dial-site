@@ -75,10 +75,7 @@ export function AwardList({ awards, className }: { awards: AwardListItem[]; clas
               {award.paper && (
                 <p className="mt-1.5 line-clamp-2 text-sm text-pretty text-muted-foreground">
                   {award.paper.href ? (
-                    <Link
-                      href={award.paper.href}
-                      className="underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-current"
-                    >
+                    <Link href={award.paper.href} className="ink-link">
                       {award.paper.title}
                     </Link>
                   ) : (

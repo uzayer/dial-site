@@ -86,7 +86,7 @@ const Footer18 = async ({ className }: Footer18Props) => {
                               href={link.href}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="block text-sm leading-normal text-foreground/80 transition-colors hover:text-foreground"
+                              className="ink-link-quiet inline-block text-sm leading-normal text-foreground/80"
                             >
                               {link.name}
                               <span className="sr-only"> (opens in a new tab)</span>
@@ -94,7 +94,7 @@ const Footer18 = async ({ className }: Footer18Props) => {
                           ) : (
                             <Link
                               href={link.href}
-                              className="block text-sm leading-normal text-foreground/80 transition-colors hover:text-foreground"
+                              className="ink-link-quiet inline-block text-sm leading-normal text-foreground/80"
                             >
                               {link.name}
                             </Link>
@@ -130,7 +130,7 @@ const Footer18 = async ({ className }: Footer18Props) => {
               href="https://autana.works"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-foreground/80 transition-colors hover:text-foreground"
+              className="ink-link-quiet text-foreground/80"
             >
               autana.works
               <span className="sr-only"> (opens in a new tab)</span>

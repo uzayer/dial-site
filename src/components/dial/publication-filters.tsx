@@ -343,7 +343,7 @@ function YearStrip({
                     ? 'bg-brand'
                     : count === 0
                       ? 'bg-foreground/8'
-                      : 'bg-foreground/50 group-hover/year:bg-brand/60',
+                      : 'bg-foreground/50 group-hover/year:bg-foreground/80',
                 )}
                 initial={false}
                 animate={{ scaleY: Math.max(count === 0 ? 0.04 : 0.12, count / max) }}
@@ -397,7 +397,7 @@ function FacetToggle({
           ? 'border-brand bg-brand/10 text-foreground'
           : dead
             ? 'border-border/60 text-muted-foreground/40'
-            : 'border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground',
+            : 'border-border text-muted-foreground hover:border-ink/60 hover:text-foreground',
       )}
     >
       <Icon className={cn('size-3.5', on && 'text-brand')} aria-hidden />
@@ -431,7 +431,7 @@ function ChipRow({
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
             transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
             onClick={() => onApply(chip.next)}
-            className="group/chip ease-snappy inline-flex max-w-[16rem] items-center gap-1.5 rounded-full border border-foreground/25 bg-foreground/5 py-0.5 pr-1.5 pl-2.5 transition-colors duration-150 hover:border-foreground/50"
+            className="group/chip ease-snappy inline-flex max-w-[16rem] items-center gap-1.5 rounded-full border border-foreground/25 bg-foreground/5 py-0.5 pr-1.5 pl-2.5 transition-colors duration-150 hover:border-ink/60"
           >
             <span className="truncate">{chip.label}</span>
             <X
@@ -443,11 +443,7 @@ function ChipRow({
         ))}
       </AnimatePresence>
       {chips.length > 1 && (
-        <button
-          type="button"
-          onClick={onClear}
-          className="text-muted-foreground underline decoration-border underline-offset-4 transition-colors duration-150 hover:text-foreground hover:decoration-current"
-        >
+        <button type="button" onClick={onClear} className="ink-link text-muted-foreground">
           Clear all
         </button>
       )}

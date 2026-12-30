@@ -111,7 +111,7 @@ export function CitationPanel({
           type="button"
           onClick={handleCopy}
           disabled={!text}
-          className="ease-snappy hover:border-ink inline-flex items-center rounded-full border border-border px-3.5 py-1.5 text-sm transition-[transform,border-color] duration-150 active:scale-[0.97] disabled:opacity-50"
+          className="ease-snappy hover:border-ink/60 inline-flex items-center rounded-full border border-border px-3.5 py-1.5 text-sm transition-[transform,border-color] duration-150 active:scale-[0.97] disabled:opacity-50"
         >
           <span className="grid place-items-center [&>*]:col-start-1 [&>*]:row-start-1">
             <span

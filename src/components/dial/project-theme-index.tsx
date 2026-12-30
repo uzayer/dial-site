@@ -8,7 +8,7 @@ import {
   StatusLabel,
   type ProjectEntry,
 } from '@/components/dial/project-index'
-import { ThemeGlyph, themeTextInk } from '@/components/dial/theme-marks'
+import { ThemeGlyph, themeInkVar, themeTextInk } from '@/components/dial/theme-marks'
 import { cn } from '@/lib/utils'
 
 export interface GroupedProject extends ProjectEntry {
@@ -58,10 +58,15 @@ export function ProjectThemeIndex({ projects }: { projects: GroupedProject[] }) 
           <a
             key={title}
             href={`#theme-${slug || title}`}
-            className="inline-flex items-center gap-2 rounded-full bg-secondary px-3.5 py-1.5 text-sm text-secondary-foreground transition-colors hover:text-brand"
+            style={slug ? ({ '--chip-ink': themeInkVar(slug) } as React.CSSProperties) : undefined}
+            className="riso-chip group inline-flex items-center gap-2 rounded-full bg-secondary px-3.5 py-1.5 text-sm text-secondary-foreground"
           >
-            {slug && <ThemeGlyph slug={slug} className="size-4" />}
-            {title}
+            {slug && (
+              <span className="mark-lift shrink-0">
+                <ThemeGlyph slug={slug} className="size-4" />
+              </span>
+            )}
+            <span className="chip-label">{title}</span>
             <span className="font-mono text-xs text-muted-foreground tabular-nums">
               {items.length}
             </span>
@@ -85,7 +90,11 @@ export function ProjectThemeIndex({ projects }: { projects: GroupedProject[] }) 
                 )}
               >
                 {slug ? (
-                  <Link href={`/research/${slug}`} className="group inline-block">
+                  <Link
+                    href={`/research/${slug}`}
+                    style={{ '--squiggle-ink': themeInkVar(slug) } as React.CSSProperties}
+                    className="group inline-block"
+                  >
                     <SquiggleText>{title}</SquiggleText>
                   </Link>
                 ) : (

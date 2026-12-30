@@ -18,8 +18,7 @@ import { enterStep } from '@/lib/dial/motion'
 import { pageTitle } from '@/lib/dial/typography'
 import { cn } from '@/lib/utils'
 
-const linkClass =
-  'underline decoration-border underline-offset-[6px] transition-colors hover:decoration-current'
+const linkClass = 'ink-link'
 
 const STUDENT_ENCLOSURES = [
   'Your CV',
@@ -316,7 +315,7 @@ const Contact1 = ({
               <Button
                 type="submit"
                 size="lg"
-                className="ease-snappy w-fit rounded-full px-5 transition-transform duration-150 active:scale-[0.97]"
+                className="w-fit rounded-full px-5"
                 disabled={form.formState.isSubmitting}
               >
                 {form.formState.isSubmitting ? (

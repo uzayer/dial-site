@@ -191,7 +191,7 @@ export function ProjectPost({ project }: { project: ProjectData }) {
           aria-label="Breadcrumb"
           className="container flex items-center gap-1.5 py-3 text-sm text-muted-foreground"
         >
-          <Link href="/projects" className="transition-colors hover:text-foreground">
+          <Link href="/projects" className="ink-link-quiet">
             Projects
           </Link>
           <ChevronRight aria-hidden className="size-3.5" />
@@ -285,10 +285,7 @@ export function ProjectPost({ project }: { project: ProjectData }) {
                 <ul className="flex flex-col gap-1">
                   {project.themes.map((theme) => (
                     <li key={theme.id}>
-                      <Link
-                        href={theme.href ?? '/research'}
-                        className="underline decoration-border underline-offset-4 transition-colors hover:decoration-current"
-                      >
+                      <Link href={theme.href ?? '/research'} className="ink-link">
                         {theme.title}
                       </Link>
                     </li>
@@ -304,10 +301,7 @@ export function ProjectPost({ project }: { project: ProjectData }) {
             {project.metaItems?.map((item, i) => (
               <Fact key={`${item.label}-${i}`} term={item.label}>
                 {/^https?:\/\//.test(item.value) ? (
-                  <a
-                    href={item.value}
-                    className="break-all underline decoration-border underline-offset-4 hover:decoration-current"
-                  >
+                  <a href={item.value} className="ink-link break-all">
                     {item.value.replace(/^https?:\/\//, '')}
                   </a>
                 ) : (

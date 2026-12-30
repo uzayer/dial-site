@@ -52,10 +52,7 @@ const PIProfile = ({ pi, className }: PIProfileProps) => (
             </TextLink>
           )}
           {pi.email && (
-            <a
-              href={`mailto:${pi.email}`}
-              className="text-sm text-muted-foreground underline decoration-border underline-offset-[6px] transition-colors hover:text-foreground"
-            >
+            <a href={`mailto:${pi.email}`} className="ink-link text-sm text-muted-foreground">
               {pi.email}
             </a>
           )}

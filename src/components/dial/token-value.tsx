@@ -25,11 +25,12 @@ export function TokenValue({ name, className }: { name: string; className?: stri
     if (!el) return
     const read = () => {
       const raw = getComputedStyle(el).color
-      const match = raw.match(/^oklch\(([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)$/)
+      const match = raw.match(/^oklch\(([\d.]+) ([\d.]+) ([\d.]+|none)(?: \/ ([\d.]+))?\)$/)
       if (!match) return setValue(raw)
       const [, l, c, h, a] = match
+      const hue = h === 'none' ? '0' : String(Math.round(parseFloat(h)))
       const alpha = a ? ` / ${Math.round(parseFloat(a) * 100)}%` : ''
-      setValue(`oklch(${round(l)} ${round(c)} ${Math.round(parseFloat(h))}${alpha})`)
+      setValue(`oklch(${round(l)} ${round(c)} ${hue}${alpha})`)
     }
     read()
     const observer = new MutationObserver(read)

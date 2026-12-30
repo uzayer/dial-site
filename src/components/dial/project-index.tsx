@@ -4,11 +4,11 @@ import { useMemo, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { flushSync } from 'react-dom'
-import { ArrowRight, BookOpen, Trophy } from 'lucide-react'
+import { ArrowRight, BookOpen } from 'lucide-react'
 
 import { SegmentedControl } from '@/components/dial/segmented-control'
 import { FadeScroller } from '@/components/dial/fade-scroller'
-import { EmptySketch, SquiggleText } from '@/components/dial/marks'
+import { EmptySketch, RosetteMark, SquiggleText } from '@/components/dial/marks'
 import { PersonFaces, type Person } from '@/components/dial/person-chip'
 import { listEnter, listStagger } from '@/lib/dial/motion'
 import { cn } from '@/lib/utils'
@@ -164,7 +164,7 @@ const ProjectIndex = ({
           No projects match these filters.{' '}
           <button
             type="button"
-            className="text-foreground underline underline-offset-4"
+            className="ink-link text-foreground"
             onClick={() => update({ theme: null, status: 'all' })}
           >
             Clear filters
@@ -183,7 +183,7 @@ const ProjectIndex = ({
             // with it, so the reader stays where they pressed.
             if (showAll) window.scrollBy(0, button.getBoundingClientRect().top - top)
           }}
-          className="mt-8 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          className="ink-link mt-8 text-sm text-muted-foreground"
         >
           {showAll ? 'Show fewer' : `Show all ${sorted.length} projects`}
         </button>
@@ -282,7 +282,7 @@ const AwardPill = ({ title, className }: { title: string; className?: string }) 
       className,
     )}
   >
-    <Trophy aria-hidden className="size-3 shrink-0" />
+    <RosetteMark className="size-3.5 shrink-0" />
     <span className="sr-only">Award: </span>
     {title}
   </p>

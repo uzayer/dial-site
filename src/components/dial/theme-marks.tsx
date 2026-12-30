@@ -155,7 +155,7 @@ const THEME_INK: Record<string, string> = {
   'safety-security': 'text-ink',
   'iot-low-cost-hardware': 'text-ink-yellow',
   'infodemic-misinformation': 'text-ink-yellow',
-  'computing-education-community': 'text-brand',
+  'computing-education-community': 'text-ink-blue',
 }
 
 /** The ink a Theme is printed in; falls back to the second ink. */
@@ -182,7 +182,7 @@ const THEME_INK_VAR: Record<string, string> = {
   'safety-security': 'var(--ink)',
   'iot-low-cost-hardware': 'var(--ink-yellow)',
   'infodemic-misinformation': 'var(--ink-yellow)',
-  'computing-education-community': 'var(--brand)',
+  'computing-education-community': 'var(--ink-blue)',
 }
 
 export const themeInkVar = (slug: string) => THEME_INK_VAR[slug] ?? 'var(--ink)'

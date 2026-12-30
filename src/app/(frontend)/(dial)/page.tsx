@@ -11,7 +11,7 @@ import {
 import { FieldNote } from '@/components/dial/field-note'
 import { JsonLd } from '@/components/dial/json-ld'
 import { LabName } from '@/components/dial/lab-name'
-import { SquiggleText, SquiggleUnderline } from '@/components/dial/marks'
+import { SquiggleText } from '@/components/dial/marks'
 import { PageHeader } from '@/components/dial/page-header'
 import { PartnerSentence } from '@/components/dial/partner-sentence'
 import { PersonFaces } from '@/components/dial/person-chip'
@@ -247,9 +247,8 @@ export default async function Home() {
               {pi && (
                 <>
                   Led by{' '}
-                  <Link href={`/people/${pi.slug}`} className="relative text-foreground">
+                  <Link href={`/people/${pi.slug}`} className="ink-link text-foreground">
                     {creditedName(pi)}
-                    <SquiggleUnderline />
                   </Link>
                   , with{' '}
                 </>

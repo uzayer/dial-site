@@ -65,15 +65,16 @@ export function ExpandableList({
               aria-expanded={open}
               aria-controls={panelId}
               onClick={() => setActive(open ? null : i)}
-              className="ease-snappy flex w-full items-center gap-4 px-5 py-4 text-left transition-colors duration-150"
+              className="group relative flex w-full cursor-pointer items-center gap-4 px-5 py-4 text-left"
             >
+              <span aria-hidden className="margin-rule inset-y-3 left-0" />
               <span className="font-hand text-ink text-xl tabular-nums">{i + 1}</span>
               <span className="font-display flex-1 text-xl leading-snug">{item.title}</span>
               <ChevronDown
                 aria-hidden
                 className={cn(
-                  'ease-snappy size-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none',
-                  open && 'rotate-180',
+                  'ease-snappy size-4 shrink-0 text-muted-foreground transition-[transform,color] duration-200 group-hover:text-foreground motion-reduce:transition-none',
+                  open && 'rotate-180 text-foreground',
                 )}
               />
             </button>

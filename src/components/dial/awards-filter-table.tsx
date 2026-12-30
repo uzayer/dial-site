@@ -55,10 +55,7 @@ export const categoryLabels: Record<AwardCategory, string> = {
 export function AwardedPaper({ award }: { award: Award }) {
   if (!award.linkedPublicationHref) return award.linkedPublication
   return (
-    <Link
-      href={award.linkedPublicationHref}
-      className="underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-current"
-    >
+    <Link href={award.linkedPublicationHref} className="ink-link">
       {award.linkedPublication}
     </Link>
   )

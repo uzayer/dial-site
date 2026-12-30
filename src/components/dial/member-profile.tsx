@@ -42,8 +42,7 @@ const SOCIAL_LABELS: Record<Social['platform'], string> = {
   'personal-site': 'Website',
 }
 
-const linkClass =
-  'underline decoration-border underline-offset-[6px] transition-colors hover:text-foreground hover:decoration-current'
+const linkClass = 'ink-link'
 
 /** Team Member profile header: the People page's PI section, as a page header. */
 const MemberProfile = ({ member, className }: MemberProfileProps) => {

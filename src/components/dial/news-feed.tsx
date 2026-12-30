@@ -10,6 +10,7 @@ import { OptionalImage } from '@/components/dial/optional-image'
 import { SegmentedControl } from '@/components/dial/segmented-control'
 import { listEnter, listStagger } from '@/lib/dial/motion'
 import {
+  NEWS_INK_VAR,
   TYPE_INK,
   TYPE_LABELS,
   formatFull,
@@ -32,10 +33,10 @@ function SourceLink({ entry }: { entry: NewsEntry }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`Source for ${entry.title} (opens in a new tab)`}
-      className="inline-flex items-center gap-1 text-sm text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-current"
+      className="ink-link group inline-flex items-center gap-1 text-sm text-muted-foreground"
     >
       Source
-      <ArrowUpRight aria-hidden className="size-3.5" />
+      <ArrowUpRight aria-hidden className="arrow-out size-3.5" />
     </a>
   )
 }
@@ -151,8 +152,10 @@ export function NewsFeed({ entries }: { entries: NewsEntry[] }) {
                         aria-expanded={open}
                         aria-controls={panelId}
                         onClick={() => setOpenSlug(open ? null : entry.slug)}
-                        className="group grid w-full grid-cols-[6.5rem_minmax(0,1fr)_auto] items-center gap-4 text-left"
+                        style={{ '--margin-ink': NEWS_INK_VAR[entry.type] } as React.CSSProperties}
+                        className="group relative grid w-full cursor-pointer grid-cols-[6.5rem_minmax(0,1fr)_auto] items-center gap-4 text-left"
                       >
+                        <span aria-hidden className="margin-rule inset-y-0.5 -left-3 md:-left-4" />
                         <span className="flex items-center gap-2 text-sm text-muted-foreground tabular-nums">
                           <span
                             aria-hidden
@@ -166,7 +169,7 @@ export function NewsFeed({ entries }: { entries: NewsEntry[] }) {
                             {formatInYear(entry.date, entry.datePrecision)}
                           </time>
                         </span>
-                        <span className="font-display text-xl leading-snug text-balance group-hover:text-brand md:text-2xl">
+                        <span className="font-display text-xl leading-snug text-balance md:text-2xl">
                           {entry.title}
                         </span>
                         <div className="flex items-center gap-3">
@@ -184,8 +187,8 @@ export function NewsFeed({ entries }: { entries: NewsEntry[] }) {
                           <ChevronDown
                             aria-hidden
                             className={cn(
-                              'ease-snappy size-4 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none',
-                              open && 'rotate-180',
+                              'ease-snappy size-4 text-muted-foreground transition-[transform,color] duration-200 group-hover:text-foreground motion-reduce:transition-none',
+                              open && 'rotate-180 text-foreground',
                             )}
                           />
                         </div>
@@ -204,7 +207,7 @@ export function NewsFeed({ entries }: { entries: NewsEntry[] }) {
                               <SourceLink entry={entry} />
                               <Link
                                 href={`/news/${entry.slug}`}
-                                className="text-xs text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-current"
+                                className="ink-link text-xs text-muted-foreground"
                               >
                                 Permalink
                               </Link>

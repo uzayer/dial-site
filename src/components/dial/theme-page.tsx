@@ -65,7 +65,7 @@ export async function ThemePage({ slug, relatedSlugs }: ThemePageProps) {
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="border-b border-border">
         <div className="container flex items-center gap-1.5 py-3 text-sm text-muted-foreground">
-          <Link href="/research" className="transition-colors hover:text-foreground">
+          <Link href="/research" className="ink-link-quiet">
             Research
           </Link>
           <ChevronRight aria-hidden className="size-3.5" />

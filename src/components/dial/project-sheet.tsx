@@ -112,8 +112,9 @@ export const ProjectSheet = ({ projects }: { projects: ProjectSheetEntry[] }) =>
               href={`/projects/${project.slug}`}
               onPointerEnter={(event) => event.pointerType === 'mouse' && setActive(i)}
               onFocus={() => setActive(i)}
-              className="ease-snappy block py-7 transition-[scale] duration-150 active:scale-[0.99] motion-reduce:active:scale-100"
+              className="group ease-snappy relative block py-7 transition-[scale] duration-150 active:scale-[0.99] motion-reduce:active:scale-100"
             >
+              <span aria-hidden className="margin-rule inset-y-7 -left-3 md:-left-5" />
               <div className={cn('mb-6', aboveOnly)}>
                 <ProjectPhoto project={project} frame={frame} />
               </div>

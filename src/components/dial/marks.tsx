@@ -143,10 +143,7 @@ export const PencilArrow = ({ className }: { className?: string }) => (
   <svg
     aria-hidden
     viewBox="0 0 40 18"
-    className={cn(
-      'ease-snappy h-3.5 w-8 shrink-0 transition-transform duration-200 group-hover:translate-x-1',
-      className,
-    )}
+    className={cn('arrow-forward h-3.5 w-8 shrink-0', className)}
     {...strokeProps}
     strokeWidth={1.8}
   >
