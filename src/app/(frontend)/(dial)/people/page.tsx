@@ -39,13 +39,13 @@ export default async function PeoplePage() {
 
       <section className={cn('container', sectionSpacing)}>
         <PeopleRoster
-          title="The lab"
+          title="The Lab"
           groups={[
-            { title: 'Professors & lecturers', members: groups.faculty },
-            { title: 'Lab research staff', members: groups.researchStaff },
+            { title: 'Professors & Lecturers', members: groups.faculty },
+            { title: 'Lab Research Staff', members: groups.researchStaff },
             { title: 'Administration', members: groups.administration },
-            { title: 'Graduate research assistants', members: groups.graduateRAs },
-            { title: 'Undergraduate research assistants', members: groups.undergraduateRAs },
+            { title: 'Graduate Research Assistants', members: groups.graduateRAs },
+            { title: 'Undergraduate Research Assistants', members: groups.undergraduateRAs },
             { title: 'Collaborators', members: groups.collaborators },
           ]}
           alumni={alumni}
