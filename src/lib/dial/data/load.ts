@@ -199,11 +199,17 @@ function rosterSection(group?: PayloadTeamRole['group']): Team['rosterSection'] 
   }
 }
 
+/** A last name is required, so LabKit stores a single name as both. Print it once. */
+function fullName({ firstName, middleName, lastName, name }: PayloadTeam): string {
+  if (!middleName && firstName === lastName) return firstName
+  return name ?? [firstName, middleName, lastName].filter(Boolean).join(' ')
+}
+
 function toTeam(doc: PayloadTeam, media: MediaById, roles: RoleByKey): Team {
   const role = roles.get(doc.role)
   return {
     id: doc.id,
-    name: doc.name ?? [doc.firstName, doc.middleName, doc.lastName].filter(Boolean).join(' '),
+    name: fullName(doc),
     slug: doc.slug ?? doc.id,
     title: doc.title,
     firstName: doc.firstName,
