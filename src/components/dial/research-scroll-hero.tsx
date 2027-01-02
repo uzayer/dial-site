@@ -1,7 +1,14 @@
 'use client'
 
-import { motion, type MotionStyle, useMotionTemplate, useScroll, useTransform } from 'motion/react'
-import { useRef } from 'react'
+import {
+  motion,
+  type MotionStyle,
+  type MotionValue,
+  useMotionTemplate,
+  useScroll,
+  useTransform,
+} from 'motion/react'
+import { type RefObject, useRef } from 'react'
 import { preload } from 'react-dom'
 
 import { cn } from '@/lib/utils'
@@ -11,7 +18,7 @@ import { cn } from '@/lib/utils'
  *
  * A sticky "We research technology for" holds still while the people DIAL
  * works with scroll past it in normal flow, moved by the page's own scroll.
- * Veils ghost every line except the one in the slot, so the rest of the list
+ * Every line except the one in the slot is ghosted, so the rest of the list
  * reads as a faint column above and below (below only, under xl). Once the last line reaches the
  * slot, the whole stage sticks and the panel rises over it like a sheet
  * lifting onto the page, while the stage scales down and blurs beneath it. The
@@ -20,8 +27,8 @@ import { cn } from '@/lib/utils'
  *
  * The list is never moved by JavaScript: it is server-rendered in place and
  * the browser scrolls it, so it paints on first load and costs nothing to
- * animate. Motion only drives the scale, blur and scrim, from the panel's
- * scroll progress.
+ * animate. Motion only drives each line's opacity, from the page's scroll, and
+ * the scale, blur and scrim, from the panel's scroll progress.
  *
  * Side by side from xl, as in the original, with the join between the headline
  * and the list on the page's centre line, so the headline never moves as the
@@ -63,8 +70,41 @@ const restAt = '42vh'
 // breakpoint's font size, since lines are 1.4em tall.
 const stageStickTop = `calc(${restAt} - ${people.length - 1} * 1.4em)`
 
-// A veil wide enough to cover the viewport from wherever the headline sits.
-const veil = 'pointer-events-none absolute z-10 h-[60vh] w-screen bg-background/90'
+const ghostOpacity = 0.1
+
+/**
+ * One line of the list, ghosted by its own opacity unless it is in the slot.
+ * Not by a translucent sheet of paper over the list: blending the page's colour
+ * over itself rounds to a slightly different one, which showed as a box, and
+ * the sheet's edge cut through the descenders of the line in the slot.
+ */
+const PersonLine = ({
+  children,
+  index,
+  listRef,
+  scrollY,
+}: {
+  children: string
+  index: number
+  listRef: RefObject<HTMLUListElement | null>
+  scrollY: MotionValue<number>
+}) => {
+  // The hero opens the page with the first line in the slot, and each line
+  // scrolled brings up the next. The last one stays: the stage sticks there.
+  const opacity = useTransform(scrollY, (y) => {
+    const lineHeight = (listRef.current?.offsetHeight ?? 0) / people.length
+    const inSlot = lineHeight ? Math.min(y / lineHeight, people.length - 1) : 0
+    // Full within a third of a line of the slot, ghosted from two thirds away.
+    const fade = Math.min(Math.max(2 - 3 * Math.abs(index - inSlot), 0), 1)
+    return ghostOpacity + (1 - ghostOpacity) * fade
+  })
+
+  return (
+    <motion.li style={{ opacity }} className="whitespace-nowrap">
+      {children}
+    </motion.li>
+  )
+}
 
 interface ResearchScrollHeroProps {
   className?: string
@@ -86,6 +126,8 @@ const ResearchScrollHero = ({ className, children }: ResearchScrollHeroProps) =>
     crossOrigin: 'anonymous',
   })
   const panelRef = useRef<HTMLElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+  const { scrollY } = useScroll()
 
   // 0 when the panel's top enters the viewport, 1 when its bottom leaves it.
   const { scrollYProgress: panelProgress } = useScroll({
@@ -122,10 +164,7 @@ const ResearchScrollHero = ({ className, children }: ResearchScrollHeroProps) =>
     <div
       data-hero-root
       className={cn(
-        // Clipped on both axes. The stage's veils are a viewport tall and hang
-        // below the hero once it has scrolled past; unclipped, they laid a
-        // 90%-paper wash over the top of the next section on the right, which
-        // read as the page changing colour (#F9F7F2 to #FBF7F2) at the seam.
+        // Clipped on both axes, as the stage reaches past the hero's edges.
         // `clip`, not `hidden`, so the sticky stage still sticks.
         'relative flex w-full flex-col items-center overflow-clip bg-background text-foreground',
         className,
@@ -139,7 +178,9 @@ const ResearchScrollHero = ({ className, children }: ResearchScrollHeroProps) =>
         }}
         className="font-display sticky motion-reduce:transform-none! flex flex-col px-6 pb-10 text-[length:min(2.25rem,calc((100vw-4rem)/12.1))] leading-[1.4] tracking-tight md:text-6xl xl:grid xl:text-[length:min(3.75rem,3.6vw)] xl:w-full xl:grid-cols-2 xl:gap-4"
       >
-        <div className="sticky h-fit xl:justify-self-end" style={{ top: restAt }}>
+        {/* Above the list: a line's opacity makes it a layer of its own, which
+            would otherwise paint over the headline and its solid bands. */}
+        <div className="sticky z-10 h-fit xl:justify-self-end" style={{ top: restAt }}>
           <p className="absolute bottom-full z-20 mb-3 font-sans text-sm tracking-normal whitespace-nowrap text-muted-foreground md:mb-4 md:text-base">
             HCI research at North South University
           </p>
@@ -150,40 +191,25 @@ const ResearchScrollHero = ({ className, children }: ResearchScrollHeroProps) =>
             aria-hidden
             className="absolute inset-y-0 left-1/2 z-[15] w-screen -translate-x-1/2 bg-background xl:hidden"
           />
-          {/* Below xl the slot is the line under the headline, so the upper
-              veil ends at the headline's foot (the headline sits above it)
-              and the lower one starts a line further down. The upper one is
-              solid there: ghosted lines above the headline made it read as
-              one more item in the list. From xl, as in the original, both
-              run from the headline's right edge. */}
+          {/* Below xl the slot is the line under the headline, so lines that
+              have passed it are hidden: ghosted above the headline, they made
+              it read as one more item in the list. */}
           <div
             aria-hidden
-            className={cn(
-              veil,
-              'bottom-0 left-1/2 -translate-x-1/2 max-xl:bg-background',
-              'xl:bottom-full xl:left-full xl:translate-x-0',
-            )}
-          />
-          <div
-            aria-hidden
-            className={cn(
-              veil,
-              'top-full left-1/2 mt-[1.4em] -translate-x-1/2',
-              'xl:left-full xl:mt-0 xl:translate-x-0',
-            )}
+            className="pointer-events-none absolute bottom-0 left-1/2 z-10 h-[60vh] w-screen -translate-x-1/2 bg-background xl:hidden"
           />
         </div>
-        <ul className="h-fit font-light italic">
-          {people.map((group) => (
-            <li key={group} className="whitespace-nowrap">
+        <ul ref={listRef} className="h-fit font-light italic">
+          {people.map((group, index) => (
+            <PersonLine key={group} index={index} listRef={listRef} scrollY={scrollY}>
               {group}
-            </li>
+            </PersonLine>
           ))}
         </ul>
         <motion.div
           aria-hidden
           style={{ backdropFilter: stageBackdrop }}
-          className="pointer-events-none absolute inset-0 z-30 bg-background/10 motion-reduce:hidden"
+          className="pointer-events-none absolute inset-0 z-30 motion-reduce:hidden"
         />
       </motion.div>
 
