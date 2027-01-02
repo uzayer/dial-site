@@ -594,7 +594,8 @@ export function createDialViews(d: DialData) {
       researchStaff: researchers
         .filter((m) => m.role !== 'faculty' && m.role !== 'staff')
         .toSorted(bySeniority(RESEARCH_ROLES))
-        .map(toTeamGridMember),
+        // The lab's own team: a university elsewhere stays on their page.
+        .map((m) => ({ ...toTeamGridMember(m), affiliation: '' })),
       administration: researchers
         .filter((m) => m.role === 'staff')
         .toSorted(bySeniority())
