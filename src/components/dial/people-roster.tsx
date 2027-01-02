@@ -39,12 +39,15 @@ export function PeopleRoster({
   title,
   groups,
   alumni = [],
+  formerResearchers = [],
   labPhotos = [],
   className,
 }: {
   title: string
   groups: RosterGroup[]
   alumni?: Alumni[]
+  /** People who have left with no next step on record, listed after alumni. */
+  formerResearchers?: TeamMember[]
   labPhotos?: SnapshotPhoto[]
   className?: string
 }) {
@@ -73,11 +76,20 @@ export function PeopleRoster({
     [sortedAlumni, q],
   )
 
-  const total = useMemo(
-    () => groups.reduce((n, g) => n + g.members.length, 0) + alumni.length,
-    [groups, alumni.length],
+  const visibleFormer = useMemo(
+    () => (q ? formerResearchers.filter((m) => matchesMember(m, q)) : formerResearchers),
+    [formerResearchers, q],
   )
-  const found = visibleGroups.reduce((n, g) => n + g.members.length, 0) + visibleAlumni.length
+
+  const total = useMemo(
+    () =>
+      groups.reduce((n, g) => n + g.members.length, 0) + alumni.length + formerResearchers.length,
+    [groups, alumni.length, formerResearchers.length],
+  )
+  const found =
+    visibleGroups.reduce((n, g) => n + g.members.length, 0) +
+    visibleAlumni.length +
+    visibleFormer.length
 
   return (
     <div className={className}>
@@ -129,28 +141,7 @@ export function PeopleRoster({
 
       <div className="mt-12 space-y-16">
         {visibleGroups.map((group, groupIndex) => (
-          <section
-            key={group.title}
-            className="grid gap-x-12 gap-y-4 lg:grid-cols-[15rem_minmax(0,1fr)]"
-          >
-            <div className="lg:sticky lg:top-24 lg:self-start lg:pt-4">
-              <h3 className="font-display text-2xl leading-snug">{group.title}</h3>
-              <p className="mt-1 font-mono text-xs text-muted-foreground tabular-nums">
-                {group.members.length}
-              </p>
-            </div>
-            <ul className={cn('grid gap-x-8 sm:grid-cols-2', groupIndex >= 2 && 'defer-list')}>
-              {group.members.map((m, i) => (
-                <li
-                  key={m.slug}
-                  className={cn('border-t border-border', !q && listEnter)}
-                  style={q ? undefined : listStagger(i)}
-                >
-                  <RosterEntry member={m} />
-                </li>
-              ))}
-            </ul>
-          </section>
+          <RosterSection key={group.title} group={group} animate={!q} defer={groupIndex >= 2} />
         ))}
 
         {!q && labPhotos.length > 0 && <SnapshotStrip photos={labPhotos} />}
@@ -209,8 +200,49 @@ export function PeopleRoster({
             </ol>
           </section>
         )}
+
+        {visibleFormer.length > 0 && (
+          <RosterSection
+            group={{ title: 'Former Researchers', members: visibleFormer }}
+            animate={!q}
+            defer
+          />
+        )}
       </div>
     </div>
+  )
+}
+
+/** A section's title and count in the left margin, beside its members. */
+function RosterSection({
+  group,
+  animate,
+  defer,
+}: {
+  group: RosterGroup
+  animate: boolean
+  defer: boolean
+}) {
+  return (
+    <section className="grid gap-x-12 gap-y-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <div className="lg:sticky lg:top-24 lg:self-start lg:pt-4">
+        <h3 className="font-display text-2xl leading-snug">{group.title}</h3>
+        <p className="mt-1 font-mono text-xs text-muted-foreground tabular-nums">
+          {group.members.length}
+        </p>
+      </div>
+      <ul className={cn('grid gap-x-8 sm:grid-cols-2', defer && 'defer-list')}>
+        {group.members.map((m, i) => (
+          <li
+            key={m.slug}
+            className={cn('border-t border-border', animate && listEnter)}
+            style={animate ? listStagger(i) : undefined}
+          >
+            <RosterEntry member={m} />
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 

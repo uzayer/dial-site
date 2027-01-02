@@ -84,6 +84,9 @@ export function createDialData(records: DialRecords) {
 
   const isAlumni = (m: Team) => m.roleGroup === 'alumni'
 
+  /** Someone who has left, with nowhere on record that they went next. */
+  const isFormerResearcher = (m: Team) => isAlumni(m) && !m.currentPosition?.trim()
+
   const isCollaborator = (m: Team) => m.roleGroup === 'collaborators'
 
   /** Current student and research-staff members, i.e. people the Lab mentors. */
@@ -485,6 +488,7 @@ export function createDialData(records: DialRecords) {
     publicTeam,
     director,
     isAlumni,
+    isFormerResearcher,
     isCollaborator,
     isCurrentResearcher,
     teamIdForName,

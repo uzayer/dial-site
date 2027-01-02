@@ -59,6 +59,7 @@ export function createDialViews(d: DialData) {
     grantStartYear,
     grantsForProject,
     isAlumni,
+    isFormerResearcher,
     isCollaboration,
     isCollaborator,
     labAwards,
@@ -405,6 +406,7 @@ export function createDialViews(d: DialData) {
 
   function teamRoleLabel(member: Team): string {
     if (member.role === 'director') return 'Principal Investigator'
+    if (isFormerResearcher(member)) return 'Former Researcher'
     if (isAlumni(member)) return 'Alumni'
     return member.title.split(/[;,]/)[0]
   }
@@ -420,11 +422,13 @@ export function createDialViews(d: DialData) {
     'Researchers',
     'Collaborators',
     'Alumni',
+    'Former Researchers',
   ] as const
 
   function teamGroup(member: Team): (typeof TEAM_GROUPS)[number] {
     if (member.role === 'director') return 'Principal Investigator'
     if (member.role === 'faculty') return 'Faculty'
+    if (isFormerResearcher(member)) return 'Former Researchers'
     if (isAlumni(member)) return 'Alumni'
     if (isCollaborator(member)) return 'Collaborators'
     return 'Researchers'
@@ -629,6 +633,10 @@ export function createDialViews(d: DialData) {
         ...visible.filter(in_('emerging')),
       ].map(toTeamGridMember),
       collaborators: visible.filter(isCollaborator).map(toTeamGridMember),
+      formerResearchers: visible
+        .filter(isFormerResearcher)
+        .toSorted(bySeniority())
+        .map(toTeamGridMember),
     }
   }
 
@@ -642,7 +650,11 @@ export function createDialViews(d: DialData) {
     }
   }
 
-  const alumniList = (): Alumni[] => publicTeam().filter(isAlumni).map(toAlumni)
+  /** People who left the Lab for somewhere. The rest are `formerResearchers` above. */
+  const alumniList = (): Alumni[] =>
+    publicTeam()
+      .filter((m) => isAlumni(m) && !isFormerResearcher(m))
+      .map(toAlumni)
 
   const SOCIAL_PLATFORM: Record<string, Social['platform']> = {
     'google-scholar': 'google-scholar',
@@ -661,7 +673,7 @@ export function createDialViews(d: DialData) {
     return {
       name: creditedName(member),
       title,
-      role: member.roleName,
+      role: isFormerResearcher(member) ? 'Former Researcher' : member.roleName,
       affiliation: { name: affiliationName(member), url: org?.url ?? undefined },
       photo: member.photo ?? undefined,
       bio: member.bio ?? '',

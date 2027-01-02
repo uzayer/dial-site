@@ -53,7 +53,7 @@ export const peopleFaqs: Faq[] = [
   },
   {
     title: 'What happens when someone leaves?',
-    body: 'They move to the alumni list with where they went next, which is the part of the roster that shows what working here leads to.',
+    body: 'They move to the alumni list with where they went next, which is the part of the roster that shows what working here leads to. Anyone without a next step on record is listed under former researchers.',
   },
 ]
 

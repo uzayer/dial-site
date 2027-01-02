@@ -49,6 +49,7 @@ export default async function PeoplePage() {
             { title: 'Collaborators', members: groups.collaborators },
           ]}
           alumni={alumni}
+          formerResearchers={groups.formerResearchers}
           labPhotos={labPhotos}
         />
       </section>
