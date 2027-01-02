@@ -68,13 +68,7 @@ export function PeopleRoster({
     [groups, q],
   )
 
-  const visibleAlumni = useMemo(
-    () =>
-      alumni
-        .filter((a) => !q || matchesAlumni(a, q))
-        .toSorted((a, b) => (b.alumniYear ?? 0) - (a.alumniYear ?? 0)),
-    [alumni, q],
-  )
+  const visibleAlumni = useMemo(() => alumni.filter((a) => !q || matchesAlumni(a, q)), [alumni, q])
 
   const visibleFormer = useMemo(
     () => (q ? formerResearchers.filter((m) => matchesMember(m, q)) : formerResearchers),

@@ -322,13 +322,17 @@ export function createDialData(records: DialRecords) {
 
   /**
    * Award recipients as display names, in the order the record gives them: for a paper that is
-   * its author order, so the Lab's own people are never moved to the front.
+   * its author order, so the Lab's own people are never moved to the front. Those are a
+   * paper's authors, so they print without a title, as `creditedName` explains.
    */
-  const awardRecipientNames = (award: Award): string[] =>
-    (award.recipients ?? []).flatMap((r) => {
+  function awardRecipientNames(award: Award): string[] {
+    const forPaper = awardedPaperTitle(award) !== null
+    return (award.recipients ?? []).flatMap((r) => {
       const member = r.teamMember ? getTeamMember(r.teamMember) : undefined
-      return member ? creditedName(member) : (r.customRecipient?.name ?? [])
+      if (!member) return r.customRecipient?.name ?? []
+      return forPaper ? member.name : creditedName(member)
     })
+  }
 
   // ─── Projects & Grants ──────────────────────────────────────────────────────
 

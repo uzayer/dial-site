@@ -326,6 +326,15 @@ export function createDialViews(d: DialData) {
     return resolveIds(project.teamMembers, getTeamMember).find((m) => m.displayInWebsite !== false)
   }
 
+  /** A project's public team in the People page's order. Who leads it stays `projectLead`. */
+  function projectTeam(project: Project): Team[] {
+    const order = peopleOrder()
+    const place = (m: Team) => order.get(m.slug) ?? Infinity
+    return resolveIds(project.teamMembers, getTeamMember)
+      .filter((m) => m.displayInWebsite !== false)
+      .toSorted((a, b) => place(a) - place(b) || a.name.localeCompare(b.name))
+  }
+
   function projectAwardBadge(project: Project): { title: string } | undefined {
     const [award] = awardsForProject(project)
     return award ? { title: `${awardName(award)} · ${award.year}` } : undefined
@@ -344,9 +353,11 @@ export function createDialViews(d: DialData) {
       leadResearcher: lead ? creditedName(lead) : null,
       award: projectAwardBadge(project),
       publicationCount: project.publications?.length ?? 0,
-      team: resolveIds(project.teamMembers, getTeamMember)
-        .filter((m) => m.displayInWebsite !== false)
-        .map((m) => ({ name: creditedName(m), seed: m.slug, photo: m.photo ?? null })),
+      team: projectTeam(project).map((m) => ({
+        name: creditedName(m),
+        seed: m.slug,
+        photo: m.photo ?? null,
+      })),
     }
   }
 
@@ -418,8 +429,8 @@ export function createDialViews(d: DialData) {
    */
   const TEAM_GROUPS = [
     'Principal Investigator',
-    'Faculty',
     'Researchers',
+    'Faculty',
     'Collaborators',
     'Alumni',
     'Former Researchers',
@@ -435,9 +446,7 @@ export function createDialViews(d: DialData) {
   }
 
   function toProjectPost(project: Project): ProjectData {
-    const team = resolveIds(project.teamMembers, getTeamMember).filter(
-      (m) => m.displayInWebsite !== false,
-    )
+    const team = projectTeam(project)
     const grants = grantsForProject(project)
     const metaItems = grants.map((g) => ({
       label: 'Funding',
@@ -636,7 +645,34 @@ export function createDialViews(d: DialData) {
   const alumniList = (): Alumni[] =>
     publicTeam()
       .filter((m) => isAlumni(m) && !isFormerResearcher(m))
+      .toSorted((a, b) => (b.alumniYear ?? 0) - (a.alumniYear ?? 0))
       .map(toAlumni)
+
+  /**
+   * Everyone's place down the People page, by slug; its sections are in the order that page
+   * lists them. Someone in two sections takes the later one, which for an alum is Alumni.
+   */
+  let places: Map<string, number> | undefined
+  function peopleOrder(): Map<string, number> {
+    if (places) return places
+    const g = peopleGroups()
+    const slugs = [
+      director()?.slug,
+      ...[
+        g.researchStaff,
+        g.faculty,
+        g.internationalCollaborators,
+        g.graduateRAs,
+        g.undergraduateRAs,
+        g.administration,
+        g.collaborators,
+        alumniList(),
+        g.formerResearchers,
+      ].flatMap((people) => people.map((p) => p.slug)),
+    ]
+    places = new Map(slugs.flatMap((slug, i) => (slug ? [[slug, i] as const] : [])))
+    return places
+  }
 
   const SOCIAL_PLATFORM: Record<string, Social['platform']> = {
     'google-scholar': 'google-scholar',
