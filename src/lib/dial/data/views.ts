@@ -553,22 +553,33 @@ export function createDialViews(d: DialData) {
     }
   }
 
-  // Academic ranks and lab staff roles, most senior first. Payload keeps a
-  // rank only in the title, so it is read from there. "Professor" comes last of
-  // its kind because the others contain it.
-  const ACADEMIC_RANKS = [
+  // Seniority within a People page section, 0 first. Payload keeps a rank only
+  // in the title, so it is read from there. The first match wins, so a title
+  // that contains another ("Assistant Professor") is listed before it.
+  const ACADEMIC_RANKS: [RegExp, number][] = [
     [/associate professor/i, 1],
     [/assistant professor/i, 2],
     [/professor/i, 0],
     [/senior lecturer/i, 3],
     [/lecturer/i, 4],
-  ] as const
+  ]
+  const STAFF_RANKS: [RegExp, number][] = [
+    [/lab manager/i, 0],
+    [/lab coordinator/i, 1],
+    [/coordinator|team lead/i, 2],
+    [/researcher/i, 3],
+    [/research assistant/i, 4],
+    [/assistant accountant/i, 6],
+    [/accountant/i, 5],
+    [/office assistant/i, 7],
+  ]
+  // Roles come before titles, so administration always follows the researchers.
   const STAFF_ROLES = ['postdoc', 'visiting', 'research-staff', 'staff']
 
-  const academicRank = (m: Team) =>
-    ACADEMIC_RANKS.find(([pattern]) => pattern.test(m.title))?.[1] ?? ACADEMIC_RANKS.length
-  // A role added in the dashboard is unknown here, so it goes last.
-  const staffRank = (m: Team) => {
+  /** A title or role missing from the lists goes last. */
+  const titleRank = (m: Team, ranks: [RegExp, number][]) =>
+    ranks.find(([pattern]) => pattern.test(m.title))?.[1] ?? ranks.length
+  const staffRoleRank = (m: Team) => {
     const rank = STAFF_ROLES.indexOf(m.role)
     return rank === -1 ? STAFF_ROLES.length : rank
   }
@@ -582,11 +593,15 @@ export function createDialViews(d: DialData) {
     return {
       faculty: researchers
         .filter((m) => m.role === 'faculty')
-        .toSorted((a, b) => academicRank(a) - academicRank(b))
+        .toSorted((a, b) => titleRank(a, ACADEMIC_RANKS) - titleRank(b, ACADEMIC_RANKS))
         .map(toTeamGridMember),
       researchStaff: researchers
         .filter((m) => m.role !== 'faculty')
-        .toSorted((a, b) => staffRank(a) - staffRank(b))
+        .toSorted(
+          (a, b) =>
+            staffRoleRank(a) - staffRoleRank(b) ||
+            titleRank(a, STAFF_RANKS) - titleRank(b, STAFF_RANKS),
+        )
         .map(toTeamGridMember),
       graduateRAs: visible.filter(in_('graduate')).map(toTeamGridMember),
       undergraduateRAs: [
