@@ -263,11 +263,7 @@ function RosterEntry({ member }: { member: TeamMember }) {
         {member.title && member.title !== member.affiliation && (
           <p className="line-clamp-2 text-sm text-pretty text-muted-foreground">{member.title}</p>
         )}
-        {(affiliation || member.badge) && (
-          <p className="text-xs text-muted-foreground">
-            {[affiliation, member.badge].filter(Boolean).join(' · ')}
-          </p>
-        )}
+        {affiliation && <p className="text-xs text-muted-foreground">{affiliation}</p>}
         {(member.scholar || member.site) && (
           <p className="relative mt-1 flex gap-3 text-xs">
             {member.scholar && (

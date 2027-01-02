@@ -122,8 +122,7 @@ export type Team = {
   currentPosition?: string | null
   /**
    * Prototype-only: the section of the source People page the person is listed
-   * under. LabKit has no equivalent field; `role` alone cannot distinguish the
-   * page's "Researchers" (research staff) and "Emerging" groups.
+   * under. LabKit has no equivalent field.
    */
   /**
    * Prototype-only: other spellings of this person's name that the captures
@@ -135,7 +134,6 @@ export type Team = {
     | 'researchers'
     | 'graduate'
     | 'undergraduate'
-    | 'emerging'
     | 'study-leave'
     | 'professional-leave'
     | null

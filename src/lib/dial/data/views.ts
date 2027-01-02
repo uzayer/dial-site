@@ -549,7 +549,6 @@ export function createDialViews(d: DialData) {
       slug: member.slug,
       title: member.title,
       affiliation: externalAffiliation(member) ?? '',
-      badge: member.rosterSection === 'emerging' ? 'Emerging' : undefined,
       interests: member.researchInterests ?? undefined,
       scholar: socialUrl(member, 'google-scholar'),
       site: socialUrl(member, 'website'),
@@ -628,10 +627,7 @@ export function createDialViews(d: DialData) {
         .filter(in_('graduate'))
         .toSorted(bySeniority((m) => roleRank(m, GRADUATE_ROLES)))
         .map(toTeamGridMember),
-      undergraduateRAs: [
-        ...visible.filter(in_('undergraduate')),
-        ...visible.filter(in_('emerging')),
-      ].map(toTeamGridMember),
+      undergraduateRAs: visible.filter(in_('undergraduate')).map(toTeamGridMember),
       collaborators: visible.filter(isCollaborator).map(toTeamGridMember),
       formerResearchers: visible
         .filter(isFormerResearcher)

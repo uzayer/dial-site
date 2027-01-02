@@ -181,10 +181,10 @@ type RoleByKey = Map<PayloadTeamRole['key'], PayloadTeamRole>
 
 /**
  * The People page section a Team Member is listed under. The prototype stored
- * this by hand; LabKit derives it from the role's group and `emerging`. Members on leave
+ * this by hand; LabKit derives it from the role's group. Members on leave
  * stay in their section: `onLeave` does not make someone alumni.
  */
-function rosterSection(doc: PayloadTeam, group?: PayloadTeamRole['group']): Team['rosterSection'] {
+function rosterSection(group?: PayloadTeamRole['group']): Team['rosterSection'] {
   switch (group) {
     // The PI has a section of their own; anyone else who leads is listed here.
     case 'lead':
@@ -193,7 +193,7 @@ function rosterSection(doc: PayloadTeam, group?: PayloadTeamRole['group']): Team
     case 'graduate':
       return 'graduate'
     case 'undergraduate':
-      return doc.emerging ? 'emerging' : 'undergraduate'
+      return 'undergraduate'
     default:
       return null
   }
@@ -226,7 +226,7 @@ function toTeam(doc: PayloadTeam, media: MediaById, roles: RoleByKey): Team {
     alumniYear: doc.alumniYear ?? null,
     currentPosition: doc.currentPosition ?? null,
     nameVariants: doc.alternateNames ?? null,
-    rosterSection: rosterSection(doc, role?.group),
+    rosterSection: rosterSection(role?.group),
   }
 }
 
