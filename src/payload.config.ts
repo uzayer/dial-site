@@ -8,6 +8,7 @@ import { labkitDb, labkitMediaStorage, labkitPlugin } from '@labkit/core'
 import { validateRuntimeSecrets } from '@labkit/core/secrets'
 import { serverUrl } from './config/server'
 import { revalidateDialPlugin } from './plugins/revalidateDial'
+import { singleDirectorPlugin } from './plugins/singleDirector'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -55,8 +56,9 @@ export default buildConfig({
         team: ['alumniRole', 'onLeave', 'startYear'],
       },
     }),
-    // After labkitPlugin, which adds the collections and LabInfo global it hooks.
+    // After labkitPlugin, which adds the collections and LabInfo global they hook.
     revalidateDialPlugin,
+    singleDirectorPlugin,
   ],
   email: resendAdapter({
     defaultFromAddress: process.env.EMAIL_FROM_ADDRESS!,
