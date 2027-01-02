@@ -598,7 +598,13 @@ export function createDialViews(d: DialData) {
         .toSorted(bySeniority(GRADUATE_ROLES))
         .map(toTeamGridMember),
       undergraduateRAs: visible.filter(in_('undergraduate')).map(toTeamGridMember),
-      collaborators: visible.filter(isCollaborator).map(toTeamGridMember),
+      collaborators: visible
+        .filter((m) => isCollaborator(m) && m.role !== 'industry-collaborator')
+        .map(toTeamGridMember),
+      industryCollaborators: visible
+        .filter((m) => m.role === 'industry-collaborator')
+        .toSorted(bySeniority())
+        .map(toTeamGridMember),
       formerResearchers: visible
         .filter(isFormerResearcher)
         .toSorted(bySeniority())

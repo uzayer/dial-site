@@ -48,6 +48,7 @@ export default async function PeoplePage() {
             { title: 'Graduate Research Assistants', members: groups.graduateRAs },
             { title: 'Undergraduate Research Assistants', members: groups.undergraduateRAs },
             { title: 'Collaborators', members: groups.collaborators },
+            { title: 'Industry Collaborators', members: groups.industryCollaborators },
           ]}
           alumni={alumni}
           formerResearchers={groups.formerResearchers}
