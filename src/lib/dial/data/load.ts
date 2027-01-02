@@ -224,6 +224,7 @@ function toTeam(doc: PayloadTeam, media: MediaById, roles: RoleByKey): Team {
     orcid: doc.orcid ?? null,
     displayInWebsite: doc.displayInWebsite ?? null,
     alumniYear: doc.alumniYear ?? null,
+    seniority: doc.seniority ?? null,
     currentPosition: doc.currentPosition ?? null,
     nameVariants: doc.alternateNames ?? null,
     rosterSection: rosterSection(role?.group),

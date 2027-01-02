@@ -556,47 +556,22 @@ export function createDialViews(d: DialData) {
     }
   }
 
-  // Seniority within a People page section, 0 first. Payload keeps a rank only
-  // in the title, so it is read from there. The first match wins, so a title
-  // that contains another ("Assistant Professor") is listed before it.
-  const ACADEMIC_RANKS: [RegExp, number][] = [
-    [/associate professor/i, 1],
-    [/assistant professor/i, 2],
-    [/professor/i, 0],
-    [/senior lecturer/i, 3],
-    [/lecturer/i, 4],
-  ]
-  const STAFF_RANKS: [RegExp, number][] = [
-    [/lab manager/i, 0],
-    [/lab coordinator/i, 1],
-    [/coordinator|team lead/i, 2],
-    [/researcher/i, 3],
-    [/research assistant/i, 4],
-  ]
-  const ADMIN_RANKS: [RegExp, number][] = [
-    [/assistant accountant/i, 1],
-    [/accountant/i, 0],
-    [/office assistant/i, 2],
-  ]
   const RESEARCH_ROLES = ['postdoc', 'visiting', 'research-staff']
   const GRADUATE_ROLES = ['phd-student', 'masters-student', 'graduate-ra']
 
-  /** A title or role missing from the lists goes last. */
-  const titleRank = (m: Team, ranks: [RegExp, number][]) =>
-    ranks.find(([pattern]) => pattern.test(m.title))?.[1] ?? ranks.length
-  const roleRank = (m: Team, roles: string[]) => {
-    const rank = roles.indexOf(m.role)
-    return rank === -1 ? roles.length : rank
-  }
-  /** Most senior first by each rank in turn, then by name. */
+  /**
+   * By role in the order given, then by the place set in the dashboard, then by name. A role
+   * not listed goes last, and so does a person without a place.
+   */
   const bySeniority =
-    (...ranks: ((m: Team) => number)[]) =>
+    (roles: string[] = []) =>
     (a: Team, b: Team) => {
-      for (const rank of ranks) {
-        const difference = rank(a) - rank(b)
-        if (difference) return difference
-      }
-      return a.name.localeCompare(b.name)
+      const roleRank = (m: Team) => (roles.includes(m.role) ? roles.indexOf(m.role) : roles.length)
+      return (
+        roleRank(a) - roleRank(b) ||
+        (a.seniority ?? Infinity) - (b.seniority ?? Infinity) ||
+        a.name.localeCompare(b.name)
+      )
     }
 
   /** The People page's groups, derived from roles and roster sections. */
@@ -608,24 +583,19 @@ export function createDialViews(d: DialData) {
     return {
       faculty: researchers
         .filter((m) => m.role === 'faculty')
-        .toSorted(bySeniority((m) => titleRank(m, ACADEMIC_RANKS)))
+        .toSorted(bySeniority())
         .map(toTeamGridMember),
       researchStaff: researchers
         .filter((m) => m.role !== 'faculty' && m.role !== 'staff')
-        .toSorted(
-          bySeniority(
-            (m) => roleRank(m, RESEARCH_ROLES),
-            (m) => titleRank(m, STAFF_RANKS),
-          ),
-        )
+        .toSorted(bySeniority(RESEARCH_ROLES))
         .map(toTeamGridMember),
       administration: researchers
         .filter((m) => m.role === 'staff')
-        .toSorted(bySeniority((m) => titleRank(m, ADMIN_RANKS)))
+        .toSorted(bySeniority())
         .map(toTeamGridMember),
       graduateRAs: visible
         .filter(in_('graduate'))
-        .toSorted(bySeniority((m) => roleRank(m, GRADUATE_ROLES)))
+        .toSorted(bySeniority(GRADUATE_ROLES))
         .map(toTeamGridMember),
       undergraduateRAs: visible.filter(in_('undergraduate')).map(toTeamGridMember),
       collaborators: visible.filter(isCollaborator).map(toTeamGridMember),

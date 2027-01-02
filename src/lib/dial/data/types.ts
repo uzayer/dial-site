@@ -119,6 +119,8 @@ export type Team = {
   orcid?: string | null
   displayInWebsite?: boolean | null
   alumniYear?: number | null
+  /** Their place within a People page section, 1 first. People can share one. */
+  seniority?: number | null
   currentPosition?: string | null
   /**
    * Prototype-only: the section of the source People page the person is listed
