@@ -15,11 +15,11 @@ export const metadata = {
 }
 
 export default async function PeoplePage() {
-  const { labStats, peopleGroups, alumniLists, toPIProfile, snapshots } = await getDial()
+  const { labStats, peopleGroups, alumniList, toPIProfile, snapshots } = await getDial()
   const stats = labStats()
   const pi = toPIProfile()
   const groups = peopleGroups()
-  const alumni = alumniLists()
+  const alumni = alumniList()
   const labPhotos = snapshots(
     'historical-places-visit-2020',
     'chi-2019-bangladeshi-researchers-meetup',
@@ -50,10 +50,7 @@ export default async function PeoplePage() {
             { title: 'Administration', members: groups.administration },
             { title: 'Collaborators', members: groups.collaborators },
           ]}
-          alumniGroups={[
-            { title: 'Alumni: Academia', people: alumni.academia },
-            { title: 'Alumni: Industry', people: alumni.industry },
-          ]}
+          alumni={alumni}
           formerResearchers={groups.formerResearchers}
         />
         <SnapshotStrip photos={labPhotos} className="mt-16" />

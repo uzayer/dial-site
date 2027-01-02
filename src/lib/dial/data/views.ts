@@ -632,16 +632,10 @@ export function createDialViews(d: DialData) {
   }
 
   /** People who left the Lab for somewhere. The rest are `formerResearchers` above. */
-  function alumniLists(): { academia: Alumni[]; industry: Alumni[] } {
-    const placed = publicTeam().filter((m) => isAlumni(m) && !isFormerResearcher(m))
-    // No field says which, so it is read from what they do now.
-    const inAcademia = (m: Team) =>
-      /\bPh\.?D|\bM\.?Sc|graduate|student|professor|universi/i.test(m.currentPosition ?? '')
-    return {
-      academia: placed.filter(inAcademia).map(toAlumni),
-      industry: placed.filter((m) => !inAcademia(m)).map(toAlumni),
-    }
-  }
+  const alumniList = (): Alumni[] =>
+    publicTeam()
+      .filter((m) => isAlumni(m) && !isFormerResearcher(m))
+      .map(toAlumni)
 
   const SOCIAL_PLATFORM: Record<string, Social['platform']> = {
     'google-scholar': 'google-scholar',
@@ -972,7 +966,7 @@ export function createDialViews(d: DialData) {
     toTeamGridMember,
     peopleGroups,
     toAlumni,
-    alumniLists,
+    alumniList,
     toMemberProfile,
     toMemberGrant,
     toPIProfile,
