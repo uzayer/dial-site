@@ -7,7 +7,6 @@ import { SearchIcon, X } from 'lucide-react'
 import type { Alumni } from '@/components/dial/alumni-grid'
 import { InitialTile } from '@/components/dial/initial-tile'
 import { EmptySketch, SquiggleText } from '@/components/dial/marks'
-import { SnapshotStrip, type SnapshotPhoto } from '@/components/dial/snapshot'
 import type { TeamMember } from '@/components/dial/team5-9'
 import { listEnter, listStagger } from '@/lib/dial/motion'
 import { displaySectionTitle } from '@/lib/dial/typography'
@@ -40,7 +39,6 @@ export function PeopleRoster({
   groups,
   alumni = [],
   formerResearchers = [],
-  labPhotos = [],
   className,
 }: {
   title: string
@@ -48,7 +46,6 @@ export function PeopleRoster({
   alumni?: Alumni[]
   /** People who have left with no next step on record, listed after alumni. */
   formerResearchers?: TeamMember[]
-  labPhotos?: SnapshotPhoto[]
   className?: string
 }) {
   const [query, setQuery] = useState('')
@@ -143,8 +140,6 @@ export function PeopleRoster({
         {visibleGroups.map((group, groupIndex) => (
           <RosterSection key={group.title} group={group} animate={!q} defer={groupIndex >= 2} />
         ))}
-
-        {!q && labPhotos.length > 0 && <SnapshotStrip photos={labPhotos} />}
 
         {visibleAlumni.length > 0 && (
           <section

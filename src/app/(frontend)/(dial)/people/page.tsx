@@ -4,6 +4,7 @@ import { PageHeader } from '@/components/dial/page-header'
 import { PeopleRoster } from '@/components/dial/people-roster'
 import { PIProfile } from '@/components/dial/pi-profile'
 import { ScrollRuler } from '@/components/dial/scroll-ruler'
+import { SnapshotStrip } from '@/components/dial/snapshot'
 import { cn } from '@/lib/utils'
 import { getDial } from '@/lib/dial/data/get'
 
@@ -50,8 +51,8 @@ export default async function PeoplePage() {
           ]}
           alumni={alumni}
           formerResearchers={groups.formerResearchers}
-          labPhotos={labPhotos}
         />
+        <SnapshotStrip photos={labPhotos} className="mt-16" />
       </section>
 
       <ScrollRuler />
