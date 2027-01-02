@@ -574,6 +574,15 @@ export function createDialViews(d: DialData) {
       )
     }
 
+  /** Collaborators the People page lists apart from the rest. */
+  const OWN_SECTION_ROLES = ['industry-collaborator', 'international-collaborator']
+
+  /**
+   * Alumni who still work with the Lab from abroad. The People page lists them under both, and
+   * a person has one role, so they are named here.
+   */
+  const ALUMNI_COLLABORATORS = ['rahat-jahangir-rony', 'kimia-t-zaman']
+
   /** The People page's groups, derived from roles and roster sections. */
   function peopleGroups() {
     const visible = publicTeam()
@@ -597,9 +606,16 @@ export function createDialViews(d: DialData) {
         .filter(in_('graduate'))
         .toSorted(bySeniority(GRADUATE_ROLES))
         .map(toTeamGridMember),
-      undergraduateRAs: visible.filter(in_('undergraduate')).map(toTeamGridMember),
+      undergraduateRAs: visible
+        .filter(in_('undergraduate'))
+        .toSorted(bySeniority())
+        .map(toTeamGridMember),
+      internationalCollaborators: [
+        ...visible.filter((m) => m.role === 'international-collaborator').toSorted(bySeniority()),
+        ...ALUMNI_COLLABORATORS.flatMap((slug) => visible.find((m) => m.slug === slug) ?? []),
+      ].map((m) => ({ ...toTeamGridMember(m), title: m.currentPosition || m.title })),
       collaborators: visible
-        .filter((m) => isCollaborator(m) && m.role !== 'industry-collaborator')
+        .filter((m) => isCollaborator(m) && !OWN_SECTION_ROLES.includes(m.role))
         .map(toTeamGridMember),
       industryCollaborators: visible
         .filter((m) => m.role === 'industry-collaborator')
@@ -623,10 +639,16 @@ export function createDialViews(d: DialData) {
   }
 
   /** People who left the Lab for somewhere. The rest are `formerResearchers` above. */
-  const alumniList = (): Alumni[] =>
-    publicTeam()
-      .filter((m) => isAlumni(m) && !isFormerResearcher(m))
-      .map(toAlumni)
+  function alumniLists(): { academia: Alumni[]; industry: Alumni[] } {
+    const placed = publicTeam().filter((m) => isAlumni(m) && !isFormerResearcher(m))
+    // No field says which, so it is read from what they do now.
+    const inAcademia = (m: Team) =>
+      /\bPh\.?D|\bM\.?Sc|graduate|student|professor|universi/i.test(m.currentPosition ?? '')
+    return {
+      academia: placed.filter(inAcademia).map(toAlumni),
+      industry: placed.filter((m) => !inAcademia(m)).map(toAlumni),
+    }
+  }
 
   const SOCIAL_PLATFORM: Record<string, Social['platform']> = {
     'google-scholar': 'google-scholar',
@@ -957,7 +979,7 @@ export function createDialViews(d: DialData) {
     toTeamGridMember,
     peopleGroups,
     toAlumni,
-    alumniList,
+    alumniLists,
     toMemberProfile,
     toMemberGrant,
     toPIProfile,

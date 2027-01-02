@@ -15,11 +15,11 @@ export const metadata = {
 }
 
 export default async function PeoplePage() {
-  const { labStats, peopleGroups, alumniList, toPIProfile, snapshots } = await getDial()
+  const { labStats, peopleGroups, alumniLists, toPIProfile, snapshots } = await getDial()
   const stats = labStats()
   const pi = toPIProfile()
   const groups = peopleGroups()
-  const alumni = alumniList()
+  const alumni = alumniLists()
   const labPhotos = snapshots(
     'historical-places-visit-2020',
     'chi-2019-bangladeshi-researchers-meetup',
@@ -42,15 +42,19 @@ export default async function PeoplePage() {
         <PeopleRoster
           title="The Lab"
           groups={[
-            { title: 'Professors & Lecturers', members: groups.faculty },
-            { title: 'Lab Research Staff', members: groups.researchStaff },
-            { title: 'Administration', members: groups.administration },
-            { title: 'Graduate Research Assistants', members: groups.graduateRAs },
-            { title: 'Undergraduate Research Assistants', members: groups.undergraduateRAs },
-            { title: 'Collaborators', members: groups.collaborators },
+            { title: 'Core Research Team', members: groups.researchStaff },
+            { title: 'Core Faculty Collaborators', members: groups.faculty },
+            { title: 'International Collaborators', members: groups.internationalCollaborators },
+            { title: 'Graduate Researchers', members: groups.graduateRAs },
+            { title: 'Undergraduate Student Researchers', members: groups.undergraduateRAs },
             { title: 'Industry Collaborators', members: groups.industryCollaborators },
+            { title: 'Administration', members: groups.administration },
+            { title: 'Collaborators', members: groups.collaborators },
           ]}
-          alumni={alumni}
+          alumniGroups={[
+            { title: 'Alumni: Academia', people: alumni.academia },
+            { title: 'Alumni: Industry', people: alumni.industry },
+          ]}
           formerResearchers={groups.formerResearchers}
         />
         <SnapshotStrip photos={labPhotos} className="mt-16" />

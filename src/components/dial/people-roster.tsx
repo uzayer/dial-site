@@ -19,6 +19,11 @@ export interface RosterGroup {
   initialCount?: number
 }
 
+export interface AlumniGroup {
+  title: string
+  people: Alumni[]
+}
+
 const matchesMember = (m: TeamMember, q: string) =>
   m.name.toLowerCase().includes(q) ||
   m.title.toLowerCase().includes(q) ||
@@ -29,6 +34,14 @@ const matchesAlumni = (a: Alumni, q: string) =>
   (a.currentPosition ?? '').toLowerCase().includes(q) ||
   String(a.alumniYear ?? '').includes(q)
 
+/** Someone can be in two sections, as an alum who still collaborates is. Count them once. */
+const countPeople = (groups: RosterGroup[], alumni: AlumniGroup[], former: TeamMember[]) =>
+  new Set(
+    [...groups.flatMap((g) => g.members), ...alumni.flatMap((g) => g.people), ...former].map(
+      (p) => p.slug ?? p.name,
+    ),
+  ).size
+
 /**
  * Margin-Indexed People & Alumni roster: unified search across every separated
  * team section and alumni, with each section's title pinned in the left margin
@@ -37,13 +50,13 @@ const matchesAlumni = (a: Alumni, q: string) =>
 export function PeopleRoster({
   title,
   groups,
-  alumni = [],
+  alumniGroups = [],
   formerResearchers = [],
   className,
 }: {
   title: string
   groups: RosterGroup[]
-  alumni?: Alumni[]
+  alumniGroups?: AlumniGroup[]
   /** People who have left with no next step on record, listed after alumni. */
   formerResearchers?: TeamMember[]
   className?: string
@@ -51,11 +64,6 @@ export function PeopleRoster({
   const [query, setQuery] = useState('')
   const deferredQuery = useDeferredValue(query)
   const q = deferredQuery.toLowerCase().trim()
-
-  const sortedAlumni = useMemo(
-    () => alumni.toSorted((a, b) => (b.alumniYear ?? 0) - (a.alumniYear ?? 0)),
-    [alumni],
-  )
 
   const visibleGroups = useMemo(
     () =>
@@ -69,8 +77,16 @@ export function PeopleRoster({
   )
 
   const visibleAlumni = useMemo(
-    () => (q ? sortedAlumni.filter((a) => matchesAlumni(a, q)) : sortedAlumni),
-    [sortedAlumni, q],
+    () =>
+      alumniGroups
+        .map((g) => ({
+          ...g,
+          people: g.people
+            .filter((a) => !q || matchesAlumni(a, q))
+            .toSorted((a, b) => (b.alumniYear ?? 0) - (a.alumniYear ?? 0)),
+        }))
+        .filter((g) => g.people.length > 0),
+    [alumniGroups, q],
   )
 
   const visibleFormer = useMemo(
@@ -79,14 +95,10 @@ export function PeopleRoster({
   )
 
   const total = useMemo(
-    () =>
-      groups.reduce((n, g) => n + g.members.length, 0) + alumni.length + formerResearchers.length,
-    [groups, alumni.length, formerResearchers.length],
+    () => countPeople(groups, alumniGroups, formerResearchers),
+    [groups, alumniGroups, formerResearchers],
   )
-  const found =
-    visibleGroups.reduce((n, g) => n + g.members.length, 0) +
-    visibleAlumni.length +
-    visibleFormer.length
+  const found = countPeople(visibleGroups, visibleAlumni, visibleFormer)
 
   return (
     <div className={className}>
@@ -141,19 +153,20 @@ export function PeopleRoster({
           <RosterSection key={group.title} group={group} animate={!q} defer={groupIndex >= 2} />
         ))}
 
-        {visibleAlumni.length > 0 && (
+        {visibleAlumni.map((group, groupIndex) => (
           <section
-            id="alumni"
+            key={group.title}
+            id={groupIndex === 0 ? 'alumni' : undefined}
             className="grid scroll-mt-24 gap-x-12 gap-y-4 lg:grid-cols-[15rem_minmax(0,1fr)]"
           >
             <div className="lg:sticky lg:top-24 lg:self-start lg:pt-4">
-              <h3 className="font-display text-2xl leading-snug">Alumni</h3>
+              <h3 className="font-display text-2xl leading-snug">{group.title}</h3>
               <p className="mt-1 font-mono text-xs text-muted-foreground tabular-nums">
-                {visibleAlumni.length}
+                {group.people.length}
               </p>
             </div>
             <ol className="defer-list divide-y divide-border border-y border-border">
-              {visibleAlumni.map((person) => (
+              {group.people.map((person) => (
                 <li
                   key={person.slug ?? person.name}
                   className="grid items-center gap-x-6 gap-y-1.5 py-4 md:grid-cols-[4rem_18rem_minmax(0,1fr)]"
@@ -194,7 +207,7 @@ export function PeopleRoster({
               ))}
             </ol>
           </section>
-        )}
+        ))}
 
         {visibleFormer.length > 0 && (
           <RosterSection
