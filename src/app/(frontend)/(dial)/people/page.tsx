@@ -43,6 +43,7 @@ export default async function PeoplePage() {
           groups={[
             { title: 'Professors & lecturers', members: groups.faculty },
             { title: 'Lab research staff', members: groups.researchStaff },
+            { title: 'Administration', members: groups.administration },
             { title: 'Graduate research assistants', members: groups.graduateRAs },
             { title: 'Undergraduate research assistants', members: groups.undergraduateRAs },
             { title: 'Collaborators', members: groups.collaborators },

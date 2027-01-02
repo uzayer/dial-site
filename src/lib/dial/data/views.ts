@@ -569,20 +569,32 @@ export function createDialViews(d: DialData) {
     [/coordinator|team lead/i, 2],
     [/researcher/i, 3],
     [/research assistant/i, 4],
-    [/assistant accountant/i, 6],
-    [/accountant/i, 5],
-    [/office assistant/i, 7],
   ]
-  // Roles come before titles, so administration always follows the researchers.
-  const STAFF_ROLES = ['postdoc', 'visiting', 'research-staff', 'staff']
+  const ADMIN_RANKS: [RegExp, number][] = [
+    [/assistant accountant/i, 1],
+    [/accountant/i, 0],
+    [/office assistant/i, 2],
+  ]
+  const RESEARCH_ROLES = ['postdoc', 'visiting', 'research-staff']
+  const GRADUATE_ROLES = ['phd-student', 'masters-student', 'graduate-ra']
 
   /** A title or role missing from the lists goes last. */
   const titleRank = (m: Team, ranks: [RegExp, number][]) =>
     ranks.find(([pattern]) => pattern.test(m.title))?.[1] ?? ranks.length
-  const staffRoleRank = (m: Team) => {
-    const rank = STAFF_ROLES.indexOf(m.role)
-    return rank === -1 ? STAFF_ROLES.length : rank
+  const roleRank = (m: Team, roles: string[]) => {
+    const rank = roles.indexOf(m.role)
+    return rank === -1 ? roles.length : rank
   }
+  /** Most senior first by each rank in turn, then by name. */
+  const bySeniority =
+    (...ranks: ((m: Team) => number)[]) =>
+    (a: Team, b: Team) => {
+      for (const rank of ranks) {
+        const difference = rank(a) - rank(b)
+        if (difference) return difference
+      }
+      return a.name.localeCompare(b.name)
+    }
 
   /** The People page's groups, derived from roles and roster sections. */
   function peopleGroups() {
@@ -593,17 +605,25 @@ export function createDialViews(d: DialData) {
     return {
       faculty: researchers
         .filter((m) => m.role === 'faculty')
-        .toSorted((a, b) => titleRank(a, ACADEMIC_RANKS) - titleRank(b, ACADEMIC_RANKS))
+        .toSorted(bySeniority((m) => titleRank(m, ACADEMIC_RANKS)))
         .map(toTeamGridMember),
       researchStaff: researchers
-        .filter((m) => m.role !== 'faculty')
+        .filter((m) => m.role !== 'faculty' && m.role !== 'staff')
         .toSorted(
-          (a, b) =>
-            staffRoleRank(a) - staffRoleRank(b) ||
-            titleRank(a, STAFF_RANKS) - titleRank(b, STAFF_RANKS),
+          bySeniority(
+            (m) => roleRank(m, RESEARCH_ROLES),
+            (m) => titleRank(m, STAFF_RANKS),
+          ),
         )
         .map(toTeamGridMember),
-      graduateRAs: visible.filter(in_('graduate')).map(toTeamGridMember),
+      administration: researchers
+        .filter((m) => m.role === 'staff')
+        .toSorted(bySeniority((m) => titleRank(m, ADMIN_RANKS)))
+        .map(toTeamGridMember),
+      graduateRAs: visible
+        .filter(in_('graduate'))
+        .toSorted(bySeniority((m) => roleRank(m, GRADUATE_ROLES)))
+        .map(toTeamGridMember),
       undergraduateRAs: [
         ...visible.filter(in_('undergraduate')),
         ...visible.filter(in_('emerging')),

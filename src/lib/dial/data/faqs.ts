@@ -49,7 +49,7 @@ export const projectFaqs: Faq[] = [
 export const peopleFaqs: Faq[] = [
   {
     title: 'Who appears on this page?',
-    body: 'Professors and lecturers, lab research staff, graduate and undergraduate research assistants, and collaborators the lab works with directly. Co-authors from other institutions are part of the publication record but are not listed here as lab members.',
+    body: 'Professors and lecturers, lab research staff, administration, graduate and undergraduate research assistants, and collaborators the lab works with directly. Co-authors from other institutions are part of the publication record but are not listed here as lab members.',
   },
   {
     title: 'What happens when someone leaves?',
