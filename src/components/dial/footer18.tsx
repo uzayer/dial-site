@@ -116,27 +116,9 @@ const Footer18 = async ({ className }: Footer18Props) => {
         >
           <DialWordmark className="w-full" />
         </Link>
-        <div className="mt-8 flex flex-col gap-2 text-sm leading-normal text-muted-foreground md:mt-12 md:flex-row md:justify-between md:gap-8">
-          <p>
-            &copy; 2026 {labInfo.name}, {labInfo.institution}. All rights reserved.
-          </p>
-          <p className="shrink-0">
-            made with{' '}
-            <span role="img" aria-label="love">
-              ❤️
-            </span>{' '}
-            by{' '}
-            <a
-              href="https://autana.works"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ink-link-quiet text-foreground/80"
-            >
-              autana.works
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          </p>
-        </div>
+        <p className="mt-8 text-sm leading-normal text-muted-foreground md:mt-12">
+          &copy; 2026 {labInfo.name}, {labInfo.institution}. All rights reserved.
+        </p>
       </div>
     </footer>
   )
