@@ -320,18 +320,15 @@ export function createDialData(records: DialRecords) {
   const projectsForAward = (awardId: string): Project[] =>
     projects.filter((p) => p.awards?.includes(awardId))
 
-  /** Award recipients as display names, Team Members first-class. */
-  function awardRecipientNames(award: Award): { team: string[]; external: string[] } {
-    const teamNames: string[] = []
-    const external: string[] = []
-    for (const r of award.recipients ?? []) {
+  /**
+   * Award recipients as display names, in the order the record gives them: for a paper that is
+   * its author order, so the Lab's own people are never moved to the front.
+   */
+  const awardRecipientNames = (award: Award): string[] =>
+    (award.recipients ?? []).flatMap((r) => {
       const member = r.teamMember ? getTeamMember(r.teamMember) : undefined
-      if (member && !isCollaborator(member)) teamNames.push(creditedName(member))
-      else if (member) external.push(creditedName(member))
-      else if (r.customRecipient?.name) external.push(r.customRecipient.name)
-    }
-    return { team: teamNames, external }
-  }
+      return member ? creditedName(member) : (r.customRecipient?.name ?? [])
+    })
 
   // ─── Projects & Grants ──────────────────────────────────────────────────────
 

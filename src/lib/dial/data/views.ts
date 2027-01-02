@@ -738,7 +738,6 @@ export function createDialViews(d: DialData) {
   ]
 
   function toAwardRow(award: Award): AwardRow {
-    const recipients = awardRecipientNames(award)
     const pub = awardPublication(award)
     const category = AWARD_CATEGORIES.find((c) => c === award.category) ?? 'other'
     return {
@@ -751,8 +750,7 @@ export function createDialViews(d: DialData) {
         '-',
       linkedPublication: pub?.title ?? awardedPaperTitle(award) ?? undefined,
       linkedPublicationHref: pub ? `/publications/${pub.id}` : undefined,
-      recipients: recipients.team,
-      externalRecipients: recipients.external.length ? recipients.external.join(', ') : undefined,
+      recipients: awardRecipientNames(award),
       isFeatured: award.featured ?? false,
     }
   }

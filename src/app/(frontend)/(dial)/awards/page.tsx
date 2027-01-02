@@ -69,7 +69,6 @@ export default async function AwardsPage() {
                 {award.recipients.length > 0 && (
                   <p className="mt-5 text-xs text-muted-foreground">
                     {award.recipients.join(', ')}
-                    {award.externalRecipients && <> · {award.externalRecipients}</>}
                   </p>
                 )}
               </li>

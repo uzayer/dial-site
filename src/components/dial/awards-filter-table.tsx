@@ -31,7 +31,6 @@ export interface Award {
   /** The paper's page, when it is in the record. */
   linkedPublicationHref?: string
   recipients: string[]
-  externalRecipients?: string
   isFeatured?: boolean
 }
 
