@@ -19,6 +19,7 @@ import type {
 } from '@/payload-types'
 
 import { blobBaseUrl } from '@/config/blob'
+import { serverUrl } from '@/config/server'
 
 import { DIAL_PROSE } from './lab-info'
 import { lexicalToParagraphs, lexicalToSections, lexicalToText } from './rich-text'
@@ -104,7 +105,13 @@ const mediaDoc = (value: string | Media | null | undefined, media: MediaById) =>
  * serving the admin and any old link, under Media's access rules.
  */
 function fileUrl(doc: Media): string | null {
-  if (!blobBaseUrl || !doc.filename) return doc.url ?? null
+  if (!blobBaseUrl || !doc.filename) {
+    // Payload prefixes `url` with serverURL. Drop it, so local Media loads from
+    // whichever host the dev server is opened at (portless, LAN, Tailscale).
+    return doc.url?.startsWith(`${serverUrl}/`)
+      ? doc.url.slice(serverUrl.length)
+      : (doc.url ?? null)
+  }
   const folder = [doc.prefix, doc._objectKey].filter(Boolean).join('/')
   return `${blobBaseUrl}/${folder ? `${folder}/` : ''}${encodeURIComponent(doc.filename)}`
 }
