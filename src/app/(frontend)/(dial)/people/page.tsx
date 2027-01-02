@@ -42,12 +42,11 @@ export default async function PeoplePage() {
         <PeopleRoster
           title="The Lab"
           groups={[
-            { title: 'Core Research Team', members: groups.researchStaff },
-            { title: 'Core Faculty Collaborators', members: groups.faculty },
+            { title: 'Research Team', members: groups.researchStaff },
+            { title: 'Faculty Collaborators', members: groups.faculty },
             { title: 'International Collaborators', members: groups.internationalCollaborators },
             { title: 'Graduate Researchers', members: groups.graduateRAs },
             { title: 'Undergraduate Student Researchers', members: groups.undergraduateRAs },
-            { title: 'Industry Collaborators', members: groups.industryCollaborators },
             { title: 'Administration', members: groups.administration },
             { title: 'Collaborators', members: groups.collaborators },
           ]}

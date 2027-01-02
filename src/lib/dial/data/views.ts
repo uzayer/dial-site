@@ -574,9 +574,6 @@ export function createDialViews(d: DialData) {
       )
     }
 
-  /** Collaborators the People page lists apart from the rest. */
-  const OWN_SECTION_ROLES = ['industry-collaborator', 'international-collaborator']
-
   /**
    * Alumni who still work with the Lab from abroad. The People page lists them under both, and
    * a person has one role, so they are named here.
@@ -615,11 +612,7 @@ export function createDialViews(d: DialData) {
         ...ALUMNI_COLLABORATORS.flatMap((slug) => visible.find((m) => m.slug === slug) ?? []),
       ].map((m) => ({ ...toTeamGridMember(m), title: m.currentPosition || m.title })),
       collaborators: visible
-        .filter((m) => isCollaborator(m) && !OWN_SECTION_ROLES.includes(m.role))
-        .map(toTeamGridMember),
-      industryCollaborators: visible
-        .filter((m) => m.role === 'industry-collaborator')
-        .toSorted(bySeniority())
+        .filter((m) => isCollaborator(m) && m.role !== 'international-collaborator')
         .map(toTeamGridMember),
       formerResearchers: visible
         .filter(isFormerResearcher)
@@ -661,8 +654,8 @@ export function createDialViews(d: DialData) {
   function toMemberProfile(member: Team): MemberProfileData {
     const org = member.affiliation ? getOrganization(member.affiliation) : undefined
     const title =
-      isAlumni(member) && member.currentPosition
-        ? `${member.currentPosition} · formerly ${member.title}`
+      isAlumni(member) && member.currentPosition && member.currentPosition !== member.title
+        ? `${member.currentPosition} · formerly ${member.title.replace(/^Former /, '')}`
         : member.title
     return {
       name: creditedName(member),
